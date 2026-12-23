@@ -71,3 +71,66 @@ ch = {
 It is a generic number 7 footballer, not a likeness of a real person: no facial likeness, no crests, no sponsor logos.
 
 ## Story data (data/story.js): `G.story` (schema in the historian brief)
+
+---
+# Version 3 additions (life story rebuild, December 2026)
+
+Test without a browser: `node tests/smoke.js <world> '<json opts>'` and `node tests/smoke.js character`. It must print PASS.
+
+## New worlds
+Same world interface as above. Real scale, distinct places, no plastic look: use texture, wear, dirt, varied colour,
+contact shadows painted into textures. Doors and rooms need openings at least 1.2 m wide and 2.3 m high so the
+follow camera works; ceilings at least 2.9 m or left open above the camera. Every anchor must be reachable on foot.
+
+home (js/world-home.js) opts {}: a small working-class hillside house in Santo Antonio, Funchal, 1980s, daytime, tin or tile roof,
+        with a walkable kitchen, a shared children's bedroom, a yard with washing line, vegetable patch, wall, lane outside, sea far below.
+        anchors: door, kitchen, bedroom, photo (wall of family photographs), yard, washing, broom, ball, lane, view, exit
+street  (js/world-street.js, exists): add anchors `sweep` (a stretch of street to clean), `friends` (where the other children wait), `cafe`.
+        world.sweepSpots = [{x, z} x 10] on the road near `sweep`: leaves and dust the player clears. world.clearSpot(i) hides one, world.resetSpots().
+pitch   (js/world-pitch.js) opts {style:'andorinha'|'nacional'}: a small island club ground. andorinha: hard dirt pitch 60 x 38 cut into a hillside,
+        chicken-wire fence, small concrete changing block, kit shed. nacional: worn grass 90 x 56, one small covered stand, mountains behind.
+        Two goals. anchors: gate, shed, changing, bench, touchline, pitch (centre), passing, shoot, sprintStart, sprintEnd, board, exit
+journey (js/world-journey.js) opts {part:'airport'|'plane'|'lisbon'}: airport = Madeira departure hall, 1997, glass on to the runway;
+        plane = a small jet cabin the player walks down, window with sea and island (`world.setView(k)` 0 island to 1 Lisbon);
+        lisbon = academy dormitory room and corridor at night, bunk beds, pay phone in the corridor, window with city lights.
+        anchors airport: family1..family4 (people stand here), checkin, window, gate, exit. plane: seat, window, exit. lisbon: bed, window, phone, corridor, exit
+gym     (js/world-gym.js) opts {}: a private training room and a short outdoor track beside it.
+        anchors: weights, track, trackEnd, wall (ball rebound wall), recovery (cold bath), kitchen, sleep, board, exit
+
+world.people = [{x, z, yaw, role, kit}] is optional in any world: the lead places characters there.
+roles: mother, father, brother, sister, friend, coach, teammate, fan, traveller.
+
+## Character additions (js/character.js)
+opts.age: 'small' (about 6), 'child' (about 12, same as child:true), 'teen' (about 17), 'adult'. opts.clothes: 'kit'|'casual'|'dress'|'coat'|'suit'.
+opts.detail: 'low'|'medium'|'high' (triangles: about 2k, 6k, 12k).
+New one-shots: 'pass', 'tackle', 'fall', 'getup', 'sweep' (loops while opts.hold seconds), 'hug', 'wave', 'cry' (head down, hand to face), 'clap',
+'sit', 'point', 'trap', 'stumble'.
+New celebrations: 'corner' (run, slide to a stop at the flag), 'knees' (long knee slide), 'heart' none (do not invent), 'fists', 'badge',
+'sky' (points up), 'crowd' (hand to ear), 'pile' (for team-mates arriving), 'trophy' (jumps with the cup).
+G.CELEBRATIONS = [names], G.ACTIONS = [names]. The existing 'leap' (run, jump, turn, land wide) stays the signature and must look best of all.
+ch.speedFor(action) optional: metres per second the action wants the body to travel. No sliding feet, no pops: blend in and out.
+
+## Graphics (js/engine.js, js/gfx.js)
+G.gfx = { level:'low'|'medium'|'high', auto:true|false, set(level|'auto'), fps(30|60|0), showFps(bool), info() }. G.quality stays 'low' or 'high' for old code
+('medium' and 'high' both read as 'high'). Each level really changes: render scale, shadow size and range, texture size limit, far detail,
+grass, particles, crowd density, post effects (high only: bloom, colour grade, vignette; written by hand, no example files).
+G.on.gfx(level) is called after a change so worlds may react through world.setDetail(level) (optional).
+
+## Sound (js/audio.js)
+Buses: Snd.level(name, 0..1) for master, music, fx, voice, ambient; Snd.mute(bool). Snd.scene(bed) beds: street, training, stadium, hall, dark (exist),
+home, pitch, airport, plane, dorm, gym, night. Snd.score(mood) moods: calm, drive, grand (exist), home, farewell, lonely, loss, hope, triumph, defeat, none.
+Snd.at(name, x, y, z, vol) places a sound in space; Snd.listener(x, y, z, yaw) once per frame.
+New effects: sweep, door, phone, hug, footstep surfaces (stone, grass, wood, dirt, carpet, tile), chant, announce, clap, confetti, train, plane, bird, kettle.
+Snd.say(id, text) plays assets/voice/<id>.mp3 when present, else the device's own speaking voice; Snd.hush() stops it; returns seconds or 0.
+All music original (made by the code). Nothing copied from songs or broadcasts.
+
+## Challenges (js/challenges.js) new kinds
+sweep {spots, time}, keepups {need}, passing {mates, need, time}, sprint {from, to, time}, match {mates, rivals, need, time, size}, rebound {need, time}.
+Same start and result callbacks as the existing kinds.
+
+## Story data
+data/life-early.js and data/life-career.js each do `G.life = G.life || {chapters:{}, timeline:[], people:[], narration:{}}` and add to it:
+chapters[id] = { id, title, place, years, intro:[3 short lines], outro:[2 short lines], memories:[{id, date, title, text, label?, src:[urls]}] }
+timeline: [{ y:1985, date:'5 February 1985', title, text, kind:'life'|'club'|'country'|'award'|'setback', src:[urls] }] - every year 1985 to 2026 has at least one.
+people: [{ id, name, role, text, src }]   narration[id] = text the narrator speaks (40 to 70 words per chapter opening and ending: '<chapter>-in', '<chapter>-out').
+label is 'Dramatised' or 'Often told, not confirmed' when needed. Text for each memory 40 to 60 words, plain English, no quotes over 14 words.
