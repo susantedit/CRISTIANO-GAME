@@ -55,7 +55,7 @@ func _light() -> void:
 	var d := Vector3(l.sunDir[0], maxf(float(l.sunDir[1]), 0.35), l.sunDir[2]).normalized()
 	sun.look_at_from_position(d, Vector3.ZERO)
 	sun.light_color = Color.html(str(l.get("sunColor", "#ffffff")))
-	sun.light_energy = float(l.get("sun", 0.8)) / PI * 2.4
+	sun.light_energy = float(l.get("sun", 0.8))
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40
 	add_child(sun)
@@ -71,9 +71,10 @@ func _light() -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color.html(str(l.get("hemiSky", "#9fb4c8")))
-	e.ambient_light_energy = float(l.get("hemi", 0.5)) * 0.8
+	e.ambient_light_energy = float(l.get("hemi", 0.5))
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_exposure = float(l.get("exposure", 1.05))
+	e.tonemap_white = 16.0
 	e.fog_enabled = true
 	e.fog_light_color = Color.html(str(l.get("fog", "#101418")))
 	e.fog_density = float(l.get("fogDensity", 0.003))
