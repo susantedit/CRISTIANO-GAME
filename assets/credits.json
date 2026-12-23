@@ -88,5 +88,345 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_-_Ballon_d%27Or.jpg",
   "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madeira/santo-antonio-church.jpg",
+  "chapter": "madeira",
+  "caption": "The church of Santo António rises above the rooftops of Ronaldo's home parish in Funchal, seen in May 2019.",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Antonio,_Funchal,_Madeira,_Portugal,_2019-05-29,_DD_48.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madeira/quinta-falcao-home-site.jpg",
+  "chapter": "madeira",
+  "caption": "A car park at Quinta Falcão in Funchal, seen in 2015, stands where Ronaldo's childhood home was demolished in 2007.",
+  "author": "Paulo SP/ Wikimedia",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Parque_de_estacionamento_no_local_da_casa_de_inf%C3%A2ncia_de_Cristiano_Ronaldo,_Quinta_Falc%C3%A3o,_Funchal_-_2015-04-23_-_DSC01333.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madeira/funchal-statue.jpg",
+  "chapter": "madeira",
+  "caption": "Ricardo Velosa's bronze statue of Ronaldo stands beside the CR7 Museum and the bay in Funchal, April 2024.",
+  "author": "Tony Hisgett",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Est%C3%A1tua_de_Cristiano_Ronaldo_%C3%A0_beira-mar_no_Funchal_(53659180443).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/sporting/shirt-28.jpg",
+  "chapter": "sporting",
+  "caption": "Ronaldo's number 28 Sporting shirt hangs in the club museum in Lisbon, photographed in October 2015.",
+  "author": "Threeohsix",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:C.Ronaldo_at_Museum_Mundo_Sporting.JPG",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/sporting/old-alvalade.jpg",
+  "chapter": "sporting",
+  "caption": "Supporters watch a night match at the old José Alvalade Stadium, the ground Sporting left in 2003.",
+  "author": "Sacavem (Wikimedia Commons)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Antigo_Est%C3%A1dio_Jos%C3%A9_Alvalade.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united/number-seven-2006.jpg",
+  "chapter": "united",
+  "caption": "Ronaldo wears Manchester United's number 7 at Old Trafford on 9 December 2006.",
+  "author": "AtilaTheHun from Manchester, England",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united/ferguson.jpg",
+  "chapter": "united",
+  "caption": "Sir Alex Ferguson applauds from the touchline in February 2011.",
+  "author": "Andrea Sartorati",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Alex_Ferguson_2011.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united/old-trafford.jpg",
+  "chapter": "united",
+  "caption": "The Sir Alex Ferguson Stand at Old Trafford, seen from across the pitch in September 2012.",
+  "author": "Duncan Hull",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sir_Alex_Ferguson_Stand.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united/medal-2008.jpg",
+  "chapter": "united",
+  "caption": "Ronaldo's winner's medal from the 2008 Champions League final, on display at the CR7 Museum in Funchal.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2008_UEFA_Champions_League_Winner_medals_CR7Museum.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid/bale-tottenham-2011.jpg",
+  "chapter": "madrid",
+  "caption": "Ronaldo takes on Gareth Bale of Tottenham in the Champions League in April 2011.",
+  "author": "Alejandro Ramos",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Real_Madrid_Gareth_Bale_Tottenham.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid/clasico-2011.jpg",
+  "chapter": "madrid",
+  "caption": "Ronaldo shields the ball from Barcelona's Sergio Busquets in the Clásico of April 2011.",
+  "author": "Jan S0L0",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Busquets_Ronaldo.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid/bernabeu-derby-2014.jpg",
+  "chapter": "madrid",
+  "caption": "The Santiago Bernabéu during Real Madrid's derby against Atlético Madrid in September 2014.",
+  "author": "Little Savage",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Santiago_Bernab%C3%A9u_Stadium,_September_2014_01.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid/messi-ronaldo-2011.jpg",
+  "chapter": "madrid",
+  "caption": "Ronaldo and Lionel Messi stand side by side before Portugal played Argentina on 9 February 2011.",
+  "author": "Fanny Schertzer",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_(L),_Lionel_Messi_(R)_%E2%80%93_Portugal_vs._Argentina,_9th_February_2011_(1).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid/champions-2017.jpg",
+  "chapter": "madrid",
+  "caption": "Real Madrid's players show the Champions League trophy at Madrid city hall on 4 June 2017.",
+  "author": "Diario de Madrid",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Carmena_recibe_al_Real_Madrid_C.F.,_campe%C3%B3n_de_la_Copa_de_Europa_2017_(02).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/juventus/turin-derby-2019.jpg",
+  "chapter": "juventus",
+  "caption": "Ronaldo leaves the pitch after Juventus played Torino in the Turin derby on 2 November 2019.",
+  "author": "Original: IamAlwaysHere / Derivative work: Danyele",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2019-20_Serie_A_-_Torino_v_Juventus_-_Cristiano_Ronaldo_(cropped).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/juventus/atletico-2019.jpg",
+  "chapter": "juventus",
+  "caption": "Ronaldo, number 7 in blue, lines up beside Atlético Madrid's number 9 in Stockholm on 10 August 2019.",
+  "author": "Greger Ravik",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Atl%C3%A9tico_de_Madrid_v_Juventus,_10_August_2019_(5).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/return/everton-2021.jpg",
+  "chapter": "return",
+  "caption": "Ronaldo waits, hands on hips, against Everton at Old Trafford on 2 October 2021.",
+  "author": "Ardfern",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_vs_Everton_2021.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/return/brentford-2022.jpg",
+  "chapter": "return",
+  "caption": "Ronaldo sits on the Old Trafford turf during the 3-0 win over Brentford on 2 May 2022.",
+  "author": "Ardfern",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Brentford,_2_May_2022_(22).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal/euro-2004-semi.jpg",
+  "chapter": "portugal",
+  "caption": "Ronaldo, bottom left, faces the Netherlands in the Euro 2004 semi-final.",
+  "author": "Fritz Duras",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_(links_unten)_im_EM-Halbfinale_gegen_die_Niederlande.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal/euro-2016-poland.jpg",
+  "chapter": "portugal",
+  "caption": "Ronaldo runs with the captain's armband on for Portugal at Euro 2016.",
+  "author": "Chensiyuan",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Euro_2016_Cristiano_Ronaldo.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal/lisbon-fans-2016.jpg",
+  "chapter": "portugal",
+  "caption": "Thousands fill the Alameda in Lisbon to watch Portugal on giant screens on 30 June 2016.",
+  "author": "Jules Verne Times Two",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Portuguese_fans_watching_Euro_2016_match_with_Cristiano_Ronaldo_on_the_giant_screens,_Alameda_Afonso_Henriques,_Lisbon,_Portugal_julesvernex2.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal/spain-2018.jpg",
+  "chapter": "portugal",
+  "caption": "Ronaldo at the 2018 World Cup on 15 June 2018, the night of his hat-trick against Spain.",
+  "author": "Анна Нэсси",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_2018.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal/croatia-2026.jpg",
+  "chapter": "portugal",
+  "caption": "Ronaldo sits on the goal line against Croatia at the World Cup on 2 July 2026.",
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-086.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/museum/ballon-dor-2016.jpg",
+  "chapter": "museum",
+  "caption": "Ronaldo's 2016 Ballon d'Or, on display at the CR7 Museum in Funchal.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2016_Ballon_dOr_CR7Museum.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/museum/european-cups.jpg",
+  "chapter": "museum",
+  "caption": "A row of Real Madrid's European Cups in the Bernabéu museum, March 2015.",
+  "author": "Daniel from Calgary, Canada",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bernab%C3%A9u_Tour_(6)_(16618219209).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/museum/euro-trophy-2016.jpg",
+  "chapter": "museum",
+  "caption": "The Euro 2016 trophy, dressed in Portugal's colours, at the CR7 Museum in Funchal.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2016_UEFA_Euro_Trophy_CR7Museum.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/museum/hat-trick-balls.jpg",
+  "chapter": "museum",
+  "caption": "A wall of hat-trick match balls at the CR7 Museum in Funchal, October 2024.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hat-trick_Ball_Collection_CR7Museum3.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/nassr/arab-cup-2023.jpg",
+  "chapter": "nassr",
+  "caption": "The 2023 Arab Club Champions Cup trophy, on display at the CR7 Museum in Funchal.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2023_Arab_Club_Champions_Cup_Trophy_CR7Museum.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/nassr/saudi-golden-boot.jpg",
+  "chapter": "nassr",
+  "caption": "The golden boot for the 2023-24 Saudi Pro League's top scorer, on display at the CR7 Museum in Funchal.",
+  "author": "Tkotw12",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2023-24_Saudi_Pro_League_Top_Scorer_Trophy_CR7Museum.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/audio/crowd-loop.mp3",
+  "chapter": "audio",
+  "caption": "Stadium crowd recorded at Austria v Sweden in the Ernst Happel Stadium, Vienna.",
+  "author": "Work With Sounds / Torsten Nilsson",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg",
+  "change": "trimmed, looped and levelled"
+ },
+ {
+  "file": "assets/audio/crowd-goal.mp3",
+  "chapter": "audio",
+  "caption": "Crowd roar recorded at Austria v Sweden in the Ernst Happel Stadium, Vienna.",
+  "author": "Work With Sounds / Torsten Nilsson",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg",
+  "change": "trimmed, faded and levelled"
+ },
+ {
+  "file": "assets/audio/whistle.mp3",
+  "chapter": "audio",
+  "caption": "A referee's whistle.",
+  "author": "SpliceSound",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:218318_splicesound_referee-whistle-blow-gymnasium.wav",
+  "change": "trimmed"
+ },
+ {
+  "file": "assets/audio/ball-kick.mp3",
+  "chapter": "audio",
+  "caption": "A football being kicked.",
+  "author": "Frogfriend99",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Soccer_kick_effect.ogg",
+  "change": "trimmed"
+ },
+ {
+  "file": "assets/audio/sea-loop.mp3",
+  "chapter": "audio",
+  "caption": "Waves hitting the shore.",
+  "author": "Ganesh Mohan T",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sea_waves.wav",
+  "change": "trimmed, looped and levelled"
  }
 ]

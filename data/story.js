@@ -246,6 +246,8 @@
             text: 'Al Nassr were losing the final to Al Hilal and had a man sent off. He scored twice and they won 2-1 after extra time. The cup is run by the Arab football union, not by FIFA or the Asian confederation. Reports disagree on whether FIFA counts it as official.' },
           { id: 'nassr-35', date: '27 May 2024', title: '35 league goals',
             text: 'On the last day of the season he scored twice against Al Ittihad. That took him to 35 league goals, one more than the old Saudi record of Abderrazak Hamdallah. He was 39. Al Nassr still finished second, a long way behind Al Hilal, who did not lose a match.' },
+          { id: 'nassr-protest', date: 'February 2026', title: 'The games he sat out',
+            text: 'Early in February 2026 he reportedly refused to play, although he was fit. Reports said it was a protest against the state fund that controls the club, over how it handled transfers. He came back on 14 February and scored in a 2-0 win at Al Fateh.' },
           { id: 'nassr-title', date: '21 May 2026', title: 'Champions of Saudi Arabia',
             text: 'Al Nassr had finished second twice and third once since he joined, and had lost several cup finals. On 21 May 2026 he scored twice as they beat Damac 4-1 and won the league. It gave him a league title in a fourth country, after England, Spain and Italy.' },
           { id: 'nassr-thousand', date: '16 December 2026', title: 'Nine to go',

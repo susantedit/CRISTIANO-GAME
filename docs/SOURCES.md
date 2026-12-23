@@ -9,7 +9,7 @@ Checked on 23 December 2026. "Yes" means the claim was read in the source, or in
 | Godfather's role, accent, short return to Madeira | https://www.goal.com/story/cristiano-ronaldo-the-long-walk/index.html | yes |
 | Street sweeping: repeated by newspapers without a source, shown as doubtful | Project brief | no |
 | Expelled from school, tachycardia and laser procedure | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
-| Year of the heart procedure ("About 2000") | Wikipedia gives no date | no |
+| Year of the heart procedure ("About 2000"): Wikipedia puts the diagnosis a year after he was expelled at 14 | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | Sporting debut 14 August 2002, two goals against Moreirense 7 October 2002 | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | 3-1 friendly on 6 August 2003, signing on 12 August for 12 million pounds | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | United players praised him to Ferguson after the friendly | General knowledge, widely reported | no |
@@ -23,7 +23,7 @@ Checked on 23 December 2026. "Yes" means the claim was read in the source, or in
 | 2011 Copa del Rey final | https://en.wikipedia.org/wiki/2011_Copa_del_Rey_final | yes |
 | 2014 final, Ramos equaliser, 17 goals in the season | https://en.wikipedia.org/wiki/2014_UEFA_Champions_League_final | yes |
 | 2016 winning penalty, 2018 overhead kick and applause | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
-| 2017 and 2018 final scores; first three in a row since Bayern in 1976 | General knowledge, scores from v1 | no |
+| 2017 and 2018 final scores; first three in a row since Bayern in 1976 | https://en.wikipedia.org/wiki/2018_UEFA_Champions_League_final | yes |
 | Open letter on leaving Madrid | General knowledge | no |
 | Juventus titles, Atletico hat-trick, 29 goals, Italian Cup | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | Ajax 2019, Lyon 2020, Porto 2021 exits; Italian record fee; eighth hat-trick | General knowledge | no |
@@ -45,6 +45,7 @@ Checked on 23 December 2026. "Yes" means the claim was read in the source, or in
 | 35 goals on 27 May 2024, past Hamdallah | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | Title on 21 May 2026, two goals in the 4-1 win over Damac | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | Al Nassr league places 2023 to 2025; still under contract | General knowledge | no |
+| Reported refusal to play, February 2026, and return on 14 February | https://en.wikipedia.org/wiki/Cristiano_Ronaldo | yes |
 | 991 goals; 144 for Al Nassr | https://thenationalnews.com/sport/2026/12/17/cristiano-ronaldo-into-the-990s-al-nassr-star-hits-home-straight-in-race-to-1000-goals | yes |
 | Why some counts say 990 | https://www.skysports.com/football/news/13624564/cristiano-ronaldo-al-nassr-forward-reaches-990-career-goals-with-saudi-pro-league-double-or-is-it-991 | no (linked from v1) |
 | No goal in the Super Cup semi-final on 20 December | https://www.gazetaesportiva.com/al-nassr/al-nassr-al-kholood-supercopa-saudita-final/ | yes |

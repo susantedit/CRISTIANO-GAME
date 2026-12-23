@@ -497,8 +497,8 @@ G.time = 0; G.paused = true; G.onTick = null;
 let slow = 0, fps = 60;
 function tune(d) {
   if (d <= 0 || d > .35) return; fps += (1 / d - fps) * .06;
-  slow = d > .042 ? slow + 1 : Math.max(0, slow - 1);
-  if (slow > 40) { slow = 0; if (ratio > .62) { ratio = Math.max(.62, ratio * .85); renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); } else if (sun.castShadow) sun.castShadow = false; }
+  slow = fps < 30.5 ? slow + 1 : 0; // about two seconds under 30 frames a second
+  if (slow > 50) { slow = 0; fps = 45; if (ratio > .62) { ratio = Math.max(.62, ratio * .85); renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); } else if (sun.castShadow) sun.castShadow = false; }
 }
 G.step = (dt, draw = true) => {
   if (!world) return;

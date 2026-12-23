@@ -39,7 +39,16 @@ const actions = {};
 /* ---------- photos ---------- */
 let credits = []; const photosOf = ch => credits.filter(c => c.chapter === ch);
 /* which photograph belongs to which story moment (only where the picture really shows it) */
-const PHOTO = G.photoMap || {};
+const PHOTO = {
+  'madeira-family': 'santo-antonio-church.jpg', 'madeira-hardship': 'quinta-falcao-home-site.jpg', 'madeira-leaving': 'img/madeira.jpg',
+  'sporting-debut': 'old-alvalade.jpg', 'sporting-friendly': 'img/sporting.jpg',
+  'united-seven': 'number-seven-2006.jpg', 'united-titles': 'img/united1.jpg', 'united-moscow': 'medal-2008.jpg',
+  'madrid-messi': 'messi-ronaldo-2011.jpg', 'madrid-three': 'champions-2017.jpg', 'madrid-ballons': 'img/goat.jpg',
+  'juventus-titles': 'turin-derby-2019.jpg', 'juventus-europe': 'img/juventus.jpg',
+  'return-newcastle': 'img/united2.jpg',
+  'portugal-2004': 'euro-2004-semi.jpg', 'portugal-2016': 'euro-2016-poland.jpg', 'portugal-2018': 'spain-2018.jpg', 'portugal-2026': 'croatia-2026.jpg',
+  'nassr-arabcup': 'arab-cup-2023.jpg', 'nassr-35': 'saudi-golden-boot.jpg'
+};
 const photoFor = id => { const f = PHOTO[id]; return f && credits.find(c => c.file.endsWith(f)); };
 
 /* ---------- chapters ---------- */
@@ -64,6 +73,7 @@ const spotOf = (w, id) => ({ x: w.anchors[id].x, z: w.anchors[id].z });
 const CH = [
   { id: 'madeira', kit: 'child', surface: 'stone', mood: 'calm', bed: 'street', build: () => G.worlds.street({}), start: 'Find the ball. Someone left it further up the street.',
     where: w => ({ 'madeira-family': at(w, 'home', 1.6, 0), 'madeira-hardship': at(w, 'church', -1.6, 0), 'madeira-andorinha': at(w, 'club', 1.4, 0), 'madeira-nacional': at(w, 'court', -7, 3), 'madeira-leaving': at(w, 'viewpoint', 0, 0) }),
+    extra: w => [at(w, 'court', 7, 3)],
     tasks: [
       { id: 'ball', type: 'ball', at: 'ball', label: 'Find the ball', next: 'Good. Run into it to control it. Take it to the court.' },
       { id: 'court', type: 'carry', at: 'court', r: 6.5, label: 'Dribble the ball to the court' },
@@ -72,6 +82,7 @@ const CH = [
     ] },
   { id: 'sporting', kit: 'sporting', surface: 'grass', mood: 'calm', bed: 'training', build: () => G.worlds.training({}), start: 'Training starts with the cones, on the practice strip.',
     where: w => ({ 'sporting-homesick': at(w, 'dorm', 1.5, 0), 'sporting-heart': at(w, 'building', 2, 0), 'sporting-debut': at(w, 'noticeboard', 0, 0), 'sporting-friendly': at(w, 'gate', 2.2, 0) }),
+    extra: w => [at(w, 'noticeboard', 2.2, 0)],
     tasks: [
       { id: 'slalom', type: 'play', at: 'slalomStart', label: 'Dribble through the cones', sign: 'Slalom', how: 'Weave the ball through the cones, left then right. The gold ring shows the next gap. Finish within 12 seconds. {sprint} runs faster, but the ball goes further ahead.', def: () => ({ kind: 'slalom', time: 12 }) },
       { id: 'shoot', type: 'play', at: 'shoot', label: 'Shooting practice', sign: 'Shooting', how: 'Four targets, one minute. Hold {shoot} for power. The red line on the bar is where shots start to fly wild.', def: w => ({ kind: 'targets', spot: spotOf(w, 'shoot'), goal: G.nearestGoal(w.anchors.shoot.x, w.anchors.shoot.z), need: 4, time: 70, radius: .62, places: [[-.36, .72], [.36, .72], [-.36, .27], [.36, .27]] }) }
@@ -121,7 +132,7 @@ const CH = [
 ];
 CH.forEach(c => { const s = story.chapters.find(x => x.id === c.id); if (s) Object.assign(c, { title: s.title, place: s.place, years: s.years, intro: s.intro, memories: s.memories, outro: s.outro, stats: s.stats }); c.memories = c.memories || []; });
 const KIND = { 'champions-league': 'bigears', 'premier-league': 'league', 'la-liga': 'league', 'serie-a': 'league', 'saudi-league': 'league', 'club-world-cup': 'cup', 'euro-2016': 'euro', 'nations-league': 'nations', 'ballon-dor': 'ballon', 'golden-shoe': 'boot', 'cl-goals': 'cup', 'international-goals': 'shirt', 'international-caps': 'shirt', 'six-world-cups': 'cup', 'madrid-goals': 'shirt' };
-const museum = () => G.worlds.gallery({ theme: 'goat', exhibits: [...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: a.id === 'madrid-goals' ? KIT.madrid : KIT.portugal })), ...photosOf('museum').slice(0, 1).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))] });
+const museum = () => G.worlds.gallery({ theme: 'goat', exhibits: [...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: a.id === 'madrid-goals' ? KIT.madrid : KIT.portugal })), ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))] });
 const unlocked = i => i === 0 || save.done.includes(CH[i - 1].id) || save.done.includes(CH[i].id) || CH[i].id === 'museum';
 
 /* ---------- standing display boards ---------- */
@@ -134,7 +145,7 @@ function boardFace(o) {
     if (o.sub) { g.fillStyle = '#c9a55c'; g.font = '600 34px Barlow,Arial,sans-serif'; g.fillText(o.sub, w / 2, h - 66); }
   });
 }
-const postGeo = G.mergeGeos([new THREE.BoxGeometry(.05, 1.5, .05).translate(-.5, .75, 0), new THREE.BoxGeometry(.05, 1.5, .05).translate(.5, .75, 0), new THREE.BoxGeometry(.06, .05, .55).translate(-.5, .025, 0), new THREE.BoxGeometry(.06, .05, .55).translate(.5, .025, 0), new THREE.BoxGeometry(1.26, .86, .05).translate(0, 1.36, -.01)]);
+const postGeo = G.mergeGeos([new THREE.BoxGeometry(.05, .95, .05).translate(-.5, .475, 0), new THREE.BoxGeometry(.05, .95, .05).translate(.5, .475, 0), new THREE.BoxGeometry(.06, .05, .55).translate(-.5, .025, 0), new THREE.BoxGeometry(.06, .05, .55).translate(.5, .025, 0), new THREE.BoxGeometry(1.26, .86, .05).translate(0, 1.36, -.01)]);
 const postMat = new THREE.MeshLambertMaterial({ color: '#222426' });
 function makeBoard(p, o) {
   const g = new THREE.Group(), w = G.world; g.position.set(p.x, w.height(p.x, p.z), p.z); g.rotation.y = p.yaw || 0; const s = new THREE.Mesh(postGeo, postMat); s.castShadow = true;
@@ -177,7 +188,8 @@ function enter(w, pos) {
   ch.memories.forEach(m => { const p = where ? where[m.id] : slots[n++], ph = photoFor(m.id), b = makeBoard(p, { title: m.title, sub: m.date, photo: ph }); b.ring.visible = !memDone(m.id); spots.push({ kind: 'mem', m, ph, b, x: b.x, z: b.z, r: 2, label: 'Read: ' + m.title }); });
   // extra photographs to find
   const used = new Set(ch.memories.map(m => (photoFor(m.id) || {}).file)), extra = photosOf(ch.id).filter(p => !used.has(p.file));
-  if (slots) extra.slice(0, 4).forEach((p, k) => { const id = 'ph' + k, b = makeBoard(slots[n++], { title: 'Photograph', photo: p }); b.ring.visible = !memDone(id); spots.push({ kind: 'photo', id, ph: p, b, x: b.x, z: b.z, r: 2, label: 'Look at the photograph' }); });
+  const free = slots ? () => slots[n++] : ch.extra ? () => ch.extra(w)[n++] : () => null;
+  extra.slice(0, 4).forEach((p, k) => { const place = free(); if (!place) return; const id = 'ph' + k, b = makeBoard(place, { title: 'Photograph', photo: p }); b.ring.visible = !memDone(id); spots.push({ kind: 'photo', id, ph: p, b, x: b.x, z: b.z, r: 2, label: 'Look at the photograph' }); });
   // gallery door
   if (ch.gallery) { const p = at(w, 'tunnelMid'), b = { x: p.x, z: p.z }; spots.push({ kind: 'room', x: b.x, z: b.z, r: 2.4, label: 'Enter the ' + ch.gallery.name.toLowerCase() }); }
   // task signs
@@ -305,7 +317,7 @@ async function finale() {
   const cams = [[pt(3, 1.4, 1.3), pt(2.6, .5, 1.5)], [pt(-3, -1.5, .5), pt(-2.6, -.6, .8)], [pt(2.2, -1.6, 1.7), pt(2.5, -.5, 1.6)], [pt(-3.6, 1.6, 2.2), pt(-3, .8, 1.7)]], pic = { return: 'return' };
   for (let i = 0; i < story.finale.montage.length && !skipAll; i++) {
     const m = story.finale.montage[i], cc = CH.find(x => x.id === m.chapterId), ph = photosOf(cc.id)[0]; line.textContent = m.line; Snd.on && Snd.heart(); if (ph) { img.src = ph.file; img.alt = ph.caption; img.classList.add('on'); w.setScreen && w.setScreen(ph.file); }
-    P.ch.setKit(KIT[cc.kit === 'child' ? 'sporting' : cc.kit]); const q = cams[i % 4]; G.cam.override = flight(q[0], q[1], pt(0, 0, 1.45), pt(0, 0, 1.5), 42, 4); w.setLights(.14 + i * .02); await hold(ph ? 1.9 : .4); img.classList.remove('on'); await hold(1.3); if (!alive()) return;
+    P.ch.setKit(cc.kit === 'child' ? { ...KIT.child, child: false } : KIT[cc.kit]); const q = cams[i % 4]; G.cam.override = flight(q[0], q[1], pt(0, 0, 1.45), pt(0, 0, 1.5), 42, 4); w.setLights(.14 + i * .02); await hold(ph ? 1.9 : .4); img.classList.remove('on'); await hold(1.3); if (!alive()) return;
   }
   img.classList.remove('on'); line.textContent = ''; const first = photosOf('madeira')[0]; first && w.setScreen && w.setScreen(first.file); w.setLights(0); Snd.crowd(.15); await hold(1.2); if (!alive()) return;
   const say = async (t, k, cam) => { if (skipAll) return; D.innerHTML = `<span>${t}</span>`; G.cam.override = cam; w.setLights(k); Snd.on && Snd.lamp(); await wait(60); D.firstChild.classList.add('on'); await hold(3); if (D.firstChild) D.firstChild.classList.remove('on'); await hold(.7); };
