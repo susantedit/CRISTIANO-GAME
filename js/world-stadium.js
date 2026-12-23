@@ -281,7 +281,7 @@ G.worlds.stadium = (opts = {}) => {
         // warm windows of the lounges behind the lower tier
         const nb = sec.cut ? 1 : sec.bays * 3;
         for (let i = 0; i < nb; i++) { const a = (i + .1) / nb, b = (i + .9) / nb, w = .35 + rnd() * .65, c = C(rnd() < .8 ? '#ffc98a' : '#cfe0ff').multiplyScalar(w), A = sec.at(a, pd), B = sec.at(b, pd), y0 = py + .9, y1 = Math.min(ys - .3, py + 3.2); lit.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], c); }
-        if (ti === 1 || style === 'final') sweep(led, sec, [[T.d0 - .38, T.y0 - .45], [T.d0 - .38, T.y0 + .45]], k('#ffffff'), { tile: 29 });
+        if ((ti === 1 || style === 'final') && (sec.side !== 'S' || si === 0)) sweep(led, sec.side === 'S' ? mains[0] : sec, [[T.d0 - .38, T.y0 - .45], [T.d0 - .38, T.y0 + .45]], k('#ffffff'), { tile: 29 });
         if (style === 'final') sweep(lit, sec, [[T.d0 - .4, T.y0 + .92], [T.d0 - .4, T.y0 + 1.0]], C('#e9b95c').multiplyScalar(1.4));
       }
       const nb = sec.cut ? 1 : sec.bays, per = sec.line ? 1 : Math.max(1, Math.round(sec.segs / nb));
@@ -355,7 +355,7 @@ G.worlds.stadium = (opts = {}) => {
       if (!sec.line) { // round corner towers with a rising ramp, standing clear of the bowl
         const [cx, cz] = sec.at(.5, t.d + 4), R = 8, H = y + 15, n = 20, w = k('#e9edf2'), g = k('#8d99a8');
         for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)];
-          for (let q = 0; q < 9; q++) { const s0 = (q + i / n) * H / 9.5, s1 = (q + (i + 1) / n) * H / 9.5, hh = H / 19; const pt = (D, r, yy) => [cx + D[0] * r, yy, cz + D[1] * r]; stone.quad(pt(B, R, s1), pt(A, R, s0), pt(A, R, s0 + hh), pt(B, R, s1 + hh), w); stone.quad(pt(B, R - .5, s1 + hh), pt(A, R - .5, s0 + hh), pt(A, R - .5, s0 + hh * 2), pt(B, R - .5, s1 + hh * 2), g); } stone.quad([cx, H + 1.5, cz], [cx + B[0] * R, H, cz + B[1] * R], [cx + A[0] * R, H, cz + A[1] * R], [cx, H + 1.5, cz], w); stone.quad([cx + B[0] * R, H - 9, cz + B[1] * R], [cx + A[0] * R, H - 9, cz + A[1] * R], [cx + A[0] * R, H, cz + A[1] * R], [cx + B[0] * R, H, cz + B[1] * R], g); }
+          for (let q = 0; q < 9; q++) { const s0 = (q + i / n) * H / 9.5, s1 = (q + (i + 1) / n) * H / 9.5, hh = H / 19; const pt = (D, r, yy) => [cx + D[0] * r, yy, cz + D[1] * r]; stone.quad(pt(B, R, s1), pt(A, R, s0), pt(A, R, s0 + hh), pt(B, R, s1 + hh), w); stone.quad(pt(B, R - .5, s1 + hh), pt(A, R - .5, s0 + hh), pt(A, R - .5, s0 + hh * 2), pt(B, R - .5, s1 + hh * 2), g); } stone.quad([cx, H + 1.5, cz], [cx + B[0] * (R - .25), H, cz + B[1] * (R - .25)], [cx + A[0] * (R - .25), H, cz + A[1] * (R - .25)], [cx, H + 1.5, cz], w); stone.quad([cx + B[0] * (R - .25), H - 9, cz + B[1] * (R - .25)], [cx + A[0] * (R - .25), H - 9, cz + A[1] * (R - .25)], [cx + A[0] * (R - .25), H, cz + A[1] * (R - .25)], [cx + B[0] * (R - .25), H, cz + B[1] * (R - .25)], g); }
       }
     } else if (style === 'turin') {
       const y = t.y + 5, yi = y + 1;
@@ -482,9 +482,9 @@ G.worlds.stadium = (opts = {}) => {
     }
     [-1, 1].forEach(s => stone.box(cx + s * (half + cut) / 2, 0, hz - .02, cut - half, 1.57, .1, wc));
     const H = main ? 2.75 : 2.35, fl = floor(zp), L = lintel + .55; // portal face
-    stone.quad([cx + cut, H + fl, zp], [cx - cut, H + fl, zp], [cx - cut, L, zp], [cx + cut, L, zp], wc);
-    stone.quad([cx - cut, L, zp], [cx - cut, L, zp + .3], [cx + cut, L, zp + .3], [cx + cut, L, zp], conc);
-    const e = C(main ? '#ffffff' : '#9ff0c0').multiplyScalar(1.2); lit.quad([cx + half, H + fl, zp - .02], [cx - half, H + fl, zp - .02], [cx - half, H + fl + .07, zp - .02], [cx + half, H + fl + .07, zp - .02], e);
+    stone.quad([cx + cut, H + fl, zp - .04], [cx - cut, H + fl, zp - .04], [cx - cut, L, zp - .04], [cx + cut, L, zp - .04], wc);
+    stone.quad([cx - cut, L, zp - .04], [cx - cut, L, zp + .3], [cx + cut, L, zp + .3], [cx + cut, L, zp - .04], conc);
+    const e = C(main ? '#ffffff' : '#9ff0c0').multiplyScalar(1.2); lit.quad([cx + half, H + fl, zp - .06], [cx - half, H + fl, zp - .06], [cx - half, H + fl + .07, zp - .06], [cx + half, H + fl + .07, zp - .06], e);
     const steps = main ? 28 : 5, lamp = 3.5, bright = (z, y) => { const u = ((z - zp) / lamp) % 1, near = 1 - Math.abs(u - .5) * 2; return .3 + .42 * near * (.5 + y / 5) + .5 * Math.exp(-(z - zp) / 2.2); };
     for (let i = 0; i < steps; i++) {
       const a = lerp(zp, z1, i / steps), b = lerp(zp, z1, (i + 1) / steps), fa = floor(a), fb = floor(b), s = v => new THREE.Color(v, v, v * .98), A0 = s(bright(a, .3)), A1 = s(bright(a, 2.6)), B0 = s(bright(b, .3)), B1 = s(bright(b, 2.6)), ua = (a - zp) / 7, ub = (b - zp) / 7;
