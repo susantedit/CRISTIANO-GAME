@@ -96,3 +96,7 @@ kbd{display:inline-grid;place-content:center;min-width:27px;height:27px;padding:
 @media(max-width:640px){#menu{background:linear-gradient(transparent 15%,rgba(8,9,10,.92) 60%)}#card{top:auto;bottom:10px;transform:none;max-height:74vh}#card h2{font-size:29px}#card img{aspect-ratio:16/9}#where{left:10px;top:10px;max-width:60vw}#pauseb{right:10px;top:10px}#board{top:84px}#board .big{font-size:23px}.set{grid-template-columns:1fr;gap:6px}.set>*:nth-child(even){margin-bottom:14px}}
 @media(max-height:560px){#menu h1{font-size:46px}#menu p{margin:6px 0 8px}#menu small{display:none}#menu nav{flex-flow:row wrap;gap:0 14px}#card{max-height:96vh}#card img{aspect-ratio:21/9}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}#flash.on{animation:fl2 1.5s both}@keyframes fl2{0%,80%{opacity:1}100%{opacity:0}}}
+/* version 3: timeline, settings groups */
+.page h3{font-size:27px;margin:28px 0 14px}
+.years{list-style:none;padding:0;margin:26px 0;border-left:2px solid var(--gold)}.years li{display:grid;grid-template-columns:86px 1fr;gap:6px 18px;padding:0 0 22px 18px}.years h3{margin:0;font-size:32px;color:var(--gold)}.years p{margin:0 0 12px;max-width:66ch;line-height:1.5}.years small{color:var(--dim)}.years a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.years li{grid-template-columns:1fr}}

@@ -3,6 +3,7 @@
    helpers shared with world-training.js (load this file first). */
 (() => {
 'use strict';
+const Math = window.Math; // a local name: much quicker to reach inside the painting loops
 const G = window.G = window.G || {};
 G.worlds = G.worlds || {};
 
@@ -28,19 +29,50 @@ K.noise = (rnd) => {
     const q = g[c + a], r = g[d + a], s = q + (g[c + b] - q) * fx; return s + (r + (g[d + b] - r) * fx - s) * fy;
   };
   const T = 256, bake = {}; // fractal sums are baked once into 256 px tables, then read back smoothly
+  /* the same numbers for a whole row of W pixels at once (u = x / W * su), which is many times quicker */
+  n.row = (W, p, su = 1) => {
+    const A = new Int32Array(W), E = new Int32Array(W), F = new Float64Array(W), out = new Float64Array(W), q = p | 0;
+    for (let i = 0; i < W; i++) { const x = i / W * su * p, x0 = Math.floor(x), f = x - x0, a = x0 % q; F[i] = f * f * (3 - 2 * f); A[i] = a & 63; E[i] = (a + 1 === q ? 0 : a + 1) & 63; }
+    return v => {
+      const y = v * p, y0 = Math.floor(y); let fy = y - y0; fy = fy * fy * (3 - 2 * fy); const c0 = y0 % q, c = (c0 & 63) << 6, d = ((c0 + 1 === q ? 0 : c0 + 1) & 63) << 6;
+      for (let i = 0; i < W; i++) { const a = A[i], b = E[i], f = F[i], m = g[c + a], r = g[d + a], s = m + (g[c + b] - m) * f; out[i] = s + (r + (g[d + b] - r) * f - s) * fy; }
+      return out;
+    };
+  };
+  const baked = (p, o) => {
+    const t = new Float32Array(T * T), rows = [], amp = []; let a = .5, w = 0, q = p; for (let k = 0; k < o; k++) { rows.push(n.row(T, q)); amp.push(a); w += a; a *= .55; q *= 2; }
+    for (let j = 0; j < T; j++) { const L = rows.map(r => r(j / T)); for (let i = 0; i < T; i++) { let s = 0; for (let k = 0; k < o; k++) s += L[k][i] * amp[k]; t[j * T + i] = s / w; } } return t;
+  };
+  n.frow = (W, p, o, su = 1) => {
+    const t = bake[p * 10 + o] || (bake[p * 10 + o] = baked(p, o)), A = new Int32Array(W), E = new Int32Array(W), F = new Float64Array(W), out = new Float64Array(W);
+    for (let i = 0; i < W; i++) { const x = i / W * su * T, x0 = Math.floor(x); F[i] = x - x0; A[i] = x0 & 255; E[i] = (x0 + 1) & 255; }
+    return v => {
+      const y = v * T, yf = Math.floor(y), fy = y - yf, y0 = (yf & 255) << 8, y1 = ((yf + 1) & 255) << 8;
+      for (let i = 0; i < W; i++) { const f = F[i], a = t[y0 + A[i]], b = t[y1 + A[i]], c = a + (t[y0 + E[i]] - a) * f; out[i] = c + (b + (t[y1 + E[i]] - b) * f - c) * fy; }
+      return out;
+    };
+  };
   n.fbm = (u, v, p, o) => {
     const key = p * 10 + o; let t = bake[key];
-    if (!t) { t = bake[key] = new Float32Array(T * T); for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { let s = 0, a = .5, w = 0, q = p; for (let k = 0; k < o; k++) { s += n(i / T, j / T, q) * a; w += a; a *= .55; q *= 2; } t[j * T + i] = s / w; } }
+    if (!t) t = bake[key] = baked(p, o);
     const x = u * T, y = v * T, xf = Math.floor(x), yf = Math.floor(y), fx = x - xf, fy = y - yf, x0 = xf & 255, x1 = (xf + 1) & 255, y0 = (yf & 255) << 8, y1 = ((yf + 1) & 255) << 8, a = t[y0 + x0], b = t[y1 + x0], c = a + (t[y0 + x1] - a) * fx;
     return c + (b + (t[y1 + x1] - b) * fx - c) * fy;
   };
   return n;
 };
-/* per pixel painter: fn(u, v, out[r,g,b,a]) with v downwards */
-K.px = (g, w, h, fn) => {
+/* per pixel painter: fn(u, v, out[r,g,b,a]) with v downwards. line(v), if given, runs once before each row */
+K.px = (g, w, h, fn, line) => {
   const im = g.createImageData(w, h), d = im.data, o = [0, 0, 0, 255];
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { o[3] = 255; fn(x / w, y / h, o, x, y); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; d[i + 3] = o[3]; }
+  for (let y = 0, i = 0; y < h; y++) { if (line) line(y / h); for (let x = 0; x < w; x++, i += 4) { o[3] = 255; fn(x / w, y / h, o, x, y); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; d[i + 3] = o[3]; } }
   g.putImageData(im, 0, 0);
+};
+/* a texture painted once and kept: building the same world again hands out a copy that shares the picture.
+   The random numbers the painting used are skipped, so everything that follows stays exactly the same. */
+const kept = {};
+K.keep = (key, rnd, make) => {
+  const v0 = rnd(), id = key + v0, had = kept[id]; let n = 0, first = true;
+  if (had) { for (let i = 0; i < had.n; i++) rnd(); const t = had.t.clone(); t.userData = { canvas: had.pic }; t.needsUpdate = true; return t; }
+  const t = make(() => { if (first) { first = false; return v0; } n++; return rnd(); }); if (!(G.gfx && G.gfx.level === 'low')) { const pic = t.userData.canvas; t.userData = {}; kept[id] = { t: t.clone(), n, pic }; t.userData = { canvas: pic }; } return t;
 };
 
 const UP = [0, 1, 0];
@@ -150,35 +182,37 @@ K.lam = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true },
 K.cell = (n, x, y, w = 1, h = 1, e = .004) => [x / n + e, 1 - (y + h) / n + e, (x + w) / n - e, 1 - y / n - e];
 
 /* ---------- textures shared by both worlds ---------- */
-K.plaster = rnd => G.canvasTex(512, 512, (g, w, h) => { // limewash: trowel marks, blotches, hairline cracks; tiles both ways
-  const n = K.noise(rnd);
-  K.px(g, w, h, (u, v, o) => { const a = n.fbm(u, v, 4, 5), b = n.fbm(u, v * 1, 24, 3), c = n(u, v, 60), k = 206 + a * 52 + (b - .5) * 26 + (c - .5) * 12, st = Math.max(0, a - .62) * 70; o[0] = k; o[1] = k - 2 - st * .3; o[2] = k - 7 - st; });
+K.plaster = rnd0 => K.keep('plaster', rnd0, rnd => G.canvasTex(512, 512, (g, w, h) => { // limewash: trowel marks, blotches, hairline cracks; tiles both ways
+  const n = K.noise(rnd), A = n.frow(w, 4, 5), B = n.frow(w, 24, 3), D = n.row(w, 60); let la, lb, lc;
+  K.px(g, w, h, (u, v, o, x) => { const a = la[x], b = lb[x], c = lc[x], k = 206 + a * 52 + (b - .5) * 26 + (c - .5) * 12, st = Math.max(0, a - .62) * 70; o[0] = k; o[1] = k - 2 - st * .3; o[2] = k - 7 - st; }, v => { la = A(v); lb = B(v); lc = D(v); });
   g.strokeStyle = 'rgba(90,80,68,.22)'; g.lineWidth = 1;
   for (let i = 0; i < 7; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (rnd() - .5) * 26; y += 6 + rnd() * 14; g.lineTo(x, y); } g.stroke(); }
-}, { repeat: true });
-K.stone = (rnd, base) => G.canvasTex(512, 512, (g, w, h) => { // coursed stone blocks, one tile = 2 m
+}, { repeat: true }));
+K.stone = (rnd0, base) => K.keep('stone' + base, rnd0, rnd => G.canvasTex(512, 512, (g, w, h) => { // coursed stone blocks, one tile = 2 m
   const n = K.noise(rnd), rows = 6, off = [], tone = []; for (let i = 0; i < rows; i++) { const c = []; let x = 0; while (x < .86) { c.push(x); x += .15 + rnd() * .14; } off.push(c); tone.push(c.map(() => .78 + rnd() * .4)); }
-  K.px(g, w, h, (u, v, o) => {
+  const A = n.row(w, 40), B = n.frow(w, 12, 4); let la, lb;
+  K.px(g, w, h, (u, v, o, x) => {
     const r = Math.floor(v * rows), fv = v * rows - r, c = off[r]; let k = c.length - 1; while (k > 0 && c[k] > u) k--; const x0 = c[k], x1 = k + 1 < c.length ? c[k + 1] : 1;
-    const wob = (n(u, v, 40) - .5) * .012, d = Math.min(u - x0 + wob, x1 - u + wob, fv / rows + wob, (1 - fv) / rows + wob), e = sm(.002, .011, d), hi = sm(.03, .008, (fv) / rows) * .12;
-    const s = tone[r][k] * (.72 + n.fbm(u, v, 12, 4) * .56) * lerp(.52, 1, e) + hi * e; o[0] = base[0] * s; o[1] = base[1] * s; o[2] = base[2] * s;
-  });
-}, { repeat: true });
-K.tiles = rnd => G.canvasTex(512, 512, (g, w, h) => { // clay canal tiles: 8 columns, 6 rows, one tile = 2 m
+    const wob = (la[x] - .5) * .012, d = Math.min(u - x0 + wob, x1 - u + wob, fv / rows + wob, (1 - fv) / rows + wob), e = sm(.002, .011, d), hi = sm(.03, .008, (fv) / rows) * .12;
+    const s = tone[r][k] * (.72 + lb[x] * .56) * lerp(.52, 1, e) + hi * e; o[0] = base[0] * s; o[1] = base[1] * s; o[2] = base[2] * s;
+  }, v => { la = A(v); lb = B(v); });
+}, { repeat: true }));
+K.tiles = rnd0 => K.keep('tiles', rnd0, rnd => G.canvasTex(512, 512, (g, w, h) => { // clay canal tiles: 8 columns, 6 rows, one tile = 2 m
   const n = K.noise(rnd), t = []; for (let i = 0; i < 48; i++) t.push(.8 + rnd() * .34);
-  K.px(g, w, h, (u, v, o) => {
-    const c = Math.floor(u * 8), fu = u * 8 - c, vv = v * 6 + .06 * Math.sin(c * 2.4), r = Math.floor(vv), fv = vv - r, a = (fu - .5) * 2, ridge = Math.sqrt(Math.max(0, 1 - a * a * 1.15));
-    let s = .3 + ridge * .72 + (a < 0 ? .1 : -.08) * ridge; s *= 1 - .5 * sm(.86, 1, fv); s *= 1 + .16 * sm(.12, 0, fv); s *= t[((r % 6 + 6) % 6) * 8 + c]; s *= .8 + n.fbm(u, v, 10, 4) * .42;
-    const moss = Math.max(0, n.fbm(u, v, 5, 3) - .58) * 1.6; o[0] = 186 * s * (1 - moss * .4); o[1] = 104 * s; o[2] = 72 * s;
-  });
-}, { repeat: true });
+  const A = n.frow(w, 10, 4), B = n.frow(w, 5, 3), wavy = []; for (let c = 0; c < 8; c++) wavy.push(.06 * Math.sin(c * 2.4)); let la, lb;
+  K.px(g, w, h, (u, v, o, x) => {
+    const c = Math.floor(u * 8), fu = u * 8 - c, vv = v * 6 + wavy[c], r = Math.floor(vv), fv = vv - r, a = (fu - .5) * 2, ridge = Math.sqrt(Math.max(0, 1 - a * a * 1.15));
+    let s = .3 + ridge * .72 + (a < 0 ? .1 : -.08) * ridge; s *= 1 - .5 * sm(.86, 1, fv); s *= 1 + .16 * sm(.12, 0, fv); s *= t[((r % 6 + 6) % 6) * 8 + c]; s *= .8 + la[x] * .42;
+    const moss = Math.max(0, lb[x] - .58) * 1.6; o[0] = 186 * s * (1 - moss * .4); o[1] = 104 * s; o[2] = 72 * s;
+  }, v => { la = A(v); lb = B(v); });
+}, { repeat: true }));
 K.shadow = () => { // left half: soft blob, right half: strip that fades away from a wall (dark at v = 0)
   const t = G.canvasTex(128, 64, (g, w, h) => K.px(g, w, h, (u, v, o) => { o[0] = 12; o[1] = 12; o[2] = 18; if (u < .5) { const d = Math.hypot(u * 4 - 1, v * 2 - 1); o[3] = 200 * Math.pow(clamp(1 - d, 0, 1), 1.1); } else o[3] = 165 * Math.pow(v, 2.2) * (v > .97 ? 1 : 1); }));
   return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 };
 /* foliage atlas, 4 x 4 cells of 256 px */
 K.FOL = { leaf: [K.cell(4, 0, 0), K.cell(4, 1, 0)], pine: [K.cell(4, 2, 0), K.cell(4, 3, 0)], boug: [K.cell(4, 0, 1), K.cell(4, 1, 1)], fern: [K.cell(4, 2, 1)], ger: [K.cell(4, 3, 1)], bark: K.cell(4, 0, 2), cork: K.cell(4, 1, 2), dense: K.cell(4, 2, 2, 1, 1, .02), grass: [K.cell(4, 3, 2)], pot: K.cell(4, 0, 3, 1, 1, .02) };
-K.foliage = rnd => new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .45, map: G.canvasTex(1024, 1024, (g, W) => {
+K.foliage = rnd0 => new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .45, map: K.keep('foliage', rnd0, rnd => G.canvasTex(1024, 1024, (g, W) => {
   const S = 256, n = K.noise(rnd), R = (a, b) => a + (b - a) * rnd();
   const leaf = (x, y, L, wd, a, f) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = f; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .45, -wd, L, 0); g.quadraticCurveTo(L * .45, wd, 0, 0); g.fill(); g.restore(); };
   const grey = (a, b) => { const k = R(a, b) | 0; return `rgb(${k},${k},${(k * .92) | 0})`; };
@@ -193,7 +227,7 @@ K.foliage = rnd => new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest
   part(2, 2, (u, v, o) => { const s = 60 + n.fbm(u, v, 14, 4) * 130; o[0] = s; o[1] = s; o[2] = s * .9; });
   for (let i = 0; i < 46; i++) { const x = 3 * S + R(20, 236); leaf(x, 2 * S + 252, R(90, 225), R(3.5, 6), -1.57 + R(-.32, .32), grey(140, 240)); }
   part(0, 3, (u, v, o) => { const s = .8 + n.fbm(u, v, 10, 3) * .35; o[0] = 220 * s; o[1] = 220 * s; o[2] = 216 * s; });
-}) });
+})) });
 /* line grid for nets */
 K.net = (pos, o, u, v, nu, nv) => { for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const P = (a, b) => pos.push(o[0] + u[0] * a / nu + v[0] * b / nv, o[1] + u[1] * a / nu + v[1] * b / nv, o[2] + u[2] * a / nu + v[2] * b / nv); if (i < nu) { P(i, j); P(i + 1, j); } if (j < nv) { P(i, j); P(i, j + 1); } } };
 /* a goal: mouth centre x,z on ground y, yaw = the way it faces. Frame goes into batch b, net lines into pos */
@@ -249,20 +283,22 @@ G.worlds.street = () => {
 
   /* ---------- materials ---------- */
   const T = { repeat: true };
-  const setts = (white, sc) => G.canvasTex(1024, 1024, (g, W, H) => { // calcada: hand-cut setts about 6 cm, one tile = 4 m
+  const setts = (key, white) => K.keep(key, rnd, rnd => G.canvasTex(1024, 1024, (g, W, H) => { // calcada: hand-cut setts about 6 cm, one tile = 4 m
     const n = K.noise(rnd), N = 64, jit = new Float32Array(N * N * 3); for (let i = 0; i < jit.length; i++) jit[i] = rnd();
-    K.px(g, W, H, (u, v, o) => {
+    const light = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) light[i] = white((i % N + .5) / N, (Math.floor(i / N) + .5) / N, jit[i * 3 + 1]) ? 1 : 0; // colour is chosen once per stone
+    const A = n.row(W, 60), B = n.frow(W, 5, 3); let la, lb;
+    K.px(g, W, H, (u, v, o, x) => {
       const gy = v * N, row = Math.floor(gy), gx = u * N + (row & 1) * .5, cx = Math.floor(gx), q = ((row * N) + (cx % N)) * 3, fx = gx - cx, fy = gy - row;
       const x0 = .05 + jit[q] * .09, x1 = .95 - jit[q + 1] * .09, y0 = .05 + jit[q + 2] * .08, y1 = .95 - jit[q] * .08, d = Math.min(fx - x0, x1 - fx, fy - y0, y1 - fy), e = sm(-.01, .11, d);
-      const isW = white(((cx % N) + .5) / N, (row + .5) / N, jit[q + 1]), t = (jit[q + 2] - .5) * 30, f = (n(u, v, 60) - .5) * 14, wear = n.fbm(u, v, 5, 3);
+      const isW = light[q / 3], t = (jit[q + 2] - .5) * 30, f = (la[x] - .5) * 14, wear = lb[x];
       const k = isW ? 190 + t + f - (1 - wear) * 34 : 58 + t * .5 + f * .7 + wear * 16, m = isW ? 104 : 38;
       o[0] = lerp(m, k, e); o[1] = lerp(m - 3, k * (isW ? .975 : .985), e); o[2] = lerp(m - 8, k * (isW ? .91 : 1.0), e);
-    });
-  }, T);
+    }, v => { la = A(v); lb = B(v); });
+  }, T));
   const wave = (u, v) => { const p = v - .5 + .085 * Math.sin(u * 6.2832 * 2); return Math.abs(p) < .055 || Math.abs(p - .16) < .022 || Math.abs(p + .16) < .022; };
   const M = {
-    road: K.lam({ map: setts((u, v, j) => wave(u, v) || j > .997) }),
-    walk: K.lam({ map: setts((u, v, j) => { const x = (u * 4) % 1 - .5, y = (v * 4) % 1 - .5; return !(Math.abs(x) + Math.abs(y) < .2 && Math.abs(x) + Math.abs(y) > .1) && j < .975; }) }),
+    road: K.lam({ map: setts('road', (u, v, j) => wave(u, v) || j > .997) }),
+    walk: K.lam({ map: setts('walk', (u, v, j) => { const x = (u * 4) % 1 - .5, y = (v * 4) % 1 - .5; return !(Math.abs(x) + Math.abs(y) < .2 && Math.abs(x) + Math.abs(y) > .1) && j < .975; }) }),
     wall: K.lam({ map: K.plaster(rnd) }), stone: K.lam({ map: K.stone(rnd, [196, 191, 187]) }), roof: K.lam({ map: K.tiles(rnd) }),
     iron: K.lam({}), leaf: K.foliage(rnd), shade: K.shadow()
   };
@@ -507,7 +543,8 @@ G.worlds.street = () => {
   const courtTex = G.canvasTex(2048, 1280, (g, W, H) => {
     const n = K.noise(rnd), S = W / 24, X = x => (x - X0) * S, Z = z => (z - Z0) * S;
     const half = document.createElement('canvas'); half.width = W / 2; half.height = H / 2; // the grain is painted at half size to save load time
-    K.px(half.getContext('2d'), W / 2, H / 2, (u, v, o) => { const a = n.fbm(u, v, 9, 4), b = n(u * 2, v, 160), c = n.fbm(u, v, 3, 3), k = 126 + (a - .5) * 46 + (b - .5) * 22 + (c - .5) * 34; o[0] = k; o[1] = k - 3; o[2] = k - 10; });
+    const nA = n.frow(W / 2, 9, 4), nB = n.row(W / 2, 160, 2), nC = n.frow(W / 2, 3, 3); let la, lb, lc;
+    K.px(half.getContext('2d'), W / 2, H / 2, (u, v, o, x) => { const a = la[x], b = lb[x], c = lc[x], k = 126 + (a - .5) * 46 + (b - .5) * 22 + (c - .5) * 34; o[0] = k; o[1] = k - 3; o[2] = k - 10; }, v => { la = nA(v); lb = nB(v); lc = nC(v); });
     g.drawImage(half, 0, 0, W, H);
     for (let i = 1; i < 4; i++) { g.fillStyle = 'rgba(48,46,44,.5)'; g.fillRect(W * i / 4 - 1.5, 0, 3, H); } g.fillRect(0, H / 2 - 1.5, W, 3);
     for (let i = 0; i < 9; i++) { let x = rnd() * W, y = rnd() * H, a = rnd() * 6.28; g.strokeStyle = 'rgba(44,42,40,.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) { a += (rnd() - .5) * 1.1; x += Math.cos(a) * 34; y += Math.sin(a) * 34; g.lineTo(x, y); } g.stroke(); }
@@ -521,7 +558,7 @@ G.worlds.street = () => {
   M.court = new THREE.MeshLambertMaterial({ map: courtTex }); { const g = new THREE.PlaneGeometry(24, 15); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.court); m.name = 'court'; m.position.set(20, HC, -4.5); m.receiveShadow = true; group.add(m); }
   // scuffed rendered walls: dirty foot, ball marks
   const scuff = G.canvasTex(1024, 256, (g, W, H) => {
-    const n = K.noise(rnd); K.px(g, W, H, (u, v, o) => { const a = n.fbm(u, v, 5, 5), b = n(u * 2, v, 90), k = 196 + (a - .5) * 74 + (b - .5) * 16; o[0] = k; o[1] = k - 5; o[2] = k - 17; }); const G1 = g.createLinearGradient(0, H * .55, 0, H); G1.addColorStop(0, 'rgba(66,58,48,0)'); G1.addColorStop(1, 'rgba(58,50,42,.62)'); g.fillStyle = G1; g.fillRect(0, 0, W, H);
+    const n = K.noise(rnd), nA = n.frow(W, 5, 5), nB = n.row(W, 90, 2); let la, lb; K.px(g, W, H, (u, v, o, x) => { const a = la[x], b = lb[x], k = 196 + (a - .5) * 74 + (b - .5) * 16; o[0] = k; o[1] = k - 5; o[2] = k - 17; }, v => { la = nA(v); lb = nB(v); }); const G1 = g.createLinearGradient(0, H * .55, 0, H); G1.addColorStop(0, 'rgba(66,58,48,0)'); G1.addColorStop(1, 'rgba(58,50,42,.62)'); g.fillStyle = G1; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 90; i++) { const x = rnd() * W, y = H * (.25 + rnd() * .65), r = 7 + rnd() * 4, c = g.createRadialGradient(x, y, r * .3, x, y, r), a = .05 + rnd() * .2; c.addColorStop(0, `rgba(74,66,58,${a})`); c.addColorStop(.7, `rgba(74,66,58,${a * .8})`); c.addColorStop(1, 'rgba(74,66,58,0)'); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * (.6 + rnd() * .4), rnd() * 3, 0, 6.29); g.fill(); }
     for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(78,70,60,${.06 + rnd() * .14})`; g.fillRect(rnd() * W, 0, 2 + rnd() * 5, 40 + rnd() * 160); }
     for (let i = 0; i < 9; i++) { const x = rnd() * W, y = H * (.4 + rnd() * .5); g.fillStyle = '#8c857a'; g.beginPath(); for (let k = 0; k < 8; k++) g.lineTo(x + Math.cos(k * .785) * (8 + rnd() * 16), y + Math.sin(k * .785) * (6 + rnd() * 11)); g.fill(); }
@@ -607,7 +644,7 @@ G.worlds.street = () => {
   }
   { const L = []; for (let i = 0; i < 1500; i++) { const x = R(-1, 1) * 900, z = R(-600, 420), y = far(x, z); if (y > SEA + 1 && !inside(x, z) && Math.hypot(x, z) > 110) L.push([x, y + 3.5, z, .4 + rnd() * .8]); } for (let i = 0; i < 9; i++) L.push([R(-260, 260), SEA + 2, R(330, 620), 1.2]); const m = K.points(L, 5.5, '#ffb566', .95, 'citylights', false); group.add(m); }
   { // the bay: last light on the water
-    const t = G.canvasTex(512, 512, (g, w, h) => { const n = K.noise(rnd), a = C('#1d3247'), b = C('#c98a72'); K.px(g, w, h, (u, v, o) => { const d = v, f = sm(.0, .8, d), path = Math.exp(-Math.pow((u - .5 + .12 * d) / (.03 + .05 * f), 2)) * (n(u, v * 1, 60) > .5 - .3 * d ? 1 : .15) * .8, r = (n(u, v, 50) - .5) * .06 * (1 - d); const k = clamp(f * .75 + r + path * .6, 0, 1); o[0] = lerp(34, 206, k); o[1] = lerp(62, 140, k); o[2] = lerp(92, 122, k); }); });
+    const t = G.canvasTex(512, 512, (g, w, h) => { const n = K.noise(rnd), nA = n.row(w, 60), nB = n.row(w, 50); let la, lb; K.px(g, w, h, (u, v, o, x) => { const d = v, f = sm(.0, .8, d), path = Math.exp(-Math.pow((u - .5 + .12 * d) / (.03 + .05 * f), 2)) * (la[x] > .5 - .3 * d ? 1 : .15) * .8, r = (lb[x] - .5) * .06 * (1 - d); const k = clamp(f * .75 + r + path * .6, 0, 1); o[0] = lerp(34, 206, k); o[1] = lerp(62, 140, k); o[2] = lerp(92, 122, k); }, v => { la = nA(v); lb = nB(v); }); });
     const g = new THREE.PlaneGeometry(7000, 3400, 1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t })); m.name = 'sea'; m.position.set(-900, SEA, 1790); group.add(m); }
 
   /* ---------- assemble ---------- */
