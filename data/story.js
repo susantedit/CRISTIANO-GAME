@@ -27,7 +27,7 @@
           { id: 'madeira-nacional', date: '1995', title: 'A bigger club: Nacional',
             text: 'In 1995 he moved to Nacional, one of the biggest clubs on the island. His godfather, Fernao Barros Sousa, was the main person behind the move. He was ten years old, and he played in the Nacional youth teams for two years before a club from the mainland called.' },
           { id: 'madeira-leaving', date: '1997', title: 'Leaving at 12',
-            text: 'Sporting, one of the biggest clubs in Portugal, invited him to Lisbon for a trial. It lasted three days. They signed him for a fee reported as 1,500 pounds. He was 12. He moved almost 1,000 kilometres from Madeira to live at the academy, without his parents.' }
+            text: 'Sporting, one of the biggest clubs in Portugal, invited him to Lisbon for a trial. In return, Sporting cancelled a debt that Nacional owed them, reported as about 22,500 euros. He was 12. He moved almost 1,000 kilometres from Madeira to live at the academy, without his parents.' }
         ],
         outro: 'The next stop is Lisbon, a city where he knew nobody.',
         stats: [
@@ -51,7 +51,7 @@
           { id: 'sporting-homesick', date: '1997 to 1999', title: 'A long way from home',
             text: 'Other pupils laughed at his Madeiran accent. He was so unhappy that he went back to the island for a short time, and his godfather talked him into returning. He also struggled at school. He was expelled after throwing a chair at a teacher who, he said, had disrespected him.' },
           { id: 'sporting-heart', date: 'About 2000', title: 'A racing heart',
-            text: 'Doctors found that his heart beat too fast, even when he was resting. The condition is called tachycardia, and it could have ended his career. He had a procedure that used a laser to treat the cause. He left hospital a few hours later and was training again within days.' },
+            text: 'Doctors found that his heart beat too fast, even when he was resting. The condition is called tachycardia, and it could have ended his career. At 15 he had a short procedure called an ablation to treat the cause. He left hospital a few hours later and was training again within days.' },
           { id: 'sporting-debut', date: '2002', title: 'First team at 17',
             text: 'He made his first-team debut on 14 August 2002, as a substitute against Inter Milan in Champions League qualifying. On 7 October he scored his first two league goals, in a 3-0 win over Moreirense. He was a thin, quick winger who liked to take defenders on.' },
           { id: 'sporting-friendly', date: '6 August 2003', title: 'The night United noticed',

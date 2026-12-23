@@ -71,8 +71,12 @@ G.lifeChapters = h => {
   /* more to do in chapters that already existed */
   const more = {
     madeira: [
-      { id: 'sweep', type: 'play', at: 'sweep', label: 'Take the broom to the street', sign: 'Sweep the street', tag: 'Often told, not confirmed', how: 'Walk to each pile of leaves and dust and hold {act} to sweep it away.', def: w => ({ kind: 'sweep', spots: w.sweepSpots, need: 8, time: 110 }) },
+      { id: 'sweep', type: 'play', at: 'sweep', label: 'Help the neighbours clean the street', sign: 'Sweep the street', tag: D, how: 'Everyone is out with a broom today. Walk to each pile of leaves and dust and hold {act} to sweep it away.', def: w => ({ kind: 'sweep', spots: w.sweepSpots, need: 8, time: 110 }) },
       { id: 'friends', type: 'play', at: 'court', label: 'Play the other children on the court', sign: 'Street match', how: 'Two against two. First to three goals.', def: () => ({ kind: 'match', mates: 1, rivals: 2, need: 3, time: 150, size: 'child' }) }
+    ],
+    sporting: [
+      { id: 'burgers', type: 'do', at: 'gate', act: 'interact', tag: D, label: 'Go out for the late burgers', sign: 'Closing time', text: 'Late at night the hungry academy boys asked for leftover burgers at a McDonald\'s near the stadium. Ronaldo told the story on television in 2019 and asked to find the women who had helped them. One of them, Paula Leca, was found within days.' },
+      { id: 'semedo', type: 'do', at: 'dorm', act: 'hug', tag: D, label: 'Make room for Jose Semedo', sign: 'One more bed', text: 'The club decided that his friend Jose Semedo could no longer live in. Ronaldo asked them to put another bed in his own room. Semedo stayed, and he became a professional too.' }
     ]
   };
   return { defs, order, more };

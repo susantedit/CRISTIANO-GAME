@@ -256,6 +256,27 @@ K.foot = (b, f, x0, z0, x1, z1, nx, nz, w) => { const L = Math.hypot(x1 - x0, z1
 K.frame = (nx, nz, x, z) => ({ nx, nz, ux: nz, uz: -nx, ry: Math.atan2(nx, nz), P: (u, y, d) => [x + nz * u + nx * d, y, z - nx * u + nz * d] });
 K.fbox = (b, F, u, y, d, w, h, t, o) => { const p = F.P(u, y, d + t / 2); b.box(p[0], y, p[2], w, h, t, Object.assign({ ry: F.ry, skip: '-z' }, o)); };
 K.fquad = (b, F, u, y, d, w, h, r, col, s) => b.quad(F.P(u - w / 2, y, d), F.P(u + w / 2, y, d), F.P(u + w / 2, y + h, d), F.P(u - w / 2, y + h, d), r, col, s);
+/* little heaps of leaves and dust to sweep away: one instanced mesh, one picture. spots = [{x, z}], f = ground height */
+K.piles = (spots, f, size = 1) => {
+  const rnd = G.rng(777), R = (a, b) => a + (b - a) * rnd(), n = spots.length, b = new Batch(), tones = ['#8a5a2e', '#a9782f', '#6f4a2a', '#b08a3c', '#7d7038', '#94452c'];
+  const map = K.keep('piles', G.rng(778), r => G.canvasTex(256, 256, (g, W) => { // top left: dust with grit. The rest: three dry leaves
+    const P = (a, c) => a + (c - a) * r(), leaf = (cx, cy, wd, lobes) => { g.save(); g.translate(cx, cy); g.fillStyle = '#f2ead8'; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, q = 50 * (1 - lobes * .32 * Math.abs(Math.sin(a * 2.5))); g.lineTo(Math.cos(a) * q, Math.sin(a) * q * wd); } g.fill(); g.strokeStyle = 'rgba(70,50,30,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-60, 0); g.lineTo(46, 0); g.stroke(); g.lineWidth = 1.6; for (let i = -3; i < 4; i++) { g.beginPath(); g.moveTo(i * 12, 0); g.lineTo(i * 12 + 14, 30 * wd); g.moveTo(i * 12, 0); g.lineTo(i * 12 + 14, -30 * wd); g.stroke(); } g.restore(); };
+    for (let i = 0; i < 26; i++) { const a = P(0, 6.28), d = Math.sqrt(r()) * 34, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, q = P(12, 26), c = g.createRadialGradient(x, y, 0, x, y, q); c.addColorStop(0, 'rgba(120,100,74,.4)'); c.addColorStop(1, 'rgba(120,100,74,0)'); g.fillStyle = c; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    for (let i = 0; i < 420; i++) { const a = P(0, 6.28), d = Math.pow(r(), .7) * 58, k = P(60, 190) | 0; g.fillStyle = 'rgba(' + k + ',' + (k * .86 | 0) + ',' + (k * .66 | 0) + ',' + P(.4, .95) + ')'; g.fillRect(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, P(1, 3), P(1, 3)); }
+    leaf(192, 64, .52, 0); leaf(64, 192, .9, 1); leaf(192, 192, .36, 0);
+  }));
+  const cell = (i, j) => [i / 2 + .008, .5 - j / 2 + .008, i / 2 + .492, .992 - j / 2], cells = [cell(1, 0), cell(0, 1), cell(1, 1)];
+  b.quad([-.62, .012, .62], [.62, .012, .62], [.62, .012, -.62], [-.62, .012, -.62], cell(0, 0), '#ffffff', null, UP);
+  for (let i = 0; i < 46; i++) { // leaves lie flat at the rim and stack up in the middle
+    const a = rnd() * 6.283, d = Math.pow(rnd(), .75) * .52, x = Math.cos(a) * d, z = Math.sin(a) * d, y = .02 + .1 * Math.max(0, 1 - d / .4) * rnd() + i * .0004, s = R(.055, .1), c = Math.cos(a * 3) * s, e = Math.sin(a * 3) * s, t1 = R(-.035, .035), t2 = R(-.03, .03), sh = R(.75, 1.1), S = [sh, sh, sh, sh];
+    b.quad([x - c + e, y - t1 - t2, z - e - c], [x + c + e, y + t1 - t2, z + e - c], [x + c - e, y + t1 + t2, z + e + c], [x - c - e, y - t1 + t2, z - e + c].map(v => v), cells[i % 3], tones[(rnd() * 6) | 0], S, UP); const k = b.p.length / 3 - 4; b.i.push(k + 2, k + 1, k, k + 3, k + 2, k);
+  }
+  const mesh = new THREE.InstancedMesh(b.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), n), m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+  mesh.name = 'sweepings'; mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.receiveShadow = true; const k = new Float32Array(n).fill(1), going = new Uint8Array(n), turn = spots.map(() => rnd() * 6.283), big = spots.map(() => R(.85, 1.2) * size);
+  const put = i => { const p = spots[i], e = .3, s = Math.max(.0001, k[i]) * big[i], a = turn[i] + (1 - k[i]) * 2.4, y = f(p.x, p.z); Y.set(f(p.x - e, p.z) - f(p.x + e, p.z), 2 * e, f(p.x, p.z - e) - f(p.x, p.z + e)).normalize(); X.set(Math.cos(a), 0, Math.sin(a)); Z.crossVectors(X, Y).normalize(); X.crossVectors(Y, Z); m.makeBasis(X.multiplyScalar(s), Y.multiplyScalar(s), Z.multiplyScalar(s)).setPosition(p.x, y, p.z); mesh.setMatrixAt(i, m); mesh.instanceMatrix.needsUpdate = true; };
+  for (let i = 0; i < n; i++) put(i);
+  return { mesh, clear(i) { if (i >= 0 && i < n) going[i] = 1; }, reset() { for (let i = 0; i < n; i++) { going[i] = 0; k[i] = 1; put(i); } }, update(dt) { for (let i = 0; i < n; i++) if (going[i] && k[i] > 0) { k[i] = Math.max(0, k[i] - dt * 3); put(i); } } };
+};
 K.dispose = (group) => group.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { for (const k of ['map', 'emissiveMap']) if (m[k] && m[k] !== G.glowTex) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
 
 /* =====================================================================
