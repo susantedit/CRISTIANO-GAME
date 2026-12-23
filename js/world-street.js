@@ -21,12 +21,19 @@ const C = K.C = h => h.isColor ? h : cols[h] || (cols[h] = new THREE.Color(h));
 K.noise = (rnd) => {
   const N = 64, g = new Float32Array(N * N); for (let i = 0; i < g.length; i++) g[i] = rnd();
   const n = (u, v, p) => { // u, v in 0..1, wraps
-    const x = u * p, y = v * p, x0 = Math.floor(x), y0 = Math.floor(y); let fx = x - x0, fy = y - y0;
-    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-    const a = (((x0 % p) + p) % p) % N, b = (((x0 + 1) % p + p) % p) % N, c = (((y0 % p) + p) % p) % N * N, d = (((y0 + 1) % p + p) % p) % N * N;
-    return lerp(lerp(g[c + a], g[c + b], fx), lerp(g[d + a], g[d + b], fx), fy);
+    const x = u * p, y = v * p, x0 = Math.floor(x) | 0, y0 = Math.floor(y) | 0; let fx = x - x0, fy = y - y0;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); p |= 0;
+    let a = x0 % p, c = y0 % p; if (a < 0) a += p; if (c < 0) c += p;
+    const b = (a + 1 === p ? 0 : a + 1) & 63, d = ((c + 1 === p ? 0 : c + 1) & 63) << 6; a &= 63; c = (c & 63) << 6;
+    const q = g[c + a], r = g[d + a], s = q + (g[c + b] - q) * fx; return s + (r + (g[d + b] - r) * fx - s) * fy;
   };
-  n.fbm = (u, v, p, o) => { let s = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { s += n(u, v, p) * a; t += a; a *= .55; p *= 2; } return s / t; };
+  const T = 256, bake = {}; // fractal sums are baked once into 256 px tables, then read back smoothly
+  n.fbm = (u, v, p, o) => {
+    const key = p * 10 + o; let t = bake[key];
+    if (!t) { t = bake[key] = new Float32Array(T * T); for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { let s = 0, a = .5, w = 0, q = p; for (let k = 0; k < o; k++) { s += n(i / T, j / T, q) * a; w += a; a *= .55; q *= 2; } t[j * T + i] = s / w; } }
+    const x = u * T, y = v * T, xf = Math.floor(x), yf = Math.floor(y), fx = x - xf, fy = y - yf, x0 = xf & 255, x1 = (xf + 1) & 255, y0 = (yf & 255) << 8, y1 = ((yf + 1) & 255) << 8, a = t[y0 + x0], b = t[y1 + x0], c = a + (t[y0 + x1] - a) * fx;
+    return c + (b + (t[y1 + x1] - b) * fx - c) * fy;
+  };
   return n;
 };
 /* per pixel painter: fn(u, v, out[r,g,b,a]) with v downwards */
@@ -211,6 +218,10 @@ K.points = (list, size, color, op, name, fog = true) => { // [x,y,z,shade]
 /* contact shadows conform to the ground: blob, or a strip along a wall foot */
 K.blob = (b, f, x, z, rx, rz, ry = 0, s = 1) => { const c = Math.cos(ry), q = Math.sin(ry), P = (a, d) => { const X = x + a * c + d * q, Z = z - a * q + d * c; return [X, f(X, Z) + .012, Z]; }; b.quad(P(-rx, rz), P(rx, rz), P(rx, -rz), P(-rx, -rz), [.004, .01, .492, .99], '#ffffff', [s, s, s, s], UP); };
 K.foot = (b, f, x0, z0, x1, z1, nx, nz, w) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 2)); for (let i = 0; i < n; i++) { const P = (t, d) => { const X = lerp(x0, x1, t) + nx * d, Z = lerp(z0, z1, t) + nz * d; return [X, f(X + nx * .02, Z + nz * .02) + .014, Z]; }; b.quad(P(i / n, 0), P((i + 1) / n, 0), P((i + 1) / n, w), P(i / n, w), [.52, .02, .98, .98], '#ffffff', null, UP); } };
+/* a facade frame: u runs along the wall, y up, d outwards */
+K.frame = (nx, nz, x, z) => ({ nx, nz, ux: nz, uz: -nx, ry: Math.atan2(nx, nz), P: (u, y, d) => [x + nz * u + nx * d, y, z - nx * u + nz * d] });
+K.fbox = (b, F, u, y, d, w, h, t, o) => { const p = F.P(u, y, d + t / 2); b.box(p[0], y, p[2], w, h, t, Object.assign({ ry: F.ry, skip: '-z' }, o)); };
+K.fquad = (b, F, u, y, d, w, h, r, col, s) => b.quad(F.P(u - w / 2, y, d), F.P(u + w / 2, y, d), F.P(u + w / 2, y + h, d), F.P(u - w / 2, y + h, d), r, col, s);
 K.dispose = (group) => group.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { for (const k of ['map', 'emissiveMap']) if (m[k] && m[k] !== G.glowTex) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
 
 /* =====================================================================
@@ -250,9 +261,9 @@ G.worlds.street = () => {
   }, T);
   const wave = (u, v) => { const p = v - .5 + .085 * Math.sin(u * 6.2832 * 2); return Math.abs(p) < .055 || Math.abs(p - .16) < .022 || Math.abs(p + .16) < .022; };
   const M = {
-    road: K.lam({ map: setts((u, v, j) => wave(u, v) || j > .985) }),
+    road: K.lam({ map: setts((u, v, j) => wave(u, v) || j > .997) }),
     walk: K.lam({ map: setts((u, v, j) => { const x = (u * 4) % 1 - .5, y = (v * 4) % 1 - .5; return !(Math.abs(x) + Math.abs(y) < .2 && Math.abs(x) + Math.abs(y) > .1) && j < .975; }) }),
-    wall: K.lam({ map: K.plaster(rnd) }), stone: K.lam({ map: K.stone(rnd, [122, 118, 116]) }), roof: K.lam({ map: K.tiles(rnd) }),
+    wall: K.lam({ map: K.plaster(rnd) }), stone: K.lam({ map: K.stone(rnd, [196, 191, 187]) }), roof: K.lam({ map: K.tiles(rnd) }),
     iron: K.lam({}), leaf: K.foliage(rnd), shade: K.shadow()
   };
   /* joinery atlas, 4 x 4 cells of 256 px */
@@ -299,8 +310,8 @@ G.worlds.street = () => {
   const B = {}; for (const k in M) B[k] = new Batch();
   const colliders = [], glows = [];
   const solid = (x0, x1, z0, z1, h) => colliders.push({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, rot: 0, h });
-  const post = (x, z, r, h) => colliders.push({ type: 'circle', x, z, r, h });
-  const BAS = '#8b8787', GRN = '#2f5a41', IRON = '#26282a';
+  const post = (x, z, r, h) => colliders.push({ type: 'circle', x, z, r, h, noCam: r < .3 });
+  const BAS = '#8b8787', GRN = '#3d7053', IRON = '#26282a';
 
   /* ---------- ground meshes ---------- */
   const edge = (x, z) => 1 - .3 * sm(1.6, 3.4, Math.abs(x));                   // gutters are darker
@@ -331,9 +342,7 @@ G.worlds.street = () => {
   steps(10, -6, -12.6, 'x', -20.5, -17.5, raw); steps(11, 24, 31.5, 'z', -17.5, -13.5, raw); B.walk.field(-17.5, -13.5, 31.5, 32, 1, 1, height, 4);
 
   /* ---------- houses ---------- */
-  const frame = (nx, nz, x, z) => ({ nx, nz, ux: nz, uz: -nx, ry: Math.atan2(nx, nz), P: (u, y, d) => [x + nz * u + nx * d, y, z - nx * u + nz * d] });
-  const fbox = (b, F, u, y, d, w, h, t, o) => { const p = F.P(u, y, d + t / 2); b.box(p[0], y, p[2], w, h, t, Object.assign({ ry: F.ry, skip: '-z' }, o)); };
-  const fquad = (b, F, u, y, d, w, h, r, col, s) => b.quad(F.P(u - w / 2, y, d), F.P(u + w / 2, y, d), F.P(u + w / 2, y + h, d), F.P(u - w / 2, y + h, d), r, col, s);
+  const { frame, fbox, fquad } = K;
   /* wall with corners, foot and eaves shaded */
   const wallFace = (F, w, y0, H, col, gy) => {
     const us = w > 3 ? [0, .5, w - .5, w] : [0, w], g = gy === undefined ? y0 : gy, vs = [y0, g + .1, g + 1.1, y0 + H - .7, y0 + H], sv = [.5, .58, .95, 1, .62], cc = C(col);
@@ -367,7 +376,7 @@ G.worlds.street = () => {
     if (big) { for (let i = 0; i < 9; i++) { const a = i * 2.4, q = r * 3.2, dx = Math.cos(a) * q, dz = Math.sin(a) * q, nx = -Math.sin(a) * r * 1.8, nz = Math.cos(a) * r * 1.8, H = big * (.8 + rnd() * .35), s = .8 + rnd() * .3, N = [Math.cos(a) * .5, .8, Math.sin(a) * .5]; const p = [x - nx, y + h * .8, z - nz], b = [x + nx, y + h * .8, z + nz], c1 = [x + dx + nx, y + h + H, z + dz + nz], d = [x + dx - nx, y + h + H, z + dz - nz]; B.leaf.quad(p, b, c1, d, rects[0], '#5f7f4c', [.4 * s, .4 * s, s, s], N); const k = B.leaf.p.length / 3 - 4; B.leaf.i.push(k + 2, k + 1, k, k + 3, k + 2, k); } }
     else B.leaf.leaves(rnd, x, y + h * 1.35, z, r * 1.25, r * 1.2, r * 1.25, 14, r * 1.7, rects, rects === K.FOL.ger ? '#e9e9e0' : '#5f7d49', rects === K.FOL.ger ? '#ffffff' : '#7c9658', { lo: -.3, dark: .55 });
   };
-  const floorPot = (x, z, r, h, rects, big) => { pot(x, height(x, z), z, r, h, rects, big); K.blob(B.shade, height, x, z, r * 2.1, r * 2.1); post(x, z, r * 1.1, h * 1.5); };
+  const floorPot = (x, z, r, h, rects, big) => { if (colliders.some(c => c.h < 1 && c.type === 'box' && Math.abs(x - c.x) < c.hx + r && Math.abs(z - c.z) < c.hz + r)) return; pot(x, height(x, z), z, r, h, rects, big); K.blob(B.shade, height, x, z, r * 2.1, r * 2.1); post(x, z, r * 1.1, h * 1.5); };
   const EAVE = .42;
   const roof = (x0, x1, z0, z1, y, ex, ez, pitch, tint, fronts) => { // hipped, with a tiled skin, fascia, soffit and clay eave ends
     const a = x0 - ex, b = x1 + ex, c = z0 - ez, d = z1 + ez, w = b - a, l = d - c, hs = Math.min(w, l) / 2, H = hs * pitch, alongX = w > l, r0 = alongX ? [a + hs, y + H, (c + d) / 2] : [(a + b) / 2, y + H, c + hs], r1 = alongX ? [b - hs, y + H, (c + d) / 2] : [(a + b) / 2, y + H, d - hs];
@@ -388,7 +397,7 @@ G.worlds.street = () => {
   const roofCols = ['#ffffff', '#f1e2d6', '#ffe9d6', '#e6d5cc'];
   let hi = 0;
   const house = o => {
-    const { x0, x1, z0, z1 } = o, w = x1 - x0, l = z1 - z0, fl = o.fl || 2, FH = 2.85, col = o.col || wallCols[(hi * 3 + (hi >> 1)) % wallCols.length], trim = o.trim || pick(['#98928c', '#8b8787', '#bdb6aa']), shut = o.shut === undefined ? pick([GRN, GRN, '#35624a', '#3c5a3c']) : o.shut, tint = pick(roofCols); hi++;
+    const { x0, x1, z0, z1 } = o, w = x1 - x0, l = z1 - z0, fl = o.fl || 2, FH = 2.85, col = o.col || wallCols[(hi * 3 + (hi >> 1)) % wallCols.length], trim = o.trim || pick(['#98928c', '#8b8787', '#bdb6aa']), shut = o.shut === undefined ? pick([GRN, GRN, '#437a5c', '#4d7350']) : o.shut, tint = pick(roofCols); hi++;
     const fr = { S: [0, 1, x0, z1, w], N: [0, -1, x1, z0, w], E: [1, 0, x1, z1, l], W: [-1, 0, x0, z0, l] }, faces = o.faces || '', gs = {};
     let gmin = 1e9, gmax = -1e9; for (const f in fr) { const [nx, nz, ox, oz, L] = fr[f], F = frame(nx, nz, ox, oz); let a = 1e9, b = -1e9; for (let i = 0; i <= 8; i++) { const p = F.P(L * i / 8, 0, .1), g = height(p[0], p[2]); a = Math.min(a, g); b = Math.max(b, g); } gs[f] = [a, b]; if (faces.includes(f)) { gmin = Math.min(gmin, a); gmax = Math.max(gmax, b); } }
     if (gmax < 0) { gmin = gs.E[0]; gmax = gs.E[1]; } const y0 = gmin - .5, top = gmax + fl * FH + (o.up === undefined ? .35 + rnd() * .5 : o.up), H = top - y0;
@@ -425,7 +434,7 @@ G.worlds.street = () => {
   house({ x0: E1, x1: E2, z0: 25.6, z1: 32, faces: 'WS', door: 'W', fl: 2, ez: .3 });
   house({ x0: E1, x1: E2, z0: 19, z1: 25.6, faces: 'W', door: 'W', fl: 3, balc: 'W' });
   house({ x0: E1, x1: E2, z0: 12.5, z1: 19, faces: 'W', door: 'W', fl: 2 });
-  const CLUB = house({ x0: E1, x1: 14.5, z0: 3.3, z1: 12.5, faces: 'WN', door: 'W', fl: 1, dcol: 1, dw: 1.9, dh: 2.3, dr: A.door[2], dc: '#2f5d43', col: '#efe9da', shut: '#2f5d43', up: 1.1, lit: .9, pitch: .4 });
+  const CLUB = house({ x0: E1, x1: 14.5, z0: 3.3, z1: 12.5, faces: 'WN', door: 'W', fl: 1, dcol: 1, dw: 1.9, dh: 2.3, dr: A.door[2], dc: '#3a7053', col: '#efe9da', shut: '#3a7053', up: 1.1, lit: .9, pitch: .4 });
   house({ x0: E1, x1: E2, z0: -20.4, z1: -12.3, faces: 'WS', door: 'W', fl: 2, balc: 'W', ez: .3 });
   house({ x0: E1, x1: E2, z0: -28, z1: -20.4, faces: 'W', door: 'W', fl: 3 });
   house({ x0: E1, x1: E2, z0: -36, z1: -28, faces: 'WN', door: 'W', fl: 2, balc: 'W', ez: .3 });
@@ -449,15 +458,15 @@ G.worlds.street = () => {
     // portal: arch rings, timber doors, round window, niches
     fquad(B.join, F, W / 2, y + .42, .05, 2.3, 3.1, [A.door[2][0], A.door[2][1], A.door[2][2], A.door[2][3]], '#5b3a26', [.8, .8, .8, .8]);
     for (const s of [-1, 1]) { fbox(B.stone, F, W / 2 + s * 1.4, y, 0, .5, 3.5, .3, { col: t, k: 1.6, ao: .6 }); fbox(B.stone, F, W / 2 + s * 1.4, y + 3.3, 0, .68, .22, .4, { col: t, k: 1.6, under: 1 }); }
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI, b = (i + 1) / 12 * Math.PI, P = (q, r, d) => F.P(W / 2 + Math.cos(q) * r, y + 3.5 + Math.sin(q) * r * .8, d); B.stone.rod(P(a, 1.4, .14), P(b, 1.4, .14), .24, t, { sides: 6, rect: [0, 0, .3, .3] }); B.lit.quad(P(a, 0, .04), P(a, 0, .04), P(b, 1.25, .04), P(a, 1.25, .04), [.3, .4, .5, .6], '#e9a45a', null, [0, 0, 1]); }
-    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, b = (i + 1) / 20 * 6.2832, P = (q, r, d) => F.P(W / 2 + Math.cos(q) * r, y + 7 + Math.sin(q) * r, d); B.lit.quad(P(a, 0, .05), P(a, 0, .05), P(b, .85, .05), P(a, .85, .05), [.3, .5, .45, .65], i % 5 ? '#ffd59a' : '#d8803c', null, [0, 0, 1]); B.stone.rod(P(a, .95, .06), P(b, .95, .06), .13, t, { sides: 6, rect: [0, 0, .3, .2] }); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI, b = (i + 1) / 12 * Math.PI, P = (q, r, d) => F.P(W / 2 + Math.cos(q) * r, y + 3.5 + Math.sin(q) * r * .8, d); B.stone.rod(P(a, 1.4, .14), P(b, 1.4, .14), .24, t, { sides: 6, rect: [0, 0, .3, .3] }); B.lit.quad(P(a, 0, .04), P(a, 0, .04), P(a, 1.25, .04), P(b, 1.25, .04), [.3, .4, .5, .6], '#e9a45a', null, [0, 0, 1]); }
+    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, b = (i + 1) / 20 * 6.2832, P = (q, r, d) => F.P(W / 2 + Math.cos(q) * r, y + 7 + Math.sin(q) * r, d); B.lit.quad(P(a, 0, .05), P(a, 0, .05), P(a, .85, .05), P(b, .85, .05), [.3, .5, .45, .65], i % 5 ? '#ffd59a' : '#d8803c', null, [0, 0, 1]); B.stone.rod(P(a, .95, .06), P(b, .95, .06), .13, t, { sides: 6, rect: [0, 0, .3, .2] }); }
     glows.push([0, y + 7, -44, .5], [0, y + 4, -44, .25]);
     for (const s of [-1, 1]) window_(F, W / 2 + s * 3.45, y + 4.3, .95, 1.7, { lit: 1, trim: t });
     for (let i = 0; i < 3; i++) { fbox(B.stone, F, W / 2, y - .1, .2, 4.2 + (2 - i) * .7, .1 + (i + 1) * .14, 1.5 - i * .42, { col: '#c4beb4', k: 1.6, ao: .55 }); } solid(-2.8, 2.8, -44.4, -42.7, .5); K.foot(B.shade, height, -2.8, -42.7, 2.8, -42.7, 0, 1, .35);
     // tower
     const tw = 3.8, tx = 7.6, tz = -46.6, th = 14.5; for (const [nx, nz, x, z] of [[0, 1, tx - tw / 2, tz + tw / 2], [1, 0, tx + tw / 2, tz + tw / 2], [-1, 0, tx - tw / 2, tz - tw / 2], [0, -1, tx + tw / 2, tz - tw / 2]]) {
       const Q = frame(nx, nz, x, z); wallFace(Q, tw, y - .6, th + .6, w, y); for (const u of [.25, tw - .25]) fbox(B.stone, Q, u, y - .6, 0, .5, th + .6, .1, { col: t, k: 1.6, ao: .6 }); for (const h of [7.4, 11, th - .1]) fbox(B.stone, Q, tw / 2, y + h, 0, tw + .5, .28, .26, { col: t, k: 1.6, under: 1 });
-      fquad(B.lit, Q, tw / 2, y + 11.7, .03, 1.1, 1.7, [.1, .5, .4, .8], '#a85c26'); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, b = (i + 1) / 8 * Math.PI, P = q => Q.P(tw / 2 + Math.cos(q) * .55, y + 13.4 + Math.sin(q) * .5, .05); B.lit.quad(Q.P(tw / 2, y + 13.4, .03), Q.P(tw / 2, y + 13.4, .03), P(b), P(a), [.1, .5, .2, .6], '#a85c26', null, [nx, 0, nz]); B.stone.rod(P(a), P(b), .1, t, { sides: 5, rect: [0, 0, .2, .2] }); } for (const s of [-1, 1]) fbox(B.stone, Q, tw / 2 + s * .65, y + 11.7, 0, .2, 1.7, .1, { col: t, k: 1.6 });
+      fquad(B.lit, Q, tw / 2, y + 11.7, .03, 1.1, 1.7, [.1, .5, .4, .8], '#a85c26'); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, b = (i + 1) / 8 * Math.PI, P = q => Q.P(tw / 2 + Math.cos(q) * .55, y + 13.4 + Math.sin(q) * .5, .05); B.lit.quad(Q.P(tw / 2, y + 13.4, .03), Q.P(tw / 2, y + 13.4, .03), P(a), P(b), [.1, .5, .2, .6], '#a85c26', null, [nx, 0, nz]); B.stone.rod(P(a), P(b), .1, t, { sides: 5, rect: [0, 0, .2, .2] }); } for (const s of [-1, 1]) fbox(B.stone, Q, tw / 2 + s * .65, y + 11.7, 0, .2, 1.7, .1, { col: t, k: 1.6 });
       B.iron.lathe(tx + nx * 1.7, y + 12.3, tz + nz * 1.7, [[.34, 0], [.27, .12], [.2, .45], [.12, .6], [.001, .62]], 10, '#8a6a3c');
     }
     const ty = y + th + .18; B.roof.quad([tx - 2.1, ty, tz + 2.1], [tx + 2.1, ty, tz + 2.1], [tx, ty + 3.6, tz], [tx, ty + 3.6, tz], [0, 0, 2, 2], '#ffffff', [.75, .75, 1, 1]); B.roof.quad([tx + 2.1, ty, tz + 2.1], [tx + 2.1, ty, tz - 2.1], [tx, ty + 3.6, tz], [tx, ty + 3.6, tz], [0, 0, 2, 2], '#ffffff', [.75, .75, 1, 1]); B.roof.quad([tx - 2.1, ty, tz - 2.1], [tx - 2.1, ty, tz + 2.1], [tx, ty + 3.6, tz], [tx, ty + 3.6, tz], [0, 0, 2, 2], '#ffffff', [.75, .75, 1, 1]);
@@ -470,7 +479,7 @@ G.worlds.street = () => {
   const gwall = (x0, z0, x1, z1, h, th, o = {}) => { // rendered wall with a stone or tile coping, follows the ground
     const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (o.seg || 3))), ry = Math.atan2(-(z1 - z0), x1 - x0), b = o.stone ? B.stone : B.wall;
     for (let i = 0; i < n; i++) { const a = i / n, c = (i + 1) / n, xm = lerp(x0, x1, (a + c) / 2), zm = lerp(z0, z1, (a + c) / 2), g = o.y === undefined ? height(xm, zm) : o.y; const d = o.deep || .6;
-      b.box(xm, g - d, zm, L / n, d + .5, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .5, skip: '+y' }); b.box(xm, g - .1, zm, L / n, h + .1, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .62, skip: '+y' });
+      b.box(xm, g - d, zm, L / n, d - .1, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .5, skip: '+y' }); b.box(xm, g - .1, zm, L / n, h + .1, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .62, skip: '+y' });
       if (o.tile) { for (const s of [-1, 1]) { const dx = Math.sin(ry) * s, dz = Math.cos(ry) * s, P = (t, e, y) => [lerp(x0, x1, t) + dx * e, g + h + y, lerp(z0, z1, t) + dz * e], e = th / 2 + .14; s > 0 ? B.roof.quad(P(a, e, 0), P(c, e, 0), P(c, 0, .2), P(a, 0, .2), [0, 0, L / n / 2, .18], '#ffffff', [.75, .75, 1, 1]) : B.roof.quad(P(c, e, 0), P(a, e, 0), P(a, 0, .2), P(c, 0, .2), [0, 0, L / n / 2, .18], '#ffffff', [.75, .75, 1, 1]); } }
       else B.stone.box(xm, g + h, zm, L / n + .02, .12, th + .12, { ry, col: o.cop || '#a5a09a', k: 1.7, under: 1 }); }
     const hx = Math.abs(x1 - x0) / 2 || th / 2, hz = Math.abs(z1 - z0) / 2 || th / 2; colliders.push({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx, hz, rot: 0, h: o.h || h + .2 });
@@ -497,7 +506,9 @@ G.worlds.street = () => {
   const X0 = 8, X1 = 32, Z0 = -12, Z1 = 3;
   const courtTex = G.canvasTex(2048, 1280, (g, W, H) => {
     const n = K.noise(rnd), S = W / 24, X = x => (x - X0) * S, Z = z => (z - Z0) * S;
-    K.px(g, W, H, (u, v, o) => { const a = n.fbm(u, v, 9, 4), b = n(u * 1.6, v, 160), c = n.fbm(u, v, 3, 3), k = 126 + (a - .5) * 46 + (b - .5) * 22 + (c - .5) * 34; o[0] = k; o[1] = k - 3; o[2] = k - 10; });
+    const half = document.createElement('canvas'); half.width = W / 2; half.height = H / 2; // the grain is painted at half size to save load time
+    K.px(half.getContext('2d'), W / 2, H / 2, (u, v, o) => { const a = n.fbm(u, v, 9, 4), b = n(u * 2, v, 160), c = n.fbm(u, v, 3, 3), k = 126 + (a - .5) * 46 + (b - .5) * 22 + (c - .5) * 34; o[0] = k; o[1] = k - 3; o[2] = k - 10; });
+    g.drawImage(half, 0, 0, W, H);
     for (let i = 1; i < 4; i++) { g.fillStyle = 'rgba(48,46,44,.5)'; g.fillRect(W * i / 4 - 1.5, 0, 3, H); } g.fillRect(0, H / 2 - 1.5, W, 3);
     for (let i = 0; i < 9; i++) { let x = rnd() * W, y = rnd() * H, a = rnd() * 6.28; g.strokeStyle = 'rgba(44,42,40,.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) { a += (rnd() - .5) * 1.1; x += Math.cos(a) * 34; y += Math.sin(a) * 34; g.lineTo(x, y); } g.stroke(); }
     for (let i = 0; i < 26; i++) { const x = rnd() * W, y = rnd() * H, r = 20 + rnd() * 90, c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, 'rgba(40,38,38,.2)'); c.addColorStop(1, 'rgba(40,38,38,0)'); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -511,7 +522,7 @@ G.worlds.street = () => {
   // scuffed rendered walls: dirty foot, ball marks
   const scuff = G.canvasTex(1024, 256, (g, W, H) => {
     const n = K.noise(rnd); K.px(g, W, H, (u, v, o) => { const a = n.fbm(u, v, 5, 5), b = n(u * 2, v, 90), k = 196 + (a - .5) * 74 + (b - .5) * 16; o[0] = k; o[1] = k - 5; o[2] = k - 17; }); const G1 = g.createLinearGradient(0, H * .55, 0, H); G1.addColorStop(0, 'rgba(66,58,48,0)'); G1.addColorStop(1, 'rgba(58,50,42,.62)'); g.fillStyle = G1; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 70; i++) { const x = rnd() * W, y = H * (.25 + rnd() * .65), r = 7 + rnd() * 5; g.strokeStyle = `rgba(70,64,58,${.12 + rnd() * .25})`; g.lineWidth = 2 + rnd() * 3; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.stroke(); }
+    for (let i = 0; i < 90; i++) { const x = rnd() * W, y = H * (.25 + rnd() * .65), r = 7 + rnd() * 4, c = g.createRadialGradient(x, y, r * .3, x, y, r), a = .05 + rnd() * .2; c.addColorStop(0, `rgba(74,66,58,${a})`); c.addColorStop(.7, `rgba(74,66,58,${a * .8})`); c.addColorStop(1, 'rgba(74,66,58,0)'); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * (.6 + rnd() * .4), rnd() * 3, 0, 6.29); g.fill(); }
     for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(78,70,60,${.06 + rnd() * .14})`; g.fillRect(rnd() * W, 0, 2 + rnd() * 5, 40 + rnd() * 160); }
     for (let i = 0; i < 9; i++) { const x = rnd() * W, y = H * (.4 + rnd() * .5); g.fillStyle = '#8c857a'; g.beginPath(); for (let k = 0; k < 8; k++) g.lineTo(x + Math.cos(k * .785) * (8 + rnd() * 16), y + Math.sin(k * .785) * (6 + rnd() * 11)); g.fill(); }
   }, T);
@@ -528,7 +539,7 @@ G.worlds.street = () => {
   M.fence = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: .35, map: G.canvasTex(128, 128, (g, w) => { g.strokeStyle = '#aab0b0'; g.lineWidth = 7; for (const s of [1, -1]) for (let i = -1; i <= 2; i++) { g.beginPath(); g.moveTo(i * 64 - 32, s > 0 ? -32 : 160); g.lineTo(i * 64 + 160, s > 0 ? 160 : -32); g.stroke(); } }, T) }); B.fence = new Batch();
   const fence = (x0, z0, x1, z1, y0, y1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.6)); B.fence.quad([x0, HC + y0, z0], [x1, HC + y0, z1], [x1, HC + y1, z1], [x0, HC + y1, z0], [0, 0, L / .22, (y1 - y0) / .22], '#ffffff'); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n); B.iron.rod([x, HC + y0 - .1, z], [x, HC + y1 + .05, z], .032, '#6f7674', { sides: 6, cap: 1 }); } for (const y of [y1, y0 + .04]) B.iron.rod([x0, HC + y, z0], [x1, HC + y, z1], .022, '#6f7674', { sides: 5 }); };
   fence(X1, Z1 + .15, X0, Z1 + .15, 1.1, 3.2); fence(X0 - .15, Z1, X0 - .15, -.5, 1.1, 2.6); fence(X0 - .15, -8.5, X0 - .15, Z0, 1.1, 2.6); fence(X1 + .15, Z0, X1 + .15, Z1, 3.2, 4.7); fence(X0, Z0 - .15, X1, Z0 - .15, 3.2, 4.4);
-  const netPos = []; K.goal(B.iron, netPos, 30.6, HC, -4.5, Math.PI / 2, 3, 2, 1, .05); post(30.6, -6.05, .06, 2.1); post(30.6, -2.95, .06, 2.1);
+  const netPos = []; K.goal(B.iron, netPos, 30.6, HC, -4.5, Math.PI / 2, 3, 2, 1, .05);
   { // floodlight pole
     const x = 8.6, z = -11.4, y = HC; B.iron.rod([x, y, z], [x, y + 7.6, z], .09, '#80868a', { sides: 8, r1: .055, ao: .6 }); B.iron.box(x, y, z, .36, .1, .36, { col: '#6a6f72' }); B.iron.rod([x - .3, y + 7.5, z - .3], [x + .6, y + 7.5, z + .6], .035, '#80868a'); post(x, z, .2, 7); K.blob(B.shade, height, x + .05, z + .05, .45, .45);
     for (const [dx, dz] of [[-.05, .55], [.55, -.05]]) { B.iron.box(x + dx, y + 7.3, z + dz, .5, .36, .2, { ry: -.785 + 1.57, col: '#4d5254', under: 1 }); const F = frame(.707, .707, x + dx + .1, z + dz + .1); fquad(B.lit, F, 0, y + 7.33, .02, .44, .3, [.35, .5, .6, .7], '#fff6e0', [1.5, 1.5, 1.5, 1.5]); glows.push([x + dx + .3, y + 7.45, z + dz + .3, 1.5]); } }
@@ -539,7 +550,7 @@ G.worlds.street = () => {
   crate(5.25, 11.75, .1); crate(5.3, 4.1, -.15, .6); crate(-5.35, 4.6, .08);
 
   /* ---------- pots, trees, lanterns, wires, washing ---------- */
-  for (const [x, z, r, h, k, b] of [[-5.2, 12.3, .17, .3, 'ger'], [-5.2, 12.75, .13, .24, 'leaf'], [-5.2, 16.9, .2, .34, 'fern', .55], [-5.2, 24.2, .18, .32, 'ger'], [-5.2, 9.9, .2, .36, 'fern', .6], [-5.2, -3.2, .17, .3, 'leaf'], [-5.2, -11.6, .2, .34, 'ger'], [-5.2, -27.2, .2, .34, 'fern', .6], [-5.2, -29, .16, .28, 'ger'], [5.2, 31.2, .2, .36, 'fern', .6], [5.2, 18.4, .17, .3, 'ger'], [5.2, 13.1, .15, .27, 'leaf'], [5.2, -20, .2, .34, 'ger'], [5.2, -28.6, .18, .3, 'leaf'], [-14, 10.2, .2, .34, 'fern', .6], [-17, 9.2, .18, .3, 'ger'], [-17, -9.4, .2, .34, 'leaf'], [-14, -3.2, .17, .3, 'ger'], [-17, 23.4, .2, .34, 'fern', .6], [-13, 33, .24, .42, 'fern', .8], [-6, 32.8, .22, .4, 'ger'], [13.3, 38, .26, .44, 'fern', .8], [13.3, 42.1, .26, .44, 'fern', .8], [-3.6, -43.7, .26, .44, 'fern', .8], [3.6, -43.7, .26, .44, 'fern', .8]]) floorPot(x, z, r, h, K.FOL[k], b);
+  for (const [x, z, r, h, k, b] of [[-4.5, 14.1, .17, .3, 'ger'], [-4.5, 11.4, .15, .26, 'leaf'], [-4.5, 16.9, .2, .34, 'fern', .55], [-4.5, 24.2, .18, .32, 'ger'], [-4.5, 9.9, .2, .36, 'fern', .6], [-4.5, -3.2, .17, .3, 'leaf'], [-4.5, -11.6, .2, .34, 'ger'], [-4.5, -27.2, .2, .34, 'fern', .6], [-4.5, -29, .16, .28, 'ger'], [4.5, 31.2, .2, .36, 'fern', .6], [4.5, 18.4, .17, .3, 'ger'], [4.5, 13.1, .15, .27, 'leaf'], [4.5, -20, .2, .34, 'ger'], [4.5, -28.6, .18, .3, 'leaf'], [-13.95, 10.2, .2, .34, 'fern', .6], [-17.05, 9.2, .18, .3, 'ger'], [-17.05, -9.4, .2, .34, 'leaf'], [-13.95, -3.2, .17, .3, 'ger'], [-17.05, 23.4, .2, .34, 'fern', .6], [-13, 33, .24, .42, 'fern', .8], [-6, 32.8, .22, .4, 'ger'], [13.3, 38, .26, .44, 'fern', .8], [13.3, 42.1, .26, .44, 'fern', .8], [-3.6, -43.7, .26, .44, 'fern', .8], [3.6, -43.7, .26, .44, 'fern', .8]]) floorPot(x, z, r, h, K.FOL[k], b);
   const tree = (x, z, h, r, ca, cb, rects) => { // spreading street tree in a stone ring
     const y = height(x, z), top = []; B.leaf.rod([x, y, z], [x + .15, y + h * .55, z - .1], .2, '#d8cdbd', { sides: 8, r1: .13, rect: K.FOL.bark, ao: .5 }); for (let i = 0; i < 5; i++) { const a = i * 1.257 + rnd() * .5, q = [x + .15 + Math.cos(a) * r * .6, y + h * (.8 + rnd() * .15), z - .1 + Math.sin(a) * r * .6]; B.leaf.rod([x + .15, y + h * .53, z - .1], q, .1, '#cfc4b4', { sides: 5, r1: .04, rect: K.FOL.bark }); top.push(q); } top.push([x + .15, y + h * 1.02, z - .1]);
     for (const q of top) { B.leaf.lobe(rnd, q[0], q[1] + .1, q[2], r * .4, r * .27, r * .4, K.FOL.dense, ca); B.leaf.leaves(rnd, q[0], q[1] + .1, q[2], r * .56, r * .42, r * .56, 46, r * .36, rects, ca, cb); }
@@ -549,7 +560,7 @@ G.worlds.street = () => {
   const lantern = (x, y, z, nx, nz) => { const P = (d, h) => [x + nx * d, y + h, z + nz * d]; B.iron.rod(P(0, .3), P(.55, .42), .022, IRON); B.iron.rod(P(0, .05), P(.4, .39), .016, IRON); B.iron.box(x + nx * .02, y - .05, z + nz * .02, nx ? .04 : .12, .5, nz ? .04 : .12, { col: IRON });
     const c = P(.55, 0); B.lit.lathe(c[0], c[1], c[2], [[.07, 0], [.125, .3]], 6, '#ffe2a8', { rect: [.35, .5, .6, .7], ao: 1.2 }); B.iron.lathe(c[0], c[1] + .3, c[2], [[.17, 0], [.08, .1], [.02, .14], [.001, .18]], 6, IRON); B.iron.lathe(c[0], c[1] - .05, c[2], [[.001, 0], [.075, .03], [.075, .055]], 6, IRON); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; B.iron.rod([c[0] + Math.cos(a) * .073, c[1], c[2] - Math.sin(a) * .073], [c[0] + Math.cos(a) * .13, c[1] + .3, c[2] - Math.sin(a) * .13], .008, IRON, { sides: 3 }); }
     glows.push([c[0], c[1] + .15, c[2], .85]); lamps.push([c[0], c[2]]); };
-  for (const [s, z] of [[-1, 28], [1, 22.3], [-1, 14.35], [1, 7.9], [-1, -.5], [1, -16.5], [-1, -16.9], [-1, -24], [1, -31]]) lantern(s * 4.75, height(s * 4.7, z) + 3.1, z, -s, 0);
+  for (const [s, z] of [[-1, 28], [1, 22.3], [-1, 14.35], [1, 11.4], [-1, -.5], [1, -16.5], [-1, -16.9], [-1, -24], [1, -31]]) lantern(s * 4.75, height(s * 4.7, z) + 3.1, z, -s, 0);
   for (const [z] of [[20], [4.5], [-12]]) lantern(-13.55, height(-14, z) + 3, z, -1, 0); lantern(-9.2, 3.2, 32.05, 0, 1); lantern(-21.8, 3.2, 32.05, 0, 1); lantern(13.95, 3.1, 37.6, -1, 0); lantern(13.95, 3.1, 42.4, -1, 0); lantern(-3.2, TOP + 3.1, -44.35, 0, 1); lantern(3.2, TOP + 3.1, -44.35, 0, 1);
   // warm pools under the lanterns
   M.pool = new THREE.MeshBasicMaterial({ map: G.glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); B.pool = new Batch();
@@ -561,7 +572,7 @@ G.worlds.street = () => {
   const cloth = new Batch(), dye = ['#f4f2ec', '#c94b3c', '#e9c46a', '#5f86a8', '#f4f2ec', '#7d9c78', '#d98c7a', '#eae3d2'];
   const washing = (a, b, sag, n) => { wire(a, b, sag, .008, '#cfcabc'); for (let i = 0; i < n; i++) { const t0 = (i + .22 + rnd() * .1) / n, L = Math.hypot(b[0] - a[0], b[2] - a[2]), w = Math.min(.8 / n * L, .55 + rnd() * .5) / L, h = .55 + rnd() * .55, cc = C(dye[(i * 3 + n) % dye.length]), P = t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - sag * 4 * t * (1 - t), lerp(a[2], b[2], t)], k = cloth.p.length / 3, nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; for (let j = 0; j <= 3; j++) for (let q = 0; q <= 3; q++) { const p = P(t0 + w * q / 3); cloth.v(p[0], p[1] - h * j / 3, p[2], nx, 0, nz, lerp(A.cloth[0], A.cloth[2], q / 3), lerp(A.cloth[3], A.cloth[1], j / 3), cc, 1 - .12 * (q % 2)); } for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) { const e = k + j * 4 + q; cloth.i.push(e, e + 4, e + 5, e, e + 5, e + 1); } } };
   washing([-4.75, base(21) + 5.6, 21.4], [4.75, base(20.5) + 5.5, 20.4], .35, 6); washing([-4.75, base(-7.5) + 5.4, -7.2], [-4.75 + 9.4, base(-13) + 5.4, -13], .4, 7); washing([-13.55, base(13) + 4.1, 13.6], [-17.45, base(12) + 4.1, 12.4], .15, 3);
-  const washMesh = cloth.mesh(M.cloth, 'washing'); washMesh.frustumCulled = false; group.add(washMesh); delete B.cloth;
+  const washMesh = cloth.mesh(M.cloth, 'washing'); washMesh.frustumCulled = false; washMesh.castShadow = true; group.add(washMesh); delete B.cloth;
   const wp = washMesh.geometry.attributes.position; wp.setUsage(THREE.DynamicDrawUsage); const wBase = wp.array.slice(), wTop = new Float32Array(wp.count); for (let i = 0; i < wp.count; i++) wTop[i] = wBase[(i - (i % 16) + (i % 4)) * 3 + 1] - wBase[i * 3 + 1];
 
   /* ---------- beyond the walls: the amphitheatre of hills, roofs, bay ---------- */
@@ -573,7 +584,7 @@ G.worlds.street = () => {
   };
   {
     const b = new Batch(), xs = [], zs = []; for (let i = -22; i <= 22; i++) xs.push(Math.sign(i) * (Math.abs(i) < 5 ? Math.abs(i) * 14 : 70 + Math.pow(Math.abs(i) - 5, 1.75) * 5.2)); for (let i = 0; i <= 38; i++) zs.push(i < 8 ? -620 + i * 60 : i < 24 ? -140 + (i - 8) * 14 : 84 + Math.pow(i - 23, 1.7) * 8.5);
-    const c1 = C('#3c4a3a'), c2 = C('#5a5247'), t = new THREE.Color(), N = K.noise(rnd);
+    const c1 = C('#4f6d4c'), c2 = C('#7d7a5e'), t = new THREE.Color(), N = K.noise(rnd);
     for (const z of zs) for (const x of xs) { const e = 6, y = far(x, z), a = far(x - e, z) - far(x + e, z), d = far(x, z - e) - far(x, z + e), l = Math.hypot(a, 2 * e, d); t.copy(c1).lerp(c2, N.fbm((x + 900) / 1800, (z + 900) / 1800, 20, 3)); b.v(x, y, z, a / l, 2 * e / l, d / l, 0, 0, t, 1); }
     const n = xs.length; for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, c = a + n; b.i.push(a, c, c + 1, a, c + 1, a + 1); } group.add(b.mesh(K.lam({}), 'hills'));
   }
@@ -585,14 +596,19 @@ G.worlds.street = () => {
     for (let i = 0; i < 260; i++) place(R(-130, 130), R(-130, 150)); for (let i = 0; i < 420; i++) place(R(-430, 430) , R(-330, 330));
     // hand-placed neighbours that close the gaps in the skyline
     for (const [x, z] of [[-37, 20], [-37, 5], [-36, -12], [-36, -27], [-24, -34], [-22, -50], [22, 12], [24, 24], [38, 14], [40, -2], [40, -18], [26, -22], [20, -32], [36, -34], [22, -50], [-10, -72], [12, -72]]) spots.push([x, far(x, z), z, 1]);
-    const wm = new THREE.InstancedMesh(bg, new THREE.MeshLambertMaterial({ map: face(false), emissive: '#ffffff', emissiveMap: face(true), emissiveIntensity: .85 }), spots.length), rm = new THREE.InstancedMesh(rb.geometry(), M.roof, spots.length); wm.name = 'town'; rm.name = 'townroofs';
+    const wm = new THREE.InstancedMesh(bg, new THREE.MeshLambertMaterial({ map: face(false), emissive: '#ffffff', emissiveMap: face(true), emissiveIntensity: 1.25 }), spots.length), rm = new THREE.InstancedMesh(rb.geometry(), M.roof, spots.length); wm.name = 'town'; rm.name = 'townroofs';
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); spots.forEach((o, i) => { const w = R(8, 12), l = R(7, 10), h = (o[3] ? 7.5 : R(5, 9)), ry = o[3] ? (rnd() < .5 ? 0 : 1.571) : R(-.5, .5) + (rnd() < .5 ? 1.571 : 0); q.setFromAxisAngle(up, ry); wm.setMatrixAt(i, m.compose(p.set(o[0], o[1] - 1.5 + h / 2, o[2]), q, s.set(w, h, l))); rm.setMatrixAt(i, m.compose(p.set(o[0], o[1] - 1.5 + h, o[2]), q, s.set(w + .9, 2.1, l + .9))); wm.setColorAt(i, C(pick(wallCols))); });
     wm.frustumCulled = rm.frustumCulled = false; group.add(wm, rm);
   }
+  { // tree clumps between the roofs
+    const g = new Batch(); g.lobe(rnd, 0, .35, 0, 1, .8, 1, [0, 0, 1, 1], '#ffffff', 6, 3); const L = []; for (let i = 0; i < 1500 && L.length < 620; i++) { const f = rnd() < .45 ? 130 : 420, x = R(-f, f), z = R(-f * .8, f * .6), y = far(x, z); if (y > SEA + 1 && !inside(x, z)) L.push([x, y, z]); }
+    const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); im.name = 'groves';
+    L.forEach((o, i) => { const k = R(2.4, 5.5); im.setMatrixAt(i, m.compose(p.set(o[0], o[1], o[2]), q.setFromAxisAngle(up, rnd() * 6), s.set(k * R(.8, 1.5), k * R(.7, 1.1), k))); im.setColorAt(i, c.set(pick(['#3f5c38', '#4d6a3d', '#5c7446', '#465f45']))); }); im.frustumCulled = false; group.add(im);
+  }
   { const L = []; for (let i = 0; i < 1500; i++) { const x = R(-1, 1) * 900, z = R(-600, 420), y = far(x, z); if (y > SEA + 1 && !inside(x, z) && Math.hypot(x, z) > 110) L.push([x, y + 3.5, z, .4 + rnd() * .8]); } for (let i = 0; i < 9; i++) L.push([R(-260, 260), SEA + 2, R(330, 620), 1.2]); const m = K.points(L, 5.5, '#ffb566', .95, 'citylights', false); group.add(m); }
   { // the bay: last light on the water
-    const t = G.canvasTex(512, 512, (g, w, h) => { const n = K.noise(rnd), a = C('#1d3247'), b = C('#c98a72'); K.px(g, w, h, (u, v, o) => { const d = 1 - v, f = sm(.0, 1, d), path = Math.exp(-Math.pow((u - .5 + .12 * d) / (.03 + .05 * f), 2)) * (n(u, v * 1, 60) > .5 - .3 * d ? 1 : .15) * .8, r = (n(u, v, 50) - .5) * .06 * (1 - d); const k = clamp(f * .75 + r + path * .6, 0, 1); o[0] = lerp(40, 214, k); o[1] = lerp(64, 150, k); o[2] = lerp(88, 128, k); }); });
-    const g = new THREE.PlaneGeometry(3600, 2400, 1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t })); m.name = 'sea'; m.position.set(-250, SEA, 1290); group.add(m); }
+    const t = G.canvasTex(512, 512, (g, w, h) => { const n = K.noise(rnd), a = C('#1d3247'), b = C('#c98a72'); K.px(g, w, h, (u, v, o) => { const d = v, f = sm(.0, .8, d), path = Math.exp(-Math.pow((u - .5 + .12 * d) / (.03 + .05 * f), 2)) * (n(u, v * 1, 60) > .5 - .3 * d ? 1 : .15) * .8, r = (n(u, v, 50) - .5) * .06 * (1 - d); const k = clamp(f * .75 + r + path * .6, 0, 1); o[0] = lerp(34, 206, k); o[1] = lerp(62, 140, k); o[2] = lerp(92, 122, k); }); });
+    const g = new THREE.PlaneGeometry(7000, 3400, 1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t })); m.name = 'sea'; m.position.set(-900, SEA, 1790); group.add(m); }
 
   /* ---------- assemble ---------- */
   for (const k in B) { const m = B[k].mesh(M[k], k, k === 'road' || k === 'walk' || k === 'stone' || k === 'wall'); if (k === 'shade') m.renderOrder = 1; if (k === 'pool') m.renderOrder = 2; group.add(m); }
@@ -604,9 +620,9 @@ G.worlds.street = () => {
   return {
     group, spawn: { x: 0, z: 36, yaw: 0 }, height, bounds: { x0: -32.3, x1: 32, z0: -44.4, z1: 47.2 }, colliders,
     goals: [{ x: 30.6, z: -4.5, yaw: Math.PI / 2, w: 3, h: 2, d: 1 }],
-    anchors: { ball: at(.6, 27, 0), home: at(-3.3, 13.2, Math.PI / 2), club: at(3.3, 7.9, -Math.PI / 2), church: at(0, -40.8, 0), viewpoint: at(-19, 45.6, Math.PI), court: at(20, -4.5, -Math.PI / 2), courtgoal: at(29.6, -4.5, -Math.PI / 2), exit: at(12.3, 40, -Math.PI / 2) },
+    anchors: { ball: at(.6, 27, 0), home: at(-3.2, 12.62, Math.PI / 2), club: at(3.3, 7.9, -Math.PI / 2), church: at(0, -40.8, 0), viewpoint: at(-19, 45.6, Math.PI), court: at(20, -4.5, -Math.PI / 2), courtgoal: at(29.6, -4.5, -Math.PI / 2), exit: at(12.3, 40, -Math.PI / 2) },
     sky: { top: '#26365f', horizon: '#e39a6c', bottom: '#5c4a4c', glow: '#ff9a4c', glowDir: [-.62, .08, .78], stars: .18, moon: false },
-    light: { sun: 1.15, sunColor: '#ffb47c', sunDir: [-.62, .42, .66], hemi: .72, hemiSky: '#9aa6cc', hemiGround: '#6b5648', exposure: 1.12, fog: '#b98672', fogDensity: .0016 },
+    light: { sun: 1.15, sunColor: '#ffb47c', sunDir: [-.62, .42, .66], hemi: .92, hemiSky: '#a3add0', hemiGround: '#7d6757', exposure: 1.12, fog: '#b98672', fogDensity: .0016 },
     update(dt, t) {
       if (G.reduced) return; const a = wp.array;
       for (let i = 0, n = wp.count; i < n; i++) { const d = wTop[i], k = d * d * .1 + d * .04; a[i * 3] = wBase[i * 3] + Math.sin(t * 1.3 + wBase[i * 3] * .9) * k * .5; a[i * 3 + 2] = wBase[i * 3 + 2] + Math.sin(t * 1.7 + wBase[i * 3] * 1.7 + wBase[i * 3 + 2]) * k; } wp.needsUpdate = true;

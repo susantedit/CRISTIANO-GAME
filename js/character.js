@@ -24,15 +24,15 @@ const BIND = 0.72;   // upper arm angle away from the body in the bind pose
 // Measurements in metres. The child has its own proportions, it is not a scaled adult.
 const ADULT = {
   height: 1.87, hip: .965, hipX: .094, knee: .52, ankle: .092, footK: 1, girthL: 1, girthA: 1,
-  waist: 1.10, chest: 1.29, neck: 1.545, headJ: 1.65, shX: .192, shY: 1.492, ua: .295, fa: .262, handK: 1,
-  chin: 1.632, headH: .232, headW: 1, face: 1, noseK: 1, jawK: 1,
+  waist: 1.10, chest: 1.29, neck: 1.545, headJ: 1.64, shX: .192, shY: 1.492, ua: .295, fa: .262, handK: 1,
+  chin: 1.622, headH: .238, headW: 1, face: 1, noseK: 1, jawK: 1,
   tw: y => 1, neckR: 1
 };
 const CHILD = {
-  height: 1.35, hip: .668, hipX: .068, knee: .362, ankle: .070, footK: .77, girthL: .70, girthA: .64,
-  waist: .765, chest: .905, neck: 1.085, headJ: 1.165, shX: .134, shY: 1.045, ua: .205, fa: .183, handK: .74,
-  chin: 1.140, headH: .205, headW: .945, face: .9, noseK: .62, jawK: .86,
-  tw: y => mix(.76, .705, ss(1.0, 1.4, y)), neckR: .74
+  height: 1.35, hip: .668, hipX: .068, knee: .362, ankle: .070, footK: .77, girthL: .69, girthA: .60,
+  waist: .765, chest: .905, neck: 1.072, headJ: 1.150, shX: .124, shY: 1.035, ua: .200, fa: .178, handK: .74,
+  chin: 1.122, headH: .216, headW: 1.0, face: .84, noseK: .52, jawK: .80,
+  tw: y => mix(.74, .665, ss(1.0, 1.4, y)), neckR: .72
 };
 // Heights in the ring tables are adult heights; this carries them to the other body.
 function heightMap(D) {
@@ -65,7 +65,7 @@ const HT = [
   [.012, .046, .066, .046, .036, .032], [.002, .041, .061, .076, .058, .047], [.009, .046, .065, .089, .074, .0575], [.024, .056, .074, .0885, .083, .0640],
   [.040, .068, .084, .0895, .089, .0680], [.055, .080, .095, .0905, .093, .0708], [.070, .092, .106, .0915, .096, .0728], [.085, .103, .116, .0915, .098, .0742],
   [.100, .113, .125, .0900, .0995, .0750], [.113, .122, .133, .0888, .1005, .0752], [.126, .131, .140, .0915, .1010, .0752], [.142, .145, .150, .0935, .1010, .0755],
-  [.162, .163, .165, .0925, .0995, .0750], [.182, .182, .182, .0870, .0950, .0720], [.200, .200, .200, .0765, .0855, .0650], [.215, .215, .215, .0615, .0700, .0530],
+  [.162, .163, .165, .0925, .0970, .0750], [.182, .182, .182, .0870, .0895, .0720], [.200, .200, .200, .0765, .0780, .0645], [.215, .215, .215, .0615, .0620, .0520],
   [.226, .226, .226, .0420, .0480, .0370], [.2325, .2325, .2325, .0200, .0230, .0180]
 ];
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
@@ -93,6 +93,7 @@ function headPoint(D, a, t, raw) {         // a = angle, right 0, front PI/2; re
     z += .0040 * bell(y - .029, .0045) * bell(x, .017);
     z -= .0060 * D.jawK * bell(y - .014, .009) * bell(x, .017);                                          // chin
   }
+  if (D === CHILD && !raw && f) { const q = .006 * bell(y - .062, .022) * bell(abs(x) - .046, .020); x += Math.sign(x) * q; z -= q; }
   const sc = D.headH / .2325, H = D.headW;
   // a child has a shorter face under a bigger skull
   const yy = D.face === 1 ? y : (y < .13 ? y * D.face : .13 * D.face + (y - .13) * (.2325 - .13 * D.face) / (.2325 - .13));
@@ -133,6 +134,7 @@ function buildGeometry(D, o) {
       const L = rings[rings.length - 1];
       for (let i = 0; i < L.length - 1; i++) if (f) idx.push(L[i], cap, L[i + 1]); else idx.push(L[i], L[i + 1], cap);
     }
+    return f;
   }
   function mirrored(fn) {
     const v0 = pos.length / 3, i0 = idx.length; fn(); const v1 = pos.length / 3, i1 = idx.length;
@@ -215,11 +217,11 @@ function buildGeometry(D, o) {
     const len = o.long ? D.ua + D.fa - .012 : D.ua * .66;
     rings.push(loop.map(([j, i], k) => { const v = tr[j][i]; return V(P(v), uvAt(R.sleeve, k / M, 0), W(v), .80 + .2 * ss(.1, .4, k / M < .5 ? k / M : 1 - k / M)); }));
     // the first rings turn from the armhole plane to the arm axis
-    const turn = [[.034, .30, .078, .071], [.066, .12, .073, .072], [.10, .03, .067, .071]];
-    const put = (d, tilt, rl, rf, v, ao, reg, off = 0) => {
+    const turn = [[.030, .22, .0590, .074, .069], [.064, .10, .0635, .071, .071], [.10, .03, .0650, .068, .071]];
+    const put = (d, tilt, ro, ri, rf, v, ao, reg, off = 0) => {
       const row = [];
       for (let k = 0; k <= M; k++) {
-        const a = (k % M) / M * TAU, c = -cos(a), s = sin(a), g = gA;
+        const a = (k % M) / M * TAU, c = -cos(a), s = sin(a), g = gA, rl = mix(ri, ro, ss(-1, 1, c));
         const wr = .0022 * g * sin(a * 5 + d * 60) * ss(.05, .15, d / g);
         const p = [S[0] + ax[0] * (d + tilt * c * rl * g) + lat[0] * c * (rl * g + wr) , S[1] + ax[1] * (d + tilt * c * rl * g) + lat[1] * c * (rl * g + wr), S[2] - s * (rf * g + wr) + off];
         const t = ss(-.02 * g, .10 * g, d), own = armW(d), A = .62 + .38 * t;
@@ -228,13 +230,12 @@ function buildGeometry(D, o) {
       }
       rings.push(row);
     };
-    for (const [d, t, a, b] of turn) put(d * gA, t, a, b, d * gA / len, 1);
+    for (const [d, t, a, a2, b] of turn) put(d * gA, t, a, a2, b, d * gA / len, 1);
     if (o.long) {
-      for (const [f, a, b] of [[.5, .058, .063], [.75, .052, .056], [.92, .051, .053], [1.0, .051, .053], [1.08, .052, .053], [1.3, .052, .053], [1.6, .044, .045], [1.85, .036, .039]]) { const d = f <= 1 ? f * D.ua : D.ua + (f - 1) * D.fa; put(d, 0, a, b, d / len, 1); }
-      put(len, 0, .035, .037, 1, .95); put(len - .004, 0, .029, .031, .5, .5, R.inner);
+      for (const [f, a, b] of [[.52, .058, .063], [.86, .051, .054], [1.0, .051, .053], [1.12, .052, .053], [1.35, .050, .052], [1.75, .038, .041]]) { const d = f <= 1 ? f * D.ua : D.ua + (f - 1) * D.fa; put(d, 0, a, a, b, d / len, 1); }
+      put(len, 0, .035, .035, .037, 1, .95); put(len - .004, 0, .029, .029, .031, .5, .5, R.inner);
     } else {
-      const g = 1 / gA;
-      put(len * .80, 0, .0655, .072, .80, 1); put(len, 0, .0675, .0745, 1, .95); put(len + .001, 0, .062, .068, .5, .45, R.inner); put(len - .04 * gA, 0, .054, .058, .5, .22, R.inner);
+      put(len * .80, 0, .0655, .0650, .071, .80, 1); put(len, 0, .0675, .0670, .0735, 1, .95); put(len - .002, 0, .059, .058, .063, .5, .28, R.inner);
     }
     skinRings(rings, { ref: 3 });
 
@@ -242,45 +243,45 @@ function buildGeometry(D, o) {
     const L1 = D.ua, L2 = D.ua + D.fa, h = D.handK, hk = o.gloves ? 1.16 : 1, Q = 14, tube = [];
     const muscle = D === CHILD ? .4 : 1;
     const arm = [ // distance, outer, inner, front, back
-      [L1 * .36, .047, .046, .050 + .003 * muscle, .049], [L1 * .56, .0445, .0435, .049 + .004 * muscle, .0475], [L1 * .74, .042, .041, .046 + .002 * muscle, .045], [L1 * .90, .0405, .039, .041, .042],
-      [L1, .041, .0395, .0395, .043], [L1 + D.fa * .12, .043, .040, .0425, .042], [L1 + D.fa * .27, .042, .0395, .0455, .041], [L1 + D.fa * .5, .037, .035, .0405, .037], [L1 + D.fa * .76, .029, .0275, .0325, .031], [L2 - .012, .0225, .0215, .029, .0285]];
+      [L1 * .36, .050, .048, .053 + .003 * muscle, .049], [L1 * .56, .0475, .0455, .0525 + .004 * muscle, .0475], [L1 * .74, .044, .042, .048 + .002 * muscle, .045], [L1 * .90, .0405, .039, .041, .042],
+      [L1, .041, .0395, .0395, .043], [L1 + D.fa * .12, .043, .040, .0425, .042], [L1 + D.fa * .27, .042, .0395, .0455, .041], [L1 + D.fa * .5, .037, .035, .0405, .037], [L1 + D.fa * .76, .029, .0275, .0325, .031], [L2 - .012, .0225, .0215, .029, .0285]].slice(o.long ? 8 : 0);
     const handReg = o.gloves ? R.glove : R.arm;
     arm.forEach(([d, a, b, c, e], j) => tube.push(range(Q, k => { const t = (k % Q) / Q * TAU; return V(along(d, t, a * gA, b * gA, c * gA, e * gA), uvAt(R.arm, k / Q, .86 * d / L2), armW(d), d < D.ua * .8 ? .72 : 1 - .1 * max(0, cos(t))); })));
     const palm = [[.012, .0205, .021, .0305, .030], [.036, .0185, .0215, .040, .036], [.066, .0165, .0195, .0435, .040], [.092, .0135, .0145, .042, .040], [.101, .007, .008, .036, .034]];
     const pr = palm.map(([d, a, b, c, e], j) => range(Q, k => { const t = (k % Q) / Q * TAU; return V(along(L2 + d * h, t, a * h * hk, b * h * hk, c * h * hk, e * h * hk), uvAt(handReg, k / Q, o.gloves ? .1 + d * 4 : .86 + d * .6), armW(L2 + d * h), 1 - .12 * max(0, cos(t))); }));
-    skinRings(tube.concat(pr), { ref: 2, cap: V(along(L2 + .103 * h, 0, 0, 0, 0, 0), uvAt(handReg, .5, .5), [[HAND, 1]], .9) });
+    skinRings(tube.concat(pr), { ref: o.long ? 0 : 2, cap: V(along(L2 + .103 * h, 0, 0, 0, 0, 0), uvAt(handReg, .5, .5), [[HAND, 1]], .9) });
     if (o.gloves) { // cuff
-      const cf = [[-.05, .030, .9], [-.052, .036, 1], [-.01, .035, 1], [.02, .031, 1]].map(([d, r, ao]) => range(Q, k => { const t = (k % Q) / Q * TAU; return V(along(L2 + d * h, t, r * h, r * h, r * 1.18 * h, r * 1.14 * h), uvAt(R.collar, k / Q, .4), armW(L2 + d * h), ao); }));
+      const cf = [[-.045, .029, .9], [-.052, .037, 1], [.02, .032, 1]].map(([d, r, ao]) => range(Q, k => { const t = (k % Q) / Q * TAU; return V(along(L2 + d * h, t, r * h, r * h, r * 1.18 * h, r * 1.14 * h), uvAt(R.collar, k / Q, .4), armW(L2 + d * h), ao); }));
       skinRings(cf, { ref: 1 });
     }
     // fingers: base (front offset), length, radius, spread, start curl
     const finger = (z, d0, len, r, spread, inward, curl0, bone, thumb) => {
-      const n = 6, seg = [0, .10, .42, .72, .93], rr = [], c0 = L2 + d0 * h;
+      const fat = !!o.gloves, n = fat ? 5 : 6, seg = fat ? [0, .12, .52, .92] : [0, .10, .42, .72, .93], rr = [], c0 = L2 + d0 * h;
       let px = inward, pd = 0, ang = curl0, last = 0, base = null;
       seg.forEach((f, j) => {
         const st = (f - last) * len * h; last = f;
         px += sin(ang) * st; pd += cos(ang) * st;
-        const rad = r * h * hk * [.92, 1.02, .96, .88, .62][j], sp = z * h - spread * pd;
+        const rad = r * h * hk * (fat ? [.95, 1.08, 1.04, .72] : [.92, 1.02, .96, .88, .62])[j], sp = z * h - spread * pd;
         rr.push(range(n, k => {
           const t = (k % n) / n * TAU, u = -cos(t) * rad, v = sin(t) * rad;
           // u is across the bend, v is along the knuckles
           const q = u * cos(ang) - px, dd = c0 + pd + u * sin(ang);
           return V([S[0] + ax[0] * dd + lat[0] * q, S[1] + ax[1] * dd + lat[1] * q, S[2] + sp - v], uvAt(handReg, .12 + .76 * k / n, o.gloves ? .6 + f * .35 : .93 + .06 * f), thumb ? [[HAND, 1]] : [[bone, ss(-.02, .05, f + .02)], [HAND, 1 - ss(-.02, .05, f + .02)]], j ? 1 - .1 * f : .75);
         }));
-        base = [px, pd, sp, ang]; if (j) ang += thumb ? .16 : [0, .10, .26, .22, 0][j];
+        base = [px, pd, sp, ang]; if (j) ang += thumb ? .16 : (fat ? [0, .14, .30, 0] : [0, .10, .26, .22, 0])[j];
       });
       const e = r * h * .5, q = -(base[0] + sin(base[3]) * e), dd = c0 + base[1] + cos(base[3]) * e;
       skinRings(rr, { ref: 1, cap: V([S[0] + ax[0] * dd + lat[0] * q, S[1] + ax[1] * dd + lat[1] * q, S[2] + base[2]], uvAt(handReg, .5, .98), [[thumb ? HAND : bone, 1]], .95) });
     };
     finger(-.0315, .090, .078, .0088, .10, .000, .14, FING); finger(-.0105, .094, .086, .0092, .02, .000, .17, FING);
     finger(.0105, .092, .080, .0088, -.05, .000, .21, FING); finger(.0300, .084, .064, .0078, -.13, .001, .26, FING);
-    finger(-.030, .026, .078, .0112, .55, .010 * h, .38, HAND, true);
+    finger(-.029, .026, .078, .0112, .42, .010 * h, .38, HAND, true);
   });
 
   /* shorts: a waist that splits into two legs around three crotch points */
   mirrored(() => {
     const M = 22, rows = [];
-    const half = [[1.03, .150, .098, .108, .9], [.965, .172, .113, .128, 1], [.905, .184, .120, .138, .74], [.868, .189, .121, .135, .82]];
+    const half = [[1.03, .150, .098, .108, .9], [.965, .172, .113, .128, 1], [.905, .177, .108, .129, .74], [.868, .183, .112, .130, .82]];
     const shW = (x, y) => { const t = .95 * (1 - ss(.80, 1.0, y)), r = ss(-.045, .045, x); return [[HIPS, 1 - t], [THIGH, t * r], [THIGH + 4, t * (1 - r)]]; };
     const vOf = y => clamp((1.03 - y) / .42, 0, 1);
     half.forEach(([y, w, f, b, ao], j) => {
@@ -329,9 +330,8 @@ function buildGeometry(D, o) {
       return V([cx + X, y * F, Z], uvAt(R.boot, j / (sec.length - 1), k / B), [[TOE, tw], [FOOT, 1 - tw]], s < -.7 ? .6 : 1);
     })));
     const cap = (z, y, u) => V([cx + (-z * sin(toeOut) - (z < 0 ? .010 : 0)) * F, y * F, z * F], uvAt(R.boot, u, .25), [[z < 0 ? TOE : FOOT, 1]], 1);
-    skinRings(br, { ref: 4, cap: cap(-.223, .019, 1) });
-    skinRings([br[1], br[0]], { ref: 0, cap: cap(.0785, .045, 0) }); idx.length -= 6 * B; // only the heel cap is new
-    { const L = br[0], c = cap(.0785, .045, 0); idx.length -= 3 * B; for (let i = 0; i < B; i++) idx.push(L[i], c, L[i + 1]); }
+    const bf = skinRings(br, { ref: 4, cap: cap(-.223, .019, 1) });
+    { const L = br[0], c = cap(.0785, .045, 0); for (let i = 0; i < B; i++) if (bf) idx.push(L[i], L[i + 1], c); else idx.push(L[i], c, L[i + 1]); }
   });
 
   /* neck, head, ears, hair */
@@ -340,13 +340,13 @@ function buildGeometry(D, o) {
   const neckW = y => { const a = ss(D.neck - .03, D.neck + .035, y), b = ss(D.headJ - .035, D.headJ + .03, y); return [[CHEST, 1 - a], [NECK, a * (1 - b)], [HEAD, a * b]]; };
   {
     const dn = D.chin - D.neck, Q = 18;
-    skinRings([[-.035, .070, .058, .064, .016, .45], [.10 * dn, .0625, .0565, .060, .012, .8], [.55 * dn, .0585, .0560, .0575, .005, .86], [dn * 1.0, .0575, .0560, .0570, -.001, .74], [dn + .035, .0565, .0550, .0600, -.004, .62], [dn + .068, .050, .045, .060, -.006, .55]].map(([d, w, f, b, z, ao]) => range(Q, k => {
+    skinRings([[-.035, .070, .058, .064, .016, .45], [.10 * dn, .0615, .0555, .060, .012, .8], [.55 * dn, .0560, .0540, .0565, .005, .86], [dn * 1.0, .0545, .0540, .0560, -.001, .74], [dn + .035, .0535, .0530, .0590, -.004, .62], [dn + .068, .048, .045, .058, -.006, .55]].map(([d, w, f, b, z, ao]) => range(Q, k => {
       const a = (k % Q) / Q * TAU, c = cos(a), s = sin(a), y = D.neck + d + (s > 0 ? 0 : .012 * s * -1 * n);
       const st = .0035 * bell(abs(c) - .55, .2) * (s > 0 ? 1 : 0);
       return V([c * (w + st) * n, y, z - s * ((s > 0 ? f : b) + st) * n], uvAt(R.arm, k / Q, .04 + .12 * (d + .03) / dn), neckW(y), ao);
     })), { ref: 1 });
   }
-  const HN = 38, hw = [[HEAD, 1]], ts = [], K = HT.length - 1;
+  const HN = 36, hw = [[HEAD, 1]], ts = [], K = HT.length - 1;
   for (let i = 0; i <= K; i++) { ts.push(i / K); if (i >= 3 && i <= 10) ts.push((i + .5) / K); }
   const faceAO = (x, y, a) => {
     let v = 1; if (sin(a) > 0) { const q = abs(x); v -= .20 * bell(y - .119, .007) * bell(q - .026, .013) + .16 * bell(y - .063, .005) * bell(x, .013) + .10 * bell(y - .031, .004) * bell(x, .016); }
@@ -358,8 +358,8 @@ function buildGeometry(D, o) {
   mirrored(() => { // ear: a cupped, tilted shell
     const E = 10, c = [.0755 * D.headW, .1115 * D.face * D.headH / .2325, .010], k = D.headH / .2325 * (D === CHILD ? 1 : 1);
     const er = [[1.0, -.006, 1], [1.06, .008, .95], [1.0, .0135, 1], [.72, .0125, .9], [.45, .0055, .62]].map(([m, out, ao]) => range(E, i => {
-      const a = (i % E) / E * TAU, y = sin(a) * .0305 * m, z = cos(a) * (.0165 + .003 * sin(a)) * m + sin(a) * .006;
-      return V(headAt([c[0] + (out + z * .42 + .001) * k, c[1] + y * k, c[2] + z * k]), uvAt(R.arm, .2 + .5 * i / E, .3), hw, ao);
+      const a = (i % E) / E * TAU, y = sin(a) * .0285 * m, z = cos(a) * (.0150 + .003 * sin(a)) * m + sin(a) * .004;
+      return V(headAt([c[0] + (out * .8 + z * .22 - .0015) * k, c[1] + y * k, c[2] + z * k]), uvAt(R.arm, .2 + .5 * i / E, .3), hw, ao);
     }));
     skinRings(er, { ref: 0, cap: V(headAt([c[0] + .005 * k, c[1], c[2]]), uvAt(R.arm, .5, .3), hw, .55) });
   });
@@ -369,15 +369,15 @@ function buildGeometry(D, o) {
     const line = a => { // hairline height
       const s = sin(a), c = abs(cos(a));
       if (s > 0) { const f = ss(.0, .75, s); return mix(.128, .1755 - .006 * bell(c - .52, .12), f) - .016 * bell(s - .10, .09); }
-      return mix(.128, .058, ss(.12, .55, -s));
+      return mix(.128, .066, ss(.12, .55, -s));
     };
     const rows = hs.map((h, j) => range(HN, i => {
       const a = warp((i % HN) / HN * TAU), y0 = line(a), fy = D.face === 1 ? y0 : (y0 < .13 ? y0 * D.face : .13 * D.face + (y0 - .13) * (.2325 - .13 * D.face) / (.2325 - .13));
       const t0 = headTAt(D, a, fy * sc), t = mix(t0, 1, h), p = headPoint(D, a, t, true), y = p[1] / sc, s = sin(a);
       const top = ss(.150, .200, y), front = ss(.2, .9, s);
       const strand = .0026 * sin(a * 13 + y * 60) + .0018 * sin(a * 23 - y * 90);
-      let th = j === 0 ? -.0025 : mix(.0045, .0185, top) + top * front * .0095 * (1 - ss(.6, 1, h)) + strand * (.35 + top);
-      if (j === 1) th *= .62;
+      let th = j === 0 ? -.0025 : mix(.0030, D === CHILD ? .0135 : .0175, top) + top * front * (D === CHILD ? .001 : .0085) * (1 - ss(.6, 1, h)) + strand * (.35 + top);
+      if (j === 1) th = mix(th * .35, th * .8, top); if (j === 2) th *= .9;
       const d = [p[0], (p[1] - .115 * sc) * (.35 + .9 * top), p[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
       return V(headAt([p[0] + d[0] / L * th, p[1] + d[1] / L * th, p[2] + d[2] / L * th - (j ? top * front * .004 : 0)]), uvAt(R.hair, i / HN, h), hw, j < 2 ? .85 : 1);
     }));
@@ -417,8 +417,13 @@ function paint(g, k, D) {
   const grad = (r, stops, horiz) => { const q = horiz ? g.createLinearGradient(r[0], 0, r[0] + r[2], 0) : g.createLinearGradient(0, r[1], 0, r[1] + r[3]); stops.forEach(s => q.addColorStop(s[0], s[1])); g.fillStyle = q; g.fillRect(r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4); };
   const blob = (x, y, rx, ry, c0, c1, rot = 0) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, c0); q.addColorStop(1, c1); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); };
   const line = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(pts[0], pts[1]); if (pts.length === 6) g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
-  // a soft crease: dark valley with a lit ridge beside it
-  const fold = (x0, y0, x1, y1, x2, y2, w, a) => { for (let i = 0; i < 4; i++) line([x0, y0, x1, y1, x2, y2], w * (1 - i * .23), dk(a * .30)); for (let i = 0; i < 3; i++) line([x0 + w * .75, y0 - w * .5, x1 + w * .75, y1 - w * .5, x2 + w * .75, y2 - w * .5], w * (.7 - i * .2), lt(a * .22)); };
+  // a soft crease: a tapered dark valley with a lit ridge beside it, built from thin nested lens shapes
+  const lens = (x0, y0, x1, y1, x2, y2, w, c, o) => {
+    const dx = x2 - x0, dy = y2 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; g.fillStyle = c; g.beginPath();
+    for (let q = 0; q < 2; q++) for (let i = 0; i <= 10; i++) { const u = q ? 1 - i / 10 : i / 10, v = 1 - u, k = o + (q ? -1 : 1) * w * .5 * pow(sin(PI * u), .8), x = v * v * x0 + 2 * u * v * x1 + u * u * x2 + nx * k, y = v * v * y0 + 2 * u * v * y1 + u * u * y2 + ny * k; if (q || i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.closePath(); g.fill();
+  };
+  const fold = (x0, y0, x1, y1, x2, y2, w, a) => { const d = x2 > x0 ? 1 : -1; for (let i = 0; i < 6; i++) lens(x0, y0, x1, y1, x2, y2, w * 2.3 * (1 - i * .155), dk(a * .115), 0); for (let i = 0; i < 5; i++) lens(x0, y0, x1, y1, x2, y2, w * 1.9 * (1 - i * .18), lt(a * .075), -d * w * 1.25); };
 
   g.fillStyle = '#777'; g.fillRect(0, 0, AT, AT);
   /* shirt */
@@ -445,7 +450,7 @@ function paint(g, k, D) {
   }
   for (let i = 0; i < 26; i++) { const x = rng() * 1024, y = 240 + rng() * 170, l = 26 + rng() * 40, d = rng() < .5 ? -1 : 1; F(x, y, x + d * l * .5, y + l * .35, x + d * l * .8, y + l, 6, .22); }
   grad([0, 412, 1024, 28], [[0, dk(0)], [1, dk(.20)]]); g.fillStyle = tone(S1, -.35, .55); g.fillRect(0, 429, 1024, 2);
-  if (k.pattern === 'plain') { g.fillStyle = TR; g.fillRect(0, 434, 1024, 10); }
+  if (k.pattern === 'plain') { g.fillStyle = TR; g.fillRect(0, 427, 1024, 17); }
   /* numbers */
   const under = k.pattern === 'halves' ? S2 : S1, dif = c => abs(lum(c) - lum(under));
   let ink = k.numberColor ? css(k.numberColor) : dif(TR) > .28 ? TR : lum(under) > .5 ? '#14161c' : '#ffffff', edge = lum(ink) > .5 ? '#14161c' : '#ffffff';
@@ -493,7 +498,7 @@ function paint(g, k, D) {
   const sp = (x, y, w, h, c, a) => { const p = at(x, y * fy); blob(p[0], p[1], w * mm, h * my, c + a + ')', c + '0)'); };
   sp(0, .118, 95, 60, 'rgba(255,225,190,', .10);
   for (const s of [-1, 1]) {
-    sp(s * .044, .082, 24, 16, warm, .20); sp(s * .031, .1165, 19, 13, deep, .42); sp(s * .013, .112, 6, 14, deep, .30); sp(s * .052, .055, 20, 26, deep, .20); sp(s * .0085, .066, 4.6, 2.6, 'rgba(50,16,10,', .85); sp(s * .011, .080, 4, 16, deep, .22);
+    sp(s * .044, .082, 24, 16, warm, .20); sp(s * .031, .1165, 19, 13, deep, D === CHILD ? .22 : .42); sp(s * .013, .112, 6, 14, deep, .30); sp(s * .052, .055, 20, 26, deep, D === CHILD ? .05 : .20); sp(s * .0085, .066, 4.6, 2.6, 'rgba(50,16,10,', .85); sp(s * .011, .080, 4, 16, deep, .22);
   }
   sp(0, .080, 5, 22, 'rgba(255,240,220,', .16); sp(0, .074, 9, 7, warm, .16); sp(0, .030, 20, 5, deep, .32); sp(0, .001, 90, 12, deep, .35);
   if (D !== CHILD) for (let i = -4; i <= 4; i++) sp(i * .014, .022 + abs(i) * .0032, 17, 20, 'rgba(40,34,38,', .075);
@@ -502,21 +507,24 @@ function paint(g, k, D) {
   poly([[-.024, .0433], [-.012, .0478], [-.004, .0492], [0, .0482], [.004, .0492], [.012, .0478], [.024, .0433], [.012, .0372], [0, .0355], [-.012, .0372]], 'rgba(150,62,54,.50)');
   poly([[-.0245, .0436], [-.012, .0440], [0, .0434], [.012, .0440], [.0245, .0436], [.012, .0425], [0, .0420], [-.012, .0425]], 'rgba(60,18,18,.80)');
   for (const s of [-1, 1]) {
-    const e = (x, y) => [s * (.0315 + x * 1.06), .1135 + y * 1.12];
+    const kid = D === CHILD, e = (x, y) => [s * (.0315 + x * (kid ? 1.14 : 1.06)), .1135 + y * (kid ? 1.62 : 1.12)];
     poly([e(-.0145, -.0012), e(-.009, .0034), e(-.001, .0052), e(.007, .0043), e(.0145, .0008), e(.008, -.0034), e(-.001, -.0044), e(-.009, -.0032)], '#ece6df');
     const ring = (r, c, dx = 0, dy = 0) => { const q = []; for (let i = 0; i < 12; i++) q.push(e(-.0002 + dx + cos(i / 12 * TAU) * r, clamp(.0004 + dy + sin(i / 12 * TAU) * r, -.0044, .0049))); poly(q, c); };
     ring(.0054, '#3a2214'); ring(.0040, '#5a3720'); ring(.0024, '#0d0806'); ring(.0011, 'rgba(255,255,255,.9)', -.0016 * s, .0016);
     poly([e(-.0155, -.0014), e(-.009, .0037), e(-.001, .0056), e(.007, .0047), e(.0165, .0014), e(.008, .0062), e(-.001, .0074), e(-.0095, .0054)], 'rgba(24,12,9,.92)');
     poly([e(-.012, -.0026), e(-.001, -.0044), e(.013, -.0002), e(-.001, -.0054)], 'rgba(60,28,20,.55)');
-    poly([[s * .0125, .1265], [s * .020, .1300], [s * .034, .1335], [s * .044, .1322], [s * .0515, .1262], [s * .043, .1282], [s * .033, .1288], [s * .020, .1248], [s * .0130, .1222]], tone(HR, -.1, .92));
+    poly([[s * .0125, .1265], [s * .020, .1300], [s * .034, .1335], [s * .044, .1322], [s * .0515, .1262], [s * .043, .1282], [s * .033, .1288], [s * .020, .1248], [s * .0130, .1222]].map(p => kid ? [p[0], .1275 + (p[1] - .1275) * .62 + .003] : p), tone(HR, -.1, kid ? .72 : .92));
   }
   // cropped hair painted under the cap: sideburns and nape fade out softly
-  const shade = (x0, x1, y0, y1, a) => { const p = uvAt(Hd, x0, 0)[0] * AT, q = uvAt(Hd, x1, 0)[0] * AT, r = g.createLinearGradient(0, y0, 0, y1); r.addColorStop(0, tone(HR, 0, a)); r.addColorStop(1, tone(HR, 0, 0)); g.fillStyle = r; g.fillRect(p, y0 - 200 < Hd[1] ? Hd[1] : y0 - 200, q - p, y1 - (y0 - 200 < Hd[1] ? Hd[1] : y0 - 200)); };
   const yv = v => Hd[1] + v * Hd[3];
-  shade(.50, 1.0, yv(.62), yv(.80), .92); shade(.955, 1, yv(.40), yv(.60), .85); shade(0, .035, yv(.40), yv(.60), .85); shade(.465, .50, yv(.40), yv(.60), .85);
+  for (let i = 0; i < Hd[2]; i += 2) { // column by column, so the edge towards the face is feathered as well
+    const u = i / Hd[2], d = min(u, .5 - u), a = u > .5 ? .92 : .85 * (1 - ss(.012, .052, d)); if (a <= .01) continue;
+    const nape = u > .5 ? ss(.02, .10, min(u - .5, 1 - u)) : 0, y0 = yv(mix(.48, .68, nape)), y1 = yv(mix(.68, .87, nape)), q = g.createLinearGradient(0, y0, 0, y1);
+    q.addColorStop(0, tone(HR, 0, a)); q.addColorStop(.5, tone(HR, 0, a * .55)); q.addColorStop(1, tone(HR, 0, 0)); g.fillStyle = q; g.fillRect(Hd[0] + i, Hd[1], 2, y1 - Hd[1]);
+  }
   g.fillStyle = tone(HR, 0, 1); g.fillRect(Hd[0], Hd[1], Hd[2], Hd[3] * .20);
   const h = R.hair; fill(h, HR); // strands
-  for (let i = 0; i < 90; i++) { const x = h[0] + rng() * h[2], y = h[1] + rng() * h[3], l = 20 + rng() * 40; line([x, y, x + 4 - rng() * 8, min(h[1] + h[3], y + l)], 1 + rng() * 1.6, i % 2 ? tone(HR, .22, .38) : tone(HR, -.6, .45)); }
+  for (let i = 0; i < 90; i++) { const x = h[0] + rng() * h[2], y = h[1] + rng() * h[3], l = 20 + rng() * 40; line([x, y, x + 4 - rng() * 8, min(h[1] + h[3], y + l)], 1 + rng() * 1.6, i % 2 ? tone(HR, .16, .28) : tone(HR, -.5, .35)); }
   grad([h[0], h[1], h[2], 40], [[0, dk(.25)], [1, dk(0)]]);
 
   /* socks, boots, small patches */
@@ -659,10 +667,10 @@ const def = (name, o, ...sets) => { o.sets = sets.map(compile); o.dur = o.dur ||
   const dive = q => [
     [0, {}], [.16, { rx: -.30, rz: -.16, sx: -.10, hx: .10, RTx: .95, RK: 1.35, RTz: .32, LTx: .75, LK: .95, LTz: .35, Ax: .75, Az: .35, Ae: .8, Af: -.05 }],
     [.32, { rx: -.08, rz: mix(-.95, -.62, q), hx: .50, air: mix(.02, .22, q), sx: .05, RTx: .15, RK: .25, RTz: .25, RF: -.6, RG: 0, LTx: .85, LK: 1.15, LTz: .20, LG: 0, LF: -.4, RAx: mix(2.0, 2.6, q), LAx: 2.3, RAz: .2, LAz: 0, Ae: .35 }],
-    [.52, { rz: mix(-1.46, -1.20, q), hx: 1.15, air: mix(.05, .72, q), sz: mix(-.02, -.12, q), RTx: -.12, RK: .22, LTx: .45, LK: .85, RAx: 2.95, LAx: 2.85, RAz: .02, LAz: -.12, Ae: .06, nz: .25 }],
+    [.52, { rz: mix(-1.46, -1.20, q), hx: 1.15, air: mix(.05, .72, q), sz: mix(-.02, -.12, q), RTx: -.12, RK: .22, RTz: -.04, LTx: .45, LK: .85, RAx: 2.95, LAx: 2.85, RAz: .02, LAz: -.12, Ae: .06, nz: .25 }],
     [.86, { rz: -1.52, hx: 1.62, air: 0, sz: 0, RTx: .10, RK: .45, LTx: .60, LK: .9, RAx: 2.7, LAx: 2.4, Ae: .35 }],
     [1.10, { rz: -1.50, hx: 1.70, rx: -.10, RTx: .8, RK: 1.3, LTx: 1.0, LK: 1.4, RAx: 1.9, LAx: 1.4, Ae: 1.1, Af: .5, nz: .15 }],
-    [1.48, { rz: -.62, rx: -.50, sx: -.25, hx: 1.45, RTx: 1.1, RK: 2.0, LTx: 1.55, LK: 1.65, LG: 1, RAx: .9, RAz: .55, RAe: .3, LAx: .9, LAe: .7, nz: 0, nx: .2 }],
+    [1.48, { rz: -.62, rx: -.50, RTz: .1, sx: -.25, hx: 1.45, RTx: 1.1, RK: 2.0, LTx: 1.55, LK: 1.65, LG: 1, RAx: .9, RAz: .55, RAe: .3, LAx: .9, LAe: .7, nz: 0, nx: .2 }],
     [1.80, { rz: -.10, rx: -.42, hx: .95, RTx: 1.15, RK: 1.45, RG: 1, RF: 0, LTx: .55, LK: 1.0, LF: 0, RAx: .3, LAx: .3, RAz: .3, LAz: .3, Ae: .6 }],
     [2.05, { rx: -.12, rz: .05, hx: .40, RTx: .15, RTz: .0, RK: .35, LTx: .35, LTz: .25, LK: .55 }], [2.35, 'rest']];
   const tip = [[0, {}], [.16, { rx: -.32, sx: -.1, nx: .3, Tx: 1.0, K: 1.4, Ax: .6, Az: .3, Ae: .8, Af: -.05 }], [.32, { rx: .02, sx: .1, air: .20, Tx: -.05, K: .12, F: -.7, G: 0, Ax: 2.6, Az: .1, Ae: .25 }],
@@ -691,7 +699,7 @@ const def = (name, o, ...sets) => { o.sets = sets.map(compile); o.dur = o.dur ||
 /* ------------------------------------------------------------------ gait, keyed by ground speed */
 const GV = [0.9, 1.6, 4.5, 8];
 const GAIT = {
-  stride: [1.12, 1.50, 2.75, 4.05], duty: [.64, .62, .325, .215], ahead: [.46, .46, .37, .30], drop: [.012, .020, .050, .062], bob: [-.012, -.020, .030, .034], lean: [.02, .04, .16, .27],
+  stride: [1.12, 1.50, 2.75, 4.05], duty: [.64, .62, .325, .215], ahead: [.46, .46, .37, .30], drop: [.012, .020, .050, .062], bob: [-.012, -.020, .030, .034], lean: [.02, .04, .17, .31],
   a1: [-.22, -.28, -.42, -.44], h1: [.17, .20, .44, .56], a2: [.02, .03, .00, .10], h2: [.13, .145, .38, .50], a3: [.28, .36, .43, .52], h3: [.105, .125, .25, .37], land: [-.22, -.28, .02, .14], push: [.55, .72, .95, 1.05], p1: [.4, .55, 1.15, 1.25], p3: [-.1, -.2, .02, .05],
   arm: [.26, .40, .70, 1.02], bias: [.02, .04, .00, .10], elbow: [.25, .38, 1.42, 1.58], pump: [.10, .16, .30, .38], out: [.12, .12, .20, .20], yaw: [.06, .09, .14, .17], sway: [.03, .035, .035, .03]
 };
@@ -719,7 +727,7 @@ G.makeCharacter = function (opts) {
   const c1 = new Float32Array(NC), c2 = new Float32Array(NC), g = new Float32Array(GK.length), foot = new Float32Array(3), tq = new Float32Array(4), tq2 = new Float32Array(4);
   const OFF = new Float32Array(NB * 3); off.forEach((o, i) => OFF.set(o, i * 3));
   const LT = D.hip - D.knee, LS = D.knee - D.ankle;
-  let t = 0, sp = 0, phase = 0, air = 0, vyS = 0, turnS = 0, drib = 0, squash = 0, squashV = 0, wasG = true, idleW = 1;
+  let t = 0, sp = 0, phase = 0, air = 0, vyS = 0, turnS = 0, drib = 0, squash = 0, squashV = 0, wasG = true, airSide = false;
   let act = null, at = 0, actW = 0, mirror = false, blendB = 0, blendC = 0, reach = 1, hold = 0, snapW = 0, airK = 1, plX = 0, plZ = 0, planted = false;
 
   function fk(P, last) { // global rotation and place of each bone, in the character's own space
@@ -729,7 +737,7 @@ G.makeCharacter = function (opts) {
   const pt = (b, x, y, z) => { qrot(gq, b * 4, x, y, z); return gp[b * 3 + 1] + VO[1]; };
   function lowFeet() {
     let m = 9;
-    for (let s = 0; s < 8; s += 4) { m = min(m, pt(FOOT + s, 0, -D.ankle, .066 * FK_), pt(FOOT + s, 0, -D.ankle, -.10 * FK_), pt(TOE + s, 0, -.022 * FK_, -.035 * FK_), pt(TOE + s, 0, -.014 * FK_, -.090 * FK_)); }
+    for (let s = 0; s < 8; s += 4) { m = min(m, pt(FOOT + s, 0, -D.ankle, .066 * FK_), pt(FOOT + s, .056 * FK_, .030 * FK_ - D.ankle, -.09 * FK_), pt(FOOT + s, -.056 * FK_, .030 * FK_ - D.ankle, -.09 * FK_), pt(FOOT + s, .044 * FK_, .06 * FK_ - D.ankle, 0), pt(FOOT + s, -.044 * FK_, .06 * FK_ - D.ankle, 0), pt(FOOT + s, .046 * FK_, -D.ankle + .004, -.10 * FK_), pt(FOOT + s, -.046 * FK_, -D.ankle + .004, -.10 * FK_), pt(FOOT + s, .038 * FK_, -D.ankle + .004, .03 * FK_), pt(FOOT + s, -.038 * FK_, -D.ankle + .004, .03 * FK_), pt(TOE + s, 0, -.022 * FK_, -.035 * FK_), pt(TOE + s, 0, -.014 * FK_, -.090 * FK_)); }
     return m;
   }
   function lowBody() {
@@ -751,8 +759,7 @@ G.makeCharacter = function (opts) {
     qYXZ(P, 3 + NECK * 4, nx * .4, ny * .4, nz * .4); qYXZ(P, 3 + HEAD * 4, nx * .6, ny * .6, nz * .6);
   }
   function level(P, i, k, pitch) { // turn the sole flat, keeping the direction of the shin; fk of hips to shin must be current
-    const q = (SHIN + i) * 4; qrot(gq, q, 0, 0, -1); let yaw = atan2(-VO[0], -VO[2]);
-    qrot(gq, (THIGH + i) * 4, 1, 0, 0); if (VO[0] * cos(yaw) - VO[2] * sin(yaw) < 0) yaw += PI;
+    const q = (SHIN + i) * 4; qrot(gq, q, 1, 0, 0); const yaw = atan2(-VO[2], VO[0]); // the knee axis gives the heading
     qYXZ(tq, 0, pitch, yaw, 0); inv(tq2, gq, q); qmul(tq, 0, tq2, 0, tq, 0); const f = 3 + (FOOT + i) * 4; qslerp(P, f, P, f, tq, 0, k);
   }
   function fromChannels(v, P) {
@@ -793,7 +800,7 @@ G.makeCharacter = function (opts) {
   function locomotion(dt, speed) {
     const v = sp / K; gaitAt(clamp(v, GV[0], GV[3]), g); // gait is chosen by speed for this leg length
     const st = g[GI.stride] * K * (1 - .27 * drib) * mix(1, .75, clamp((GV[0] - v) / GV[0], 0, 1)) * (v > 8 ? v / 8 : 1);
-    const move = ss(.10, .75, v), id = 1 - move; idleW = id;
+    const move = ss(.10, .75, v), id = 1 - move;
     phase += dt * max(speed, 0) / st; phase -= Math.floor(phase);
     const L = st * g[GI.duty], ph = phase * TAU, du = g[GI.duty], c = cos(ph), breathe = sin(t * 1.55), sway = sin(t * .62), look = sin(t * .37) * sin(t * .23 + 1);
     const tn = turnS * min(1, .25 + v / 6), lean = g[GI.lean] * move + drib * .06 * move, bob = g[GI.bob] * cos(2 * (ph - du * PI)), run = ss(2, 5, v);
@@ -822,6 +829,7 @@ G.makeCharacter = function (opts) {
 
   const REF = new Float32Array(3);
   const ch = {
+    get phase() { return phase; }, // 0 right foot lands, .5 left foot lands (for step sounds)
     group, mesh, bones, hand, height: D.height, busy: false, contact: ACT.kick.contact, action: null,
     move: 0, // metres per second the current one-shot would like to travel forward (knee slide); the game may use it
     update(dt, s) {
@@ -831,9 +839,10 @@ G.makeCharacter = function (opts) {
       if (grounded && !wasG) squashV += clamp(abs(vyS) * .16, .25, 1.1) * K; wasG = grounded;
       squashV += (-squash * 190 - squashV * 21) * dt; squash = clamp(squash + squashV * dt, -.02, .20 * K);
       air += ((grounded ? 0 : 1) - air) * k(grounded ? 16 : 11); airK = act && !grounded ? max(0, airK - dt * 5) : min(1, airK + dt * 5);
+      if (grounded && air < .05) airSide = phase > .5;
       locomotion(dt, speed);
       let lift = 0;
-      if (air > .003) { const w = ss(-2.2, 1.6, vyS); for (let i = 0; i < NC; i++) c1[i] = mix(DOWN[i], UP[i], w); if (phase > .5) flip(c1); fromChannels(c1, airP); fk(airP); airP[1] = D.hip * .93; mixPose(out, loc, airP, air); } else out.set(loc);
+      if (air > .003) { const w = ss(-2.2, 1.6, vyS); for (let i = 0; i < NC; i++) c1[i] = mix(DOWN[i], UP[i], w); if (airSide) flip(c1); fromChannels(c1, airP); fk(airP); airP[1] = D.hip * .93; mixPose(out, loc, airP, air); } else out.set(loc);
       if (act) {
         const A = act; if (!(hold > 0 && at >= A.holdAt)) at += dt; else hold -= dt;
         if (at >= A.dur) { act = null; ch.busy = false; ch.action = null; ch.move = 0; }
@@ -849,7 +858,7 @@ G.makeCharacter = function (opts) {
             if (planted) { actP[0] += (plX - gp[f]) * w; actP[2] += (plZ - gp[f + 2]) * w; }
           }
           actW = ss(0, A.in, at) * (1 - ss(A.dur - A.out, A.dur, at)); mixPose(out, out, actP, actW);
-          ch.busy = at < A.lock + (A.holdAt ? hold * 0 : 0); ch.move = A.move ? 5.5 * ss(.1, .3, at) * (1 - ss(.4, 1.5, at)) * K : 0;
+          ch.busy = at < A.lock; ch.move = A.move ? 5.5 * ss(.1, .3, at) * (1 - ss(.4, 1.5, at)) * K : 0;
         }
       }
       if (snapW > 0) { snapW = max(0, snapW - dt / .14); if (snapW > 0) mixPose(out, out, snap, ss(0, 1, snapW)); }

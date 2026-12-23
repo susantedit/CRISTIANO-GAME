@@ -56,37 +56,37 @@ const NIGHT = { top: '#04070e', horizon: '#18222f', bottom: '#05070a', glow: '#0
 const LN = { sun: .8, sunColor: '#f3f6ff', sunDir: [.35, 1, .3], hemi: .5, hemiSky: '#b4c4d8', hemiGround: '#28301f', exposure: 1.05, fog: '#141c26', fogDensity: .0036 };
 const STYLES = {
   oldtrafford: {
-    hx: 60, hz: 42, r0: 9, pal: ['#c4161c', '#c4161c', '#f2efe9', '#1b1b1d'], seat: ['#a31218', '#a31218', '#8f0f15'], letter: '#e8e4dc',
+    grass: [.76,.49,.8],    hx: 60, hz: 42, r0: 9, pal: ['#c4161c', '#c4161c', '#f2efe9', '#1b1b1d'], seat: ['#a31218', '#a31218', '#8f0f15'], letter: '#e8e4dc',
     tiers: [{ d0: 1.2, y0: 1, ri: .4, rows: 22 }, { d0: 15, y0: 13.4, ri: .54, rows: { S: 11, SW: 11, W: 20, NW: 20, N: 31, NE: 20, E: 20, SE: 11 } }],
     wall: '#7f1216', concrete: '#7d7f82', back: '#3a2523', steel: '#eceff0', facade: 'brick', run: '#3c5a30',
     sky: { ...NIGHT, horizon: '#222a33', stars: .1, clouds: .8 }, light: { ...LN, fog: '#1b232c', fogDensity: .0052, sun: .72 }, flood: 1, rain: true
   },
   bernabeu: {
-    hx: 59.5, hz: 41.5, r0: 14, pal: ['#f4f4f2', '#f4f4f2', '#e9e9ee', '#2a3f8f'], seat: ['#1f3f9a', '#e4e6ea', '#1f3f9a'], letter: '#ffffff',
+    grass: [.68,.44,.72],    hx: 59.5, hz: 41.5, r0: 14, pal: ['#f4f4f2', '#f4f4f2', '#e9e9ee', '#2a3f8f'], seat: ['#1f3f9a', '#e4e6ea', '#1f3f9a'], letter: '#ffffff',
     tiers: [{ d0: 1.2, y0: 1, ri: .42, rows: 18 }, { d0: 13, y0: 11.6, ri: .54, rows: 14 }, { d0: 21.5, y0: 22.4, ri: .64, rows: 14 }, { d0: 30, y0: 34.6, ri: .72, rows: 14 }],
     wall: '#e6e8ec', concrete: '#9a9da3', back: '#c3c8d0', steel: '#f4f6f8', facade: 'bands', run: '#46703a',
     sky: { ...NIGHT }, light: { ...LN, sun: .85, fog: '#18202c' }, flood: 1.1
   },
   turin: {
-    hx: 57.5, hz: 38, r0: 7, pal: ['#f1f1f1', '#17171a', '#17171a', '#d9d9d9'], seat: ['#ececec', '#1b1b1e'], letter: '#ffffff',
+    grass: [.74,.47,.78],    hx: 57.5, hz: 38, r0: 7, pal: ['#f1f1f1', '#17171a', '#17171a', '#d9d9d9'], seat: ['#ececec', '#1b1b1e'], letter: '#ffffff',
     tiers: [{ d0: 1.2, y0: 1, ri: .46, rows: 20 }, { d0: 14.5, y0: 13.6, ri: .62, rows: 15 }],
     wall: '#141416', concrete: '#8b8c8f', back: '#1c1c20', steel: '#f2f2f2', facade: 'panels', run: '#41672f',
     sky: { ...NIGHT, top: '#050913', horizon: '#1e2c44' }, light: { ...LN, fog: '#141b27' }, flood: 1
   },
   portugal: {
-    hx: 60, hz: 42, r0: 17, pal: ['#c8102e', '#046a38', '#c8102e', '#f3cf2a'], seat: ['#b01026', '#0a6b3a', '#b01026'], letter: '#f5d34a',
+    grass: [1.15,.95,2.1],    hx: 60, hz: 42, r0: 17, pal: ['#c8102e', '#046a38', '#c8102e', '#f3cf2a'], seat: ['#b01026', '#0a6b3a', '#b01026'], letter: '#f5d34a',
     tiers: [{ d0: 1.2, y0: 1, ri: .42, rows: 24 }, { d0: 20.5, y0: 13, ri: .56, rows: { S: 20, SW: 12, W: 9, NW: 12, N: 20, NE: 12, E: 9, SE: 12 } }],
     wall: '#0a5a30', concrete: '#b4a692', back: '#cfc3ae', steel: '#f3efe6', facade: 'panels', run: '#4d6a34',
     sky: DUSK_P, light: { ...LN, sun: 1.05, sunColor: '#ffcf94', sunDir: [-1, .62, -.3], hemi: .62, hemiSky: '#e8b98c', hemiGround: '#4a3f28', fog: '#c98f55', fogDensity: .0024, exposure: 1.02 }, flood: .35
   },
   riyadh: {
-    hx: 59, hz: 41, r0: 12, pal: ['#fcd116', '#fcd116', '#1f3a93', '#f4f1e6'], seat: ['#f0c419', '#22409c', '#f0c419'], letter: '#fff3b0',
+    grass: [1.2,1,2.2],    hx: 59, hz: 41, r0: 12, pal: ['#fcd116', '#fcd116', '#1f3a93', '#f4f1e6'], seat: ['#f0c419', '#22409c', '#f0c419'], letter: '#fff3b0',
     tiers: [{ d0: 1.2, y0: 1, ri: .4, rows: 24 }, { d0: 20.6, y0: 12.4, ri: .5, rows: 7 }],
     wall: '#22409c', concrete: '#cbb48f', back: '#d9c39c', steel: '#ead9b8', facade: 'lattice', run: '#5b6c39',
     sky: DUSK_R, light: { ...LN, sun: .95, sunColor: '#ffc08c', sunDir: [1, .6, -.35], hemi: .58, hemiSky: '#dba887', hemiGround: '#5a4630', fog: '#a8714e', fogDensity: .003, exposure: 1.02 }, flood: .45
   },
   final: {
-    hx: 60, hz: 42, r0: 18, pal: ['#efe9da', '#c9a24a', '#c8102e', '#17181b'], seat: ['#2a2b2f', '#232427', '#3a3425'], letter: '#e9c874',
+    grass: [.7,.45,.74],    hx: 60, hz: 42, r0: 18, pal: ['#efe9da', '#c9a24a', '#c8102e', '#17181b'], seat: ['#2a2b2f', '#232427', '#3a3425'], letter: '#e9c874',
     tiers: [{ d0: 1.2, y0: 1, ri: .4, rows: 22 }, { d0: 16, y0: 13.8, ri: .5, rows: 9 }, { d0: 20, y0: 22.8, ri: .62, rows: 32 }],
     wall: '#17181b', concrete: '#5c5d61', back: '#141518', steel: '#3b3c41', facade: 'panels', run: '#33502a',
     sky: { ...NIGHT, top: '#020308', horizon: '#0c0f16', stars: .9 }, light: { ...LN, sun: .85, hemi: .5, fog: '#0c0e13', fogDensity: .003, sunColor: '#fff6e6' }, flood: 1.15, dark: true
@@ -260,7 +260,7 @@ G.worlds.stadium = (opts = {}) => {
         const a = lerp(u0, u1, i / n), b = lerp(u0, u1, (i + 1) / n), na = sec.nor(a), nb = sec.nor(b), ya = o.yo ? [o.yo(a, j), o.yo(b, j), o.yo(b, j + 1), o.yo(a, j + 1)] : [0, 0, 0, 0];
         const P = (u, q, y) => { const p = sec.at(u, q[0]); return [p[0], q[1] + y, p[1]]; }, N = m => [-dy / l * m[0], dd / l, -dy / l * m[1]];
         const flip = o.mirror ? [reps * (1 - i / n), v, reps * (1 - (i + 1) / n), v1] : [reps * i / n, v, reps * (i + 1) / n, v1];
-        B.quad(P(a, A, ya[0]), P(b, A, ya[1]), P(b, D, ya[2]), P(a, D, ya[3]), [ca, cb, cb, ca].length && ca !== cb ? [ca, ca, cb, cb] : ca, flip, o.yo ? null : [N(na), N(nb), N(nb), N(na)]);
+        B.quad(P(a, A, ya[0]), P(b, A, ya[1]), P(b, D, ya[2]), P(a, D, ya[3]), ca !== cb ? [ca, ca, cb, cb] : ca, flip, o.yo ? null : [N(na), N(nb), N(nb), N(na)]);
       }
       v = v1;
     }
@@ -281,7 +281,7 @@ G.worlds.stadium = (opts = {}) => {
         // warm windows of the lounges behind the lower tier
         const nb = sec.cut ? 1 : sec.bays * 3;
         for (let i = 0; i < nb; i++) { const a = (i + .1) / nb, b = (i + .9) / nb, w = .35 + rnd() * .65, c = C(rnd() < .8 ? '#ffc98a' : '#cfe0ff').multiplyScalar(w), A = sec.at(a, pd), B = sec.at(b, pd), y0 = py + .9, y1 = Math.min(ys - .3, py + 3.2); lit.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], c); }
-        if (ti === 1 || style === 'final') sweep(led, sec, [[T.d0 - .38, T.y0 - .45], [T.d0 - .38, T.y0 + .45]], k('#ffffff'), { tile: 29, mirror: true });
+        if (ti === 1 || style === 'final') sweep(led, sec, [[T.d0 - .38, T.y0 - .45], [T.d0 - .38, T.y0 + .45]], k('#ffffff'), { tile: 29 });
         if (style === 'final') sweep(lit, sec, [[T.d0 - .4, T.y0 + .92], [T.d0 - .4, T.y0 + 1.0]], C('#e9b95c').multiplyScalar(1.4));
       }
       const nb = sec.cut ? 1 : sec.bays, per = sec.line ? 1 : Math.max(1, Math.round(sec.segs / nb));
@@ -313,14 +313,14 @@ G.worlds.stadium = (opts = {}) => {
         stone.quad(P(-W, 0, yb), P(W, 0, yb), P(W, 0, yb + 2.6), P(-W, 0, yb + 2.6), cc);
         stone.quad(P(-W, 0, yb + 2.6), P(W, 0, yb + 2.6), P(W, dep, yb + 2.6), P(-W, dep, yb + 2.6), conc);
         stone.quad(P(-W, dep, yb), P(-W, 0, yb), P(-W, 0, yb + 2.6), P(-W, dep, yb + 2.6), cc); stone.quad(P(W, 0, yb), P(W, dep, yb), P(W, dep, yb + 2.6), P(W, 0, yb + 2.6), cc);
-        lit.quad(P(-W + .25, -.03, yb + .4), P(W - .25, -.03, yb + .4), P(W - .25, -.03, yb + 2.3), P(-W + .25, -.03, yb + 2.3), [C('#0b0a09'), C('#0b0a09'), C('#6b5636'), C('#6b5636')]);
+        lit.quad(P(-W + .25, -.03, yb + .02), P(W - .25, -.03, yb + .02), P(W - .25, -.03, yb + 2.3), P(-W + .25, -.03, yb + 2.3), [C('#0b0a09'), C('#0b0a09'), C('#2b2721'), C('#2b2721')]);
       }
     });
   });
 
   /* ---------- roofs, back walls, facade: the silhouette of each ground ---------- */
   const edges = []; // where lamps hang: {sec, d, y, yo}
-  const steel = k(S.steel), facC = k('#ffffff');
+  const white = k('#ffffff'), steel = k(S.steel), facC = k(S.dark ? '#5a5c64' : '#ffffff');
   const P3 = (sec, u, d, y) => { const p = sec.at(u, d); return [p[0], y, p[1]]; };
   const roof = (sec, prof, topC, underC, o = {}) => { // prof from the inner lip outwards; thickness .5
     const T = prof.map(p => [p[0], p[1] + (o.th || .5), p[2] ? topC : topC]), un = prof.slice().reverse().map((p, i, a) => [p[0], p[1], C(underC).multiplyScalar(lerp(.28, 1, i / (a.length - 1)))]);
@@ -341,6 +341,7 @@ G.worlds.stadium = (opts = {}) => {
       }
       if (sec.line) { // a deep white front truss along the roof edge
         const m = Math.round(sec.len / 5); for (let i = 0; i < m; i++) { const a = i / m, b = (i + 1) / m, c = (i + .5) / m, h = 2.6; stone.beam(P3(sec, a, di - .1, yi + .3), P3(sec, b, di - .1, yi + .3), .16, steel); if (i < m - 1) stone.beam(P3(sec, c, di - .1, yi + h), P3(sec, c + 1 / m, di - .1, yi + h), .16, steel); stone.beam(P3(sec, a, di - .1, yi + .3), P3(sec, c, di - .1, yi + h), .1, steel); stone.beam(P3(sec, c, di - .1, yi + h), P3(sec, b, di - .1, yi + .3), .1, steel); }
+        for (const u of [0, 1]) { const T = S.tiers[1], q = [[T.d0, -3], [t.d + 3.5, -3], [t.d + 2, t.y], [T.d0, T.y0 - 1]].map(v => P3(sec, u, v[0], v[1])); fac.quad2(q[0], q[1], q[2], q[3], facC, [0, 0, 2, 1.6]); }
         for (const u of [0, 1]) { // glazed gable screens close the step between stands of different height
           const T = S.tiers[1], p = [[T.d0, T.y0 - 1], [t.d + 2, t.y - 1], [t.d + 2, y], [di + 6, yi]].map(q => P3(sec, u, q[0], q[1])); stone.quad2(p[0], p[1], p[2], p[3], sh('#56636e', .55)); stone.beam(P3(sec, u, di + 6, yi), P3(sec, u, T.d0, T.y0), .2, steel); stone.beam(P3(sec, u, lerp(T.d0, t.d, .5), lerp(T.y0, t.y, .5)), P3(sec, u, lerp(T.d0, t.d, .5), y + .5), .14, steel);
         }
@@ -348,13 +349,13 @@ G.worlds.stadium = (opts = {}) => {
     } else if (style === 'bernabeu') {
       const y = t.y + 7.5;
       backWall(sec, t.d, t.y, y);
-      roof(sec, [[12, y + 3.4], [20, y + 3.9], [30, y + 3], [t.d + 3, y]], k('#dfe4ea'), '#c4ced9', { th: 1.6, lip: k('#ffffff') }); edges.push({ sec, d: 12, y: y + 3.4 });
+      roof(sec, [[12, y + 3.4], [19, y + 5.4], [28, y + 5.6], [37, y + 3.8], [t.d + 3, y - .6]], k('#dfe4ea'), '#c4ced9', { th: 1.6, lip: k('#ffffff') }); edges.push({ sec, d: 12, y: y + 3.4 });
       sweep(fac, sec, [[t.d + 3, y + 1.6], [t.d + 8, y - 5], [t.d + 9.5, y - 20], [t.d + 6, -3]], facC, { tile: 40, vt: 12 });
       sweep(lit, sec, [[11.9, y + 3.5], [11.9, y + 4.1]], C('#dbe8ff').multiplyScalar(1.1));
       if (!sec.line) { // round corner towers with a rising ramp, standing clear of the bowl
         const [cx, cz] = sec.at(.5, t.d + 4), R = 8, H = y + 15, n = 20, w = k('#e9edf2'), g = k('#8d99a8');
         for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)];
-          for (let q = 0; q < 9; q++) { const s0 = (q + i / n) * H / 9.5, s1 = (q + (i + 1) / n) * H / 9.5, hh = H / 19; const pt = (D, r, yy) => [cx + D[0] * r, yy, cz + D[1] * r]; stone.quad(pt(B, R, s1), pt(A, R, s0), pt(A, R, s0 + hh), pt(B, R, s1 + hh), w); stone.quad(pt(B, R - .5, s1 + hh), pt(A, R - .5, s0 + hh), pt(A, R - .5, s0 + hh * 2), pt(B, R - .5, s1 + hh * 2), g); } }
+          for (let q = 0; q < 9; q++) { const s0 = (q + i / n) * H / 9.5, s1 = (q + (i + 1) / n) * H / 9.5, hh = H / 19; const pt = (D, r, yy) => [cx + D[0] * r, yy, cz + D[1] * r]; stone.quad(pt(B, R, s1), pt(A, R, s0), pt(A, R, s0 + hh), pt(B, R, s1 + hh), w); stone.quad(pt(B, R - .5, s1 + hh), pt(A, R - .5, s0 + hh), pt(A, R - .5, s0 + hh * 2), pt(B, R - .5, s1 + hh * 2), g); } stone.quad([cx, H + 1.5, cz], [cx + B[0] * R, H, cz + B[1] * R], [cx + A[0] * R, H, cz + A[1] * R], [cx, H + 1.5, cz], w); stone.quad([cx + B[0] * R, H - 9, cz + B[1] * R], [cx + A[0] * R, H - 9, cz + A[1] * R], [cx + A[0] * R, H, cz + A[1] * R], [cx + B[0] * R, H, cz + B[1] * R], g); }
       }
     } else if (style === 'turin') {
       const y = t.y + 5, yi = y + 1;
@@ -362,7 +363,7 @@ G.worlds.stadium = (opts = {}) => {
       roof(sec, [[5, yi], [t.d + 2, y]], k('#e8e8ea'), '#b9bcc2', { th: .35, lip: k('#ffffff') }); edges.push({ sec, d: 5, y: yi });
       if (sec.side === 'N' || sec.side === 'S') { const n = 8; for (let i = 0; i <= n; i++) stone.beam(P3(sec, clamp(i / n, .01, .99), 5, yi + .4), P3(sec, clamp(i / n, .01, .99), t.d + 2, y + 1), .16, k('#d5d5d8')); }
     } else if (style === 'portugal') {
-      const y = t.y + 1.3; sweep(stone, sec, [[t.d, t.y], [t.d, y], [t.d + 1, y]], sh(S.back, .9)); outer(sec, t.d + 1, y, 14, 5);
+      const y = t.y + 1.3; sweep(stone, sec, [[t.d, t.y], [t.d, y], [t.d + 1, y]], sh(S.back, .9)); if (sec.line && t.y > 20) for (const u of [0, 1]) { const T = S.tiers[1], q = [[T.d0, -3], [t.d + 4, -3], [t.d + 1, y], [T.d0, T.y0]].map(v => P3(sec, u, v[0], v[1])); fac.quad2(q[0], q[1], q[2], q[3], facC, [0, 0, 1.5, 1.6]); } outer(sec, t.d + 1, y, 14, 5);
       if (sec.line && t.y > 20) { // free-standing arched canopies over the long stands, ends open to the sunset
         const yo = u => 9 * Math.sin(PI * u), n = 14, di = 9, yi = y + 5;
         roof(sec, [[di, yi], [t.d - 6, yi + 1.2], [t.d + 4, yi - 1]], k('#efe9dc'), '#c98f62', { segs: n, yo, th: .4, lip: k('#ffffff') }); edges.push({ sec, d: di, y: yi, yo });
@@ -409,7 +410,7 @@ G.worlds.stadium = (opts = {}) => {
     [-1, 1].forEach(q => { wear(q * 50.5, 0, 4, .4); wear(q * 41.5, 0, 1.4, .4); wear(q * 51, 2, 2, .25); }); wear(0, 0, 2.4, .2); wear(0, 35.5, 5, .22); wear(-24, 36, 9, .14);
   }));
   const pg = new THREE.PlaneGeometry(pw, pd); pg.rotateX(-PI / 2);
-  const pitch = add(new THREE.Mesh(pg, grassPatch(new THREE.MeshLambertMaterial({ map: pitchTex }), 1, .16))); pitch.name = 'pitch'; pitch.receiveShadow = true;
+  const pitch = add(new THREE.Mesh(pg, grassPatch(new THREE.MeshLambertMaterial({ map: pitchTex, color: new THREE.Color(...S.grass) }), 1, .16))); pitch.name = 'pitch'; pitch.receiveShadow = true;
   const lines = new Builder(), LW = .06, lc = k('#dfe2d6'), LY = .012;
   const strip = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / l * LW, tz = (z1 - z0) / l * LW; x0 -= tx; z0 -= tz; x1 += tx; z1 += tz; lines.quad([x0 - tz, LY, z0 + tx], [x1 - tz, LY, z1 + tx], [x1 + tz, LY, z1 - tx], [x0 + tz, LY, z0 - tx], lc); };
   const ringL = (cx, cz, r, a0, a1, n) => { for (let i = 0; i < n; i++) { const a = lerp(a0, a1, i / n), b = lerp(a0, a1, (i + 1) / n), p = (q, R) => [cx + Math.cos(q) * R, LY, cz + Math.sin(q) * R]; lines.quad(p(b, r - LW), p(b, r + LW), p(a, r + LW), p(a, r - LW), lc); } };
@@ -477,9 +478,8 @@ G.worlds.stadium = (opts = {}) => {
     for (let i = 0; i < n; i++) { // open cut through the front rows
       const a = lerp(hz, zp, i / n), b = lerp(hz, zp, (i + 1) / n), fa = floor(a), fb = floor(b), ta = Math.min(lintel + .55, hTop(a)), tb = Math.min(lintel + .55, hTop(b));
       [-1, 1].forEach(s => { const x = cx + s * half, X = cx + s * cut; const q = [[x, fa, a], [x, fb, b], [x, tb, b], [x, ta, a]], r = [[x, ta, a], [x, tb, b], [X, tb, b], [X, ta, a]], o = [[X, fa, a], [X, fb, b], [X, tb, b], [X, ta, a]]; if (s > 0) { stone.quad(q[0], q[1], q[2], q[3], wc); stone.quad(r[0], r[1], r[2], r[3], conc); stone.quad(o[1], o[0], o[3], o[2], wc); } else { stone.quad(q[1], q[0], q[3], q[2], wc); stone.quad(r[1], r[0], r[3], r[2], conc); stone.quad(o[0], o[1], o[2], o[3], wc); } });
-      stone.quad([cx - half, fb, b].slice(), [cx - half, fa, a], [cx + half, fa, a], [cx + half, fb, b], k('#3f4247'), null, null);
+      stone.quad([cx - half, fb, b], [cx + half, fb, b], [cx + half, fa, a], [cx - half, fa, a], k('#3f4247'));
     }
-    // correct the floor winding: seen from above
     [-1, 1].forEach(s => stone.box(cx + s * (half + cut) / 2, 0, hz - .02, cut - half, 1.57, .1, wc));
     const H = main ? 2.75 : 2.35, fl = floor(zp), L = lintel + .55; // portal face
     stone.quad([cx + cut, H + fl, zp], [cx - cut, H + fl, zp], [cx - cut, L, zp], [cx + cut, L, zp], wc);
@@ -506,7 +506,6 @@ G.worlds.stadium = (opts = {}) => {
     colliders.push({ type: 'box', x: cx, z: z1 + .4, hx: half + 1, hz: .4, rot: 0, h: 3.2 });
     [-1, 1].forEach(s => colliders.push({ type: 'box', x: cx + s * (half + .35), z: (hz + z1) / 2, hx: .35, hz: (z1 - hz) / 2, rot: 0, h: 4.4 }));
   }
-  // floors of the open cut were pushed facing up: a(-x,b) b(-x,a) c(+x,a) d(+x,b) needs +y
   passage(0, 2.5, CUT, zb, ramp, true); passage(EX, 1.4, ECUT, zp + 2.6, () => 0, false);
   const wallTex = track(G.canvasTex(1024, 420, (g, W, H) => {
     const r = G.rng(4); g.fillStyle = '#e4e2dc'; g.fillRect(0, 0, W, H);
@@ -527,11 +526,11 @@ G.worlds.stadium = (opts = {}) => {
   }
 
   /* giant screens at both ends */
-  const te = topOf(mains[2]), SCR = { oldtrafford: [7, te.y + 1, 17], bernabeu: [15, te.y + 2.5, 24], turin: [8, te.y - .2, 16], portugal: [te.d - 2, te.y + 9, 20], riyadh: [te.d - 3, te.y + 9, 20], final: [17, te.y + 2.6, 26] }[style];
+  const te = topOf(mains[2]), SCR = { oldtrafford: [7, te.y + 1, 17], bernabeu: [15, te.y + 2.5, 24], turin: [8, te.y - .2, 16], portugal: [te.d - 2, te.y + 9, 20], riyadh: [te.d - 11, te.y + 9.4, 19], final: [17, te.y + 2.6, 26] }[style];
   [-1, 1].forEach(s => {
     const x = s * (hx + SCR[0]), w = SCR[2], h = w * 9 / 16, y = SCR[1], c = k('#0b0c0e');
     stone.box(x + s * .35, y - h / 2 - .3, 0, .6, h + .6, w + .6, c, 0, true);
-    if (s < 0) screenB.quad([x, y - h / 2, w / 2], [x, y - h / 2, -w / 2], [x, y + h / 2, -w / 2], [x, y + h / 2, w / 2], facC); else screenB.quad([x, y - h / 2, -w / 2], [x, y - h / 2, w / 2], [x, y + h / 2, w / 2], [x, y + h / 2, -w / 2], facC);
+    if (s < 0) screenB.quad([x, y - h / 2, w / 2], [x, y - h / 2, -w / 2], [x, y + h / 2, -w / 2], [x, y + h / 2, w / 2], white); else screenB.quad([x, y - h / 2, -w / 2], [x, y - h / 2, w / 2], [x, y + h / 2, w / 2], [x, y + h / 2, -w / 2], white);
     [-w / 3, w / 3].forEach(z => stone.beam([x + s * .5, y - (style === 'portugal' || style === 'riyadh' ? h / 2 + 6 : -h / 2), z], [x + s * .5, y + h / 2 + 3, z], .16, steel));
   });
 
@@ -588,7 +587,7 @@ G.worlds.stadium = (opts = {}) => {
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => place(flags, nF + i, a * 52.5, 1.37, b * 34, i, .25, .27));
 
   /* floodlights: lamp panels plus glow points, eight banks round the ground */
-  const lampB = new Builder(), lampBank = [], gp = [], gBank = [], BANKS = 8, white = k('#ffffff');
+  const lampB = new Builder(), lampBank = [], gp = [], gBank = [], BANKS = 8;
   edges.forEach(e => {
     const w = e.sec.width(e.d), n = Math.max(3, Math.round(w / 4.2));
     for (let i = 0; i < n; i++) {
@@ -640,7 +639,7 @@ G.worlds.stadium = (opts = {}) => {
     const a = lampCol.array; for (let i = 0; i < lampBank.length; i++) { const q = .035 + bank[lampBank[i]] * 1.5; for (let j = 0; j < 18; j++) a[i * 18 + j] = q * (j % 3 === 2 ? 1.02 : .98); } lampCol.needsUpdate = true;
     for (const at of [glowA, glowB]) { for (let i = 0; i < gBank.length; i++) { const q = bank[gBank[i]]; at.array[i * 3] = q * .93; at.array[i * 3 + 1] = q * .97; at.array[i * 3 + 2] = q; } at.needsUpdate = true; }
     fA.intensity = .32 * S.flood * sum; fB.intensity = .32 * S.flood * sum; fH.intensity = .28 * S.flood * sum;
-    const dusk = S.sky === DUSK_P || S.sky === DUSK_R; litMat.color.setScalar(dusk ? .75 + .25 * sum : .07 + .93 * sum); ledMat.color.setScalar(S.dark ? .03 + .97 * clamp(v * 3, 0, 1) : dusk ? .9 : .25 + .75 * sum);
+    const dusk = S.sky === DUSK_P || S.sky === DUSK_R; litMat.color.setScalar(dusk ? .75 + .25 * sum : (S.dark ? .015 : .07) * (1 - sum) + sum); ledMat.color.setScalar(S.dark ? .03 + .97 * clamp(v * 3, 0, 1) : dusk ? .9 : .25 + .75 * sum);
     if (sevenMat) sevenMat.opacity = .5 * sstep((v - .7) / .3);
     if (!dusk) { light.sun = lerp(.05, sunFull, sum); light.hemi = lerp(S.dark ? .16 : .24, hemiFull, sum); if (G.world === world && G.sun) { G.sun.intensity = light.sun; G.hemi.intensity = light.hemi; } }
     endGlow.material.color.set(S.dark ? '#5a6680' : '#e8f0ff').lerp(white, sum);
@@ -697,7 +696,7 @@ G.worlds.stadium = (opts = {}) => {
       tex.forEach(t => t.dispose()); if (screenOwn) screenOwn.dispose();
     }
   };
-  setLights(opts.lights !== undefined ? opts.lights : S.dark || opts.night === false ? 0 : 1);
+  setLights(opts.lights !== undefined ? opts.lights : S.dark ? 0 : 1);
   world.stats = { near: nN, cards: nC, people: nN + nC * 4 };
   return world;
 };

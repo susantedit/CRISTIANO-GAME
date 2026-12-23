@@ -44,7 +44,7 @@ function makeKeeper(gi, skill = {}) {
     // a save happens only if the ball reaches the body or the stretched arms
     const y = B.p.y - G.world.height(g.x, g.z), v = B.v.x * f.fx + B.v.z * f.fz;
     if (B.on && v < -1 && bo > 0 && bo < s.out + .5 && !k.saved) {
-      const dx = bl - k.lat, st = k.dive > .12 ? s.reach : .3, hit = (Math.abs(dx) < .42 && y < 2.05) || (k.dive > .12 && dx * k.dir > -.2 && Math.abs(dx) < .42 + st && y < 2.3);
+      const dx = bl - k.lat, st = k.dive > .12 ? s.reach * (y > 1.7 ? .55 : y < .35 ? .8 : 1) : .25, hit = (Math.abs(dx) < .42 && y < 2.05) || (k.dive > .12 && dx * k.dir > -.2 && Math.abs(dx) < .42 + st && y < 2.3);
       if (hit) {
         k.saved = true; const n = B.v.length(); B.v.set(f.fx * n * rnd(.22, .4) + f.rx * (dx || .2) * n * .4, rnd(1, 3.4), f.fz * n * rnd(.22, .4) + f.rz * (dx || .2) * n * .4); B.spin = 0; G.sfx('bounce', .7); k.onSave && k.onSave();
       }
@@ -87,7 +87,7 @@ function runDefenders(ds, dt, onTackle) {
     d.d.x = d.x; d.d.z = d.z; face(d, B.p.x, B.p.z, 1 - Math.exp(-6 * dt));
     d.c.group.position.set(d.x, G.world.height(d.x, d.z), d.z); d.c.group.rotation.y = d.yaw;
     d.c.update(dt, { speed: Math.hypot(d.vx, d.vz), grounded: true, vy: 0, turn: 0 });
-    if (q < .62 && B.p.y < .7 && d.stun === 0) { d.stun = 1.3; d.c.act('kick', { power: .3 }); const o = Math.hypot(d.vx, d.vz) || 1; B.v.set(d.vx / o * 7, 1.2, d.vz / o * 7); B.cool = 1; P.has = false; G.sfx('kick', .4); onTackle(d); }
+    if (q < .52 && B.p.y < .7 && d.stun === 0) { d.stun = 1.3; d.c.act('kick', { power: .3 }); const o = Math.hypot(d.vx, d.vz) || 1; B.v.set(d.vx / o * 7, 1.2, d.vz / o * 7); B.cool = 1; P.has = false; G.sfx('kick', .4); onTackle(d); }
   });
 }
 
@@ -150,7 +150,7 @@ const kinds = {
 
   freekick(c, def) {
     const spots = def.spots || [def.spot]; c.gi = nearestGoal(spots[0].x, spots[0].z);
-    c.keeper = makeKeeper(c.gi, Object.assign({ react: .34, speed: 3.1, reach: .8, error: .4 }, def.keeper)); let wall = null, at = -1;
+    c.keeper = makeKeeper(c.gi, Object.assign({ react: .42, speed: 2.05, reach: .72, error: .55 }, def.keeper)); let wall = null, at = -1;
     G.on.kick = () => { c.keeper.shot(); wall && wall.shot(); c.struck(); };
     attempts(c, def, { setup(i) {
       const s = spots[Math.min(spots.length - 1, Math.floor(i / 2))];
@@ -161,7 +161,7 @@ const kinds = {
   },
 
   penalties(c, def) {
-    c.gi = nearestGoal(def.spot.x, def.spot.z); c.keeper = makeKeeper(c.gi, Object.assign({ react: .02, speed: 4.2, reach: .9, guess: .55, error: .3, out: .25 }, def.keeper));
+    c.gi = nearestGoal(def.spot.x, def.spot.z); c.keeper = makeKeeper(c.gi, Object.assign({ react: .02, speed: 3.9, reach: .8, guess: .55, error: .35, out: .25 }, def.keeper));
     G.on.kick = () => { c.keeper.shot(); c.struck(); };
     attempts(c, Object.assign({ unit: 'Penalty' }, def), { setup() { c.keeper.reset(); behindBall(def.spot, c.gi, .8); B.dribble = false; P.hold = true; } });
     const tick = c.tick; c.tick = dt => { c.keeper.update(dt); tick(dt); };
@@ -220,9 +220,9 @@ const kinds = {
 
   /* take the ball past defenders and score */
   dribble(c, def) {
-    c.gi = def.goal ?? 0; const g = G.world.goals[c.gi], f = G.goalFrame(g); c.keeper = makeKeeper(c.gi, Object.assign({ react: .24, speed: 3, reach: .8, error: .35, out: 1.1 }, def.keeper));
-    const at = (o, l) => G.goalPoint(g, l, 0, o), pos = (def.defenders || [[30, -5], [27, 5], [19, 0]]).map(([o, l]) => { const p = at(o, l); return { x: p.x, z: p.z, yaw: g.yaw, zone: def.zone || 8.5 }; });
-    const ds = makeDefenders(pos, def.rivals, def.speed || 4.7); let lost = 0, out = 0;
+    c.gi = def.goal ?? 0; const g = G.world.goals[c.gi], f = G.goalFrame(g); c.keeper = makeKeeper(c.gi, Object.assign({ react: .3, speed: 2.5, reach: .75, error: .45, out: 1.1 }, def.keeper));
+    const at = (o, l) => G.goalPoint(g, l, 0, o), pos = (def.defenders || [[30, -5], [27, 5], [19, 0]]).map(([o, l]) => { const p = at(o, l); return { x: p.x, z: p.z, yaw: g.yaw, zone: def.zone || 7.5 }; });
+    const ds = makeDefenders(pos, def.rivals, def.speed || 4.3); let lost = 0, out = 0;
     attempts(c, Object.assign({ unit: 'Run' }, def), { setup() {
       lost = out = 0; ds.forEach(d => { d.x = d.hx; d.z = d.hz; d.vx = d.vz = d.stun = 0; }); c.keeper.reset(); const s = at(def.from || 44, 0); G.placePlayer(s.x, s.z, Math.atan2(f.fx, f.fz)); G.putBall(s.x - f.fx * 1.1, s.z - f.fz * 1.1); B.dribble = true;
     } });
@@ -239,7 +239,7 @@ const kinds = {
 
   /* as many goals as you can before the clock runs out */
   rush(c, def) {
-    c.gi = def.goal ?? 0; const g = G.world.goals[c.gi], f = G.goalFrame(g); c.keeper = makeKeeper(c.gi, Object.assign({ react: .28, speed: 3, reach: .8, error: .45 }, def.keeper)); c.time = def.time || 60; c.score = 0; let idle = 0, k = 0;
+    c.gi = def.goal ?? 0; const g = G.world.goals[c.gi], f = G.goalFrame(g); c.keeper = makeKeeper(c.gi, Object.assign({ react: .32, speed: 2.5, reach: .75, error: .5 }, def.keeper)); c.time = def.time || 60; c.score = 0; let idle = 0, k = 0;
     const show = () => hud().score(`${c.score} of ${def.need}`, 'Goals'); show();
     const serve = () => { const p = G.goalPoint(g, [-9, 8, 0, 12, -13, 4][k % 6], 0, [15, 17, 21, 14, 16, 12][k % 6]); k++; G.putBall(p.x, p.z); if (k === 1) behindBall(p, c.gi, 1.6); c.keeper.reset(); idle = 0; mark.position.set(p.x, G.world.height(p.x, p.z) + .03, p.z); B.dribble = true; };
     const mark = G.makeRing(.7); c.group.add(mark); c.start = serve;

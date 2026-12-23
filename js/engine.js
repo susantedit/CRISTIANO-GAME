@@ -144,7 +144,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyF') inp.shoot = false; });
 addEventListener('blur', () => G.clearInput());
 
-const cam = G.cam = { yaw: 0, pitch: -.14, dist: 4.4, cur: 4.4, override: null, sens: 1, invert: false, side: .5, fov: 58, shake: 0 };
+const cam = G.cam = { yaw: 0, pitch: -.14, dist: 4.4, cur: 4.4, override: null, sens: 1, invert: false, side: .55, over: .55, fov: 58, shake: 0 };
 function look(dx, dy) { cam.yaw -= dx * .0024 * cam.sens; cam.pitch = clamp(cam.pitch - dy * .002 * cam.sens * (cam.invert ? -1 : 1), -.75, .55); }
 let locked = false, dragging = false, wantLock = false;
 G.lock = () => {
@@ -425,7 +425,7 @@ function updateKick(dt) {
     if (Math.hypot(B.p.x - P.x, B.p.z - P.z) > 2.6) return;
     const wild = Math.max(0, q.power - .8) * 5; // over-hit shots lose accuracy
     if (q.to) {
-      const d = B.p.distanceTo(q.to), e = d * (.006 + wild * .03); q.to.x += (Math.random() - .5) * 2 * e; q.to.z += (Math.random() - .5) * 2 * e; q.to.y += (Math.random() - .3) * 1.6 * e;
+      const d = B.p.distanceTo(q.to), e = d * (.01 + wild * .03); q.to.x += (Math.random() - .5) * 2 * e; q.to.z += (Math.random() - .5) * 2 * e; q.to.y += (Math.random() - .3) * 1.6 * e;
       B.v.copy(G.solveKick(B.p, q.to, 11 + q.power * 20, q.curl));
     } else { const s = 5 + q.power * 21, el = clamp(.06 + q.power * .3 + Math.max(0, q.pitch + .14) * .9, 0, .95); B.v.set(-Math.sin(q.yaw) * Math.cos(el) * s, Math.sin(el) * s, -Math.cos(q.yaw) * Math.cos(el) * s); }
     B.spin = q.curl; B.scored = false; B.cool = .7; K.spot.copy(B.p); G.sfx('kick', .35 + q.power * .65); cam.shake = q.power * .035; fire('kick', q.power);
@@ -446,7 +446,8 @@ function updateCam(dt) {
   if (cam.override) { cam.override(dt); }
   else {
     const h = P.ch ? P.ch.height : 1.8, tall = h * .86, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), cp0 = Math.cos(cam.pitch), aim = K.on ? 1 : 0;
-    ct.set(P.x + c * cam.side * h * .5, P.y + tall, P.z - s * cam.side * h * .5);
+    cam.over = damp(cam.over, K.on || K.pending || P.hold || (B.on && K.aimed) ? 1.35 : cam.side, 5, dt); const so = cam.over * h * .5; // step to the side when aiming, so the player never hides the goal
+    ct.set(P.x + c * so, P.y + tall, P.z - s * so);
     const want = cam.dist * (h / 1.85) ** .6 * (aim ? .84 : 1) + clamp(Math.hypot(P.vx, P.vz) - 5, 0, 3) * .16;
     let d = want; for (let i = 1; i <= 12; i++) { const q = want * i / 12; if (blocked(ct.x + s * cp0 * q, ct.y - Math.sin(cam.pitch) * q, ct.z + c * cp0 * q)) { d = Math.max(.7, want * (i - 1) / 12 - .1); break; } }
     cam.cur = d < cam.cur ? damp(cam.cur, d, 26, dt) : damp(cam.cur, d, 4, dt);
@@ -470,6 +471,26 @@ G.setWorld = w => {
   scene.add(w.group); applyLook(w); G.hideBall(); G.placePlayer(w.spawn.x, w.spawn.z, w.spawn.yaw);
 };
 G.applyLook = applyLook;
+
+/* ---------- finding the way: a walkable grid, and distances from a goal ---------- */
+const CELL = .5;
+G.makeNav = w => {
+  const b = w.bounds, nx = Math.ceil((b.x1 - b.x0) / CELL), nz = Math.ceil((b.z1 - b.z0) / CELL), free = new Uint8Array(nx * nz), hs = new Float32Array(nx * nz), list = w.colliders.filter(c => (c.h ?? 3) > .4 && !c.ballOnly).concat(goalSolids);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = b.x0 + (i + .5) * CELL, z = b.z0 + (j + .5) * CELL; hs[j * nx + i] = w.height(x, z); free[j * nx + i] = 1; }
+  list.forEach(c => { const R = (c.type === 'circle' ? c.r : Math.hypot(c.hx, c.hz)) + .5, i0 = Math.max(0, ((c.x - R - b.x0) / CELL) | 0), i1 = Math.min(nx - 1, ((c.x + R - b.x0) / CELL) | 0), j0 = Math.max(0, ((c.z - R - b.z0) / CELL) | 0), j1 = Math.min(nz - 1, ((c.z + R - b.z0) / CELL) | 0); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (pushOut(c, b.x0 + (i + .5) * CELL, b.z0 + (j + .5) * CELL, .38)) free[j * nx + i] = 0; });
+  const id = (x, z) => clamp(((z - b.z0) / CELL) | 0, 0, nz - 1) * nx + clamp(((x - b.x0) / CELL) | 0, 0, nx - 1);
+  const snap = k => { if (free[k]) return k; const i = k % nx, j = (k / nx) | 0; for (let r = 1; r < 8; r++) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const a = i + u, c = j + v; if (a >= 0 && c >= 0 && a < nx && c < nz && free[c * nx + a]) return c * nx + a; } return k; };
+  const xy = k => ({ x: b.x0 + (k % nx + .5) * CELL, z: b.z0 + (((k / nx) | 0) + .5) * CELL }), N = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  return {
+    field(x, z) { // breadth-first distances, good enough for a hint
+      const d = new Int32Array(nx * nz).fill(-1), q = new Int32Array(nx * nz); let a = 0, e = 0; const s = snap(id(x, z)); d[s] = 0; q[e++] = s;
+      while (a < e) { const k = q[a++], i = k % nx, j = (k / nx) | 0; for (const [u, v] of N) { const p = i + u, r = j + v; if (p < 0 || r < 0 || p >= nx || r >= nz) continue; const m = r * nx + p; if (d[m] >= 0 || !free[m] || Math.abs(hs[m] - hs[k]) > .5 || (u && v && (!free[j * nx + p] || !free[r * nx + i]))) continue; d[m] = d[k] + 1; q[e++] = m; } }
+      return d;
+    },
+    path(d, x, z, n = 400) { let k = snap(id(x, z)); const out = []; if (d[k] < 0) return null; while (d[k] > 0 && out.length < n) { const i = k % nx, j = (k / nx) | 0; let best = k; for (const [u, v] of N) { const p = i + u, r = j + v; if (p < 0 || r < 0 || p >= nx || r >= nz) continue; const m = r * nx + p; if (d[m] >= 0 && d[m] < d[best] && !(u && v && (!free[j * nx + p] || !free[r * nx + i]))) best = m; } if (best === k) break; k = best; out.push(xy(k)); } return out; },
+    clear(x0, z0, x1, z1) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / .25); for (let i = 1; i < n; i++) if (!free[id(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)]) return false; return true; }
+  };
+};
 
 /* ---------- loop ---------- */
 G.time = 0; G.paused = true; G.onTick = null;

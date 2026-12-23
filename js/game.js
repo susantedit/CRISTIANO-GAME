@@ -20,7 +20,7 @@ applySet();
 const ui = G.ui = {
   score(a, b) { $('#board').hidden = a === null; if (a !== null) { $('#sc').textContent = a; $('#sl').textContent = b || ''; } },
   clock(t, limit) { const c = $('#clock'); c.hidden = t === null; if (t !== null) { c.textContent = limit ? t.toFixed(1) : Math.max(0, Math.ceil(t)); c.classList.toggle('low', limit ? t > limit : t < 10); } },
-  flash(m) { const f = $('#flash'); f.textContent = m; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
+  flash(m) { const f = $('#flash'); f.textContent = m; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); clearTimeout(ui.ft); ui.ft = setTimeout(() => { f.classList.remove('on'); f.textContent = ''; }, 1500); },
   how(t) { const h = $('#how'); h.hidden = !t; h.innerHTML = t || ''; }
 };
 const speak = t => { try { speechSynthesis.cancel(); if (save.set.voice && t) { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .96; u.volume = save.set.vol; speechSynthesis.speak(u); } } catch (e) {} };
@@ -57,7 +57,7 @@ Object.values(KIT).forEach(k => { k.skin = k.skin || '#c08a62'; k.hair = k.hair 
 const RIVAL = { shirt: '#5f6a78', shirt2: '#5f6a78', pattern: 'plain', shorts: '#23272c', socks: '#5f6a78', trim: '#e8e6e0', number: '4', skin: '#b98a66', hair: '#2a1d15', boots: '#17181a' };
 const stad = (style, palette, led, night = true) => () => G.worlds.stadium({ style, palette, led, night });
 const sideSlots = (w, n) => { // display boards stand along the near touchline, either side of the tunnel
-  const e = w.anchors.tunnelExit, out = []; for (let i = 0; i < n; i++) { const s = i % 2 ? -1 : 1, k = 4.6 + Math.floor(i / 2) * 4.4; out.push({ x: e.x + s * k, z: e.z - .2, yaw: 0 }); } return out;
+  const e = w.anchors.tunnelExit, out = [], nav = G.makeNav(w), d = nav.field(e.x, e.z); for (let i = 0; out.length < n && i < 40; i++) { const s = i % 2 ? -1 : 1, x = e.x + s * (4.6 + Math.floor(i / 2) * 4.4), z = Math.max(e.z - 3.6, 36); if (Math.abs(x) < 50 && nav.path(d, x, z - .9, 1) && nav.clear(x - .9, z - .9, x + .9, z - .9) && nav.clear(x, z - .9, x, z + .3)) out.push({ x, z, yaw: Math.PI }); } return out;
 };
 const spotOf = (w, id) => ({ x: w.anchors[id].x, z: w.anchors[id].z });
 
@@ -87,7 +87,7 @@ const CH = [
     gallery: { theme: 'madrid', name: 'Champions League room', items: [['c14', 'bigears', 'Champions League, 2014', 'La Decima, the tenth. Real Madrid 4, Atletico 1 after extra time, in Lisbon.'], ['c16', 'bigears', 'Champions League, 2016', 'Atletico again, in Milan. He scored the last penalty of the shootout.'], ['c17', 'bigears', 'Champions League, 2017', 'Real Madrid 4, Juventus 1, in Cardiff. He scored twice.'], ['c18', 'bigears', 'Champions League, 2018', 'Real Madrid 3, Liverpool 1, in Kyiv. Three in a row.'], ['ll', 'league', 'La Liga, 2012 and 2017', 'Two Spanish league titles in nine seasons.'], ['b4', 'ballon', "Ballon d'Or, 2013, 2014, 2016, 2017", 'Four more, all in his Madrid years.'], ['shirtm', 'shirt', 'Number 7', 'He wore 9 in his first season, then 7.', 'madrid']] },
     tasks: [
       { id: 'out', type: 'reach', at: 'tunnelExit', r: 3.5, label: 'Walk out to the pitch' },
-      { id: 'fk', type: 'play', at: 'freekick', label: 'Free kicks', sign: 'Free kicks', how: 'Aim with {look}, hold {shoot}, and hold {bend} to bend the ball. Score two from six. The keeper is quicker here.', def: w => ({ kind: 'freekick', spot: spotOf(w, 'freekick'), need: 2, kicks: 6, rivals: RIVAL, keeper: { react: .3, speed: 3.4 } }) },
+      { id: 'fk', type: 'play', at: 'freekick', label: 'Free kicks', sign: 'Free kicks', how: 'Aim with {look}, hold {shoot}, and hold {bend} to bend the ball. Score two from six. The keeper is quicker here.', def: w => ({ kind: 'freekick', spot: spotOf(w, 'freekick'), need: 2, kicks: 6, rivals: RIVAL, keeper: { react: .36, speed: 2.55 } }) },
       { id: 'over', type: 'play', at: 'spotL', label: 'The overhead kick', sign: 'Overhead kick', how: 'A cross is coming. Stand in the gold ring, look at the goal, and press {jump} when the white ring closes on it. Score one from six.', def: w => ({ kind: 'cross', style: 'overhead', spot: spotOf(w, 'spotL'), need: 1, kicks: 6 }) },
       { id: 'pen', type: 'play', at: 'spotR', label: 'Penalties', sign: 'Penalties', how: 'Five penalties, score three. The keeper guesses a side as you strike the ball.', def: w => ({ kind: 'penalties', spot: spotOf(w, 'spotR'), need: 3, kicks: 5 }) }
     ] },
@@ -105,7 +105,7 @@ const CH = [
   { id: 'portugal', kit: 'portugal', surface: 'grass', mood: 'grand', bed: 'stadium', build: stad('portugal', ['#a81420', '#a81420', '#0f5a38', '#d9b13b'], 'PORTUGAL  2003 TO 2026', false), start: 'Red shirt, armband, evening sun. Walk out to the pitch.',
     tasks: [
       { id: 'out', type: 'reach', at: 'tunnelExit', r: 3.5, label: 'Walk out to the pitch' },
-      { id: 'fk', type: 'play', at: 'freekick', label: 'One free kick, late in the game', sign: 'Late free kick', how: 'Against Spain in 2018 he levelled the match in the 88th minute with a free kick. You get five tries to score one.', def: w => ({ kind: 'freekick', spot: spotOf(w, 'freekick'), need: 1, kicks: 5, wall: 5, rivals: RIVAL, keeper: { react: .3 } }) },
+      { id: 'fk', type: 'play', at: 'freekick', label: 'One free kick, late in the game', sign: 'Late free kick', how: 'Against Spain in 2018 he levelled the match in the 88th minute with a free kick. You get five tries to score one.', def: w => ({ kind: 'freekick', spot: spotOf(w, 'freekick'), need: 1, kicks: 5, wall: 5, rivals: RIVAL, keeper: { react: .36 } }) },
       { id: 'head', type: 'play', at: 'spotL', label: 'The semi-final header', sign: 'Header', how: 'Portugal beat Wales 2-0 in the 2016 semi-final, and he headed the first. Stand in the ring and press {jump} as it closes. Score one from five.', def: w => ({ kind: 'cross', spot: spotOf(w, 'spotL'), need: 1, kicks: 5 }) },
       { id: 'cup', type: 'lift', at: 'podium', trophy: 'euro', label: 'Lift the Euro 2016 trophy', sign: 'Lift the trophy', text: 'Paris, 10 July 2016. Portugal beat France 1-0. He went off injured in the first half, then came back for this.' }
     ] },
@@ -194,6 +194,7 @@ function refresh() {
   if (!ch) return; $('#chn').textContent = inRoom ? ch.gallery.name : ch.title; const t = pending(); $('#goal').textContent = inRoom ? 'Look around. The way out is at the door.' : t ? t.label : ended ? 'Play for as long as you like' : ch.id === 'final' ? '' : 'Go to the exit when you are ready';
   const tot = ch.memories.length, got = ch.memories.filter(m => memDone(m.id)).length; $('#count').textContent = tot && !inRoom ? `${got} of ${tot} story boards read` : '';
 }
+let keysT = 45; // the key list leaves after the first minute; the pause screen keeps it
 const DESK = [['WASD', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['F', 'Hold to shoot'], ['E', 'Interact'], ['R', 'Get the ball'], ['C', 'Celebrate']];
 $('#keys').innerHTML = DESK.map(([k, t]) => `<span><kbd>${k}</kbd></span><span>${t}</span>`).join('');
 function begin() {
@@ -322,13 +323,20 @@ async function finale() {
 }
 
 /* ---------- every frame while playing ---------- */
+let nav = null, navKey = '', navD = null, navT = 0, way = null; // the marker leads round corners instead of pointing through walls
+function wayTo(goal, dt) {
+  navT -= dt; const key = goal.x.toFixed(0) + ',' + goal.z.toFixed(0); if (nav && nav.w !== G.world) nav = null;
+  if (!nav) { nav = G.makeNav(G.world); nav.w = G.world; navKey = ''; } if (key !== navKey) { navKey = key; navD = nav.field(goal.x, goal.z); navT = 0; }
+  if (navT <= 0) { navT = .3; way = null; if (!nav.clear(P.x, P.z, goal.x, goal.z)) { const p = nav.path(navD, P.x, P.z); if (p) for (let i = Math.min(p.length - 1, 120); i > 2; i -= 2) if (nav.clear(P.x, P.z, p[i].x, p[i].z)) { way = p[i]; break; } } }
+  return way || goal;
+}
 const scr = V(), mk = $('#mark'), act = $('#act'), aim = $('#aim'), pw = $('#power'), pb = $('b', pw); let ringT = 0;
 function tick(dt) {
   if (G.challenge) G.tickChallenge(dt); tickConfetti(dt); ringT += dt; const pulse = .62 + Math.sin(ringT * 2.6) * .28; spots.forEach(s => { const r = s.ring || (s.b && s.b.ring); if (r) r.material.opacity = pulse; });
   if (mode !== 'play') { near = null; act.hidden = true; mk.hidden = true; aim.classList.remove('on'); pw.classList.remove('on'); return; }
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) ui.how(''); }
   // shooting display
-  const close = B.on && Math.hypot(B.p.x - P.x, B.p.z - P.z) < 2.4 && !inRoom; aim.classList.toggle('on', close || !!(G.challenge && G.challenge.def.kind === 'cross')); pw.classList.toggle('on', G.kick.on); if (G.kick.on) { pb.style.transform = `scaleX(${G.kick.load})`; pw.classList.toggle('hot', G.kick.load > .8); }
+  const close = B.on && Math.hypot(B.p.x - P.x, B.p.z - P.z) < 2.4 && !inRoom; G.kick.aimed = close && !!G.challenge && G.challenge.def.kind !== 'dribble'; if (keysT > 0) { keysT -= dt; if (keysT <= 0) $('#keys').hidden = true; } aim.classList.toggle('on', close || !!(G.challenge && G.challenge.def.kind === 'cross')); pw.classList.toggle('on', G.kick.on); if (G.kick.on) { pb.style.transform = `scaleX(${G.kick.load})`; pw.classList.toggle('hot', G.kick.load > .8); }
   if (G.take('celebrate') && !P.ch.busy && P.grounded) { P.ch.act('celebrate', { kind: ['leap', 'arms', 'slide', 'calm'][(Math.random() * 4) | 0] }); G.world.cheer && G.world.cheer(.6); }
   if (G.challenge) { act.hidden = true; mk.hidden = true; G.take('interact'); return; }
   if (G.take('reset') && B.on) { const f = 1.2; G.putBall(P.x - Math.sin(P.yaw) * f, P.z - Math.cos(P.yaw) * f); }
@@ -347,7 +355,7 @@ function tick(dt) {
   if (ch.id === 'final' && !ended) finaleLights();
   // marker on the screen edge or over the goal
   const d = goal ? Math.hypot(goal.x - P.x, goal.z - P.z) : 0; mk.hidden = !goal || d < 3; if (!mk.hidden) {
-    scr.set(goal.x, G.world.height(goal.x, goal.z) + 2.3, goal.z).project(G.camera); let x = scr.x, y = scr.y; const back = scr.z > 1; if (back) { x = -x; y = -.8; } if (back || Math.abs(x) > .9 || Math.abs(y) > .8) { const m = Math.max(Math.abs(x) / .9, Math.abs(y) / .8, back ? 1 : 0) || 1; x /= m; y /= m; }
+    const go = wayTo(goal, dt); scr.set(go.x, G.world.height(go.x, go.z) + 2.3, go.z).project(G.camera); let x = scr.x, y = scr.y; const back = scr.z > 1; if (back) { x = -x; y = -.8; } if (back || Math.abs(x) > .9 || Math.abs(y) > .8) { const m = Math.max(Math.abs(x) / .9, Math.abs(y) / .8, back ? 1 : 0) || 1; x /= m; y /= m; }
     mk.style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - y) / 2 * innerHeight).toFixed(1)}px)`; const tx = Math.round(d) + ' m'; if (mk.lastElementChild.textContent !== tx) mk.lastElementChild.textContent = tx;
   }
 }
