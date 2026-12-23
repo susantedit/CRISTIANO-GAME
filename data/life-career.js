@@ -78,7 +78,7 @@
         src: [WC, W] },
       { id: 'madrid-calma', date: '21 April 2012', title: 'Calm down, I am here',
         text: 'Madrid went to Barcelona four points ahead with a few games left. At 1-1 Mesut Ozil sent him through, and he went round the goalkeeper and scored. With one hand he signalled to the crowd to stay calm. Madrid won 2-1 and took the league with 100 points, a record.',
-        src: ['https://citizen.co.za/sport/soccer/world-soccer/on-this-day-in-laliga-history-21-april', 'https://uefa.com/news-media/news/01fc-0e7de7befdfa-6269572b25f9-1000--clasico-win-fuels-ronaldo-s-hunger-for-more', WC] },
+        src: ['https://citizen.co.za/sport/soccer/world-soccer/on-this-day-in-laliga-history-21-april', 'https://www.uefa.com/news-media/news/01fc-0e7de7befdfa-6269572b25f9-1000--clasico-win-fuels-ronaldo-s-hunger-for-more', WC] },
       { id: 'madrid-oldtrafford', date: '5 March 2013', title: 'He did not celebrate',
         text: 'The Champions League draw sent him back to Old Trafford for the first time. The home fans gave him a warm welcome. United had a man sent off, and he scored the goal that put them out, 3-2 over the two matches. He did not celebrate it.',
         src: [WC, 'https://www.skysports.com/football/news/11096/11529684/manchester-united-vs-juventus-when-cristiano-ronaldo-first-returned-to-old-trafford'] },
@@ -192,12 +192,12 @@
         src: ['https://www.npr.org/2022/12/06/1141034864/world-cup-portugal-switzerland-quarterfinals', WC, 'https://africa.espn.com/football/story/_/id/37634754/cristiano-ronaldo-leaves-potentially-last-world-cup-tears-portugal-exit'] },
       { id: 'portugal-slovenia', date: '1 July 2024', title: 'Missed, wept, scored',
         text: 'In extra time against Slovenia at the European Championship his penalty was saved by Jan Oblak. He broke down in front of his team-mates. In the shoot-out he went first, scored, and held up his hands to say sorry to the fans. Goalkeeper Diogo Costa saved all three Slovenian kicks.',
-        src: ['https://global.espn.com/football/story/_/id/40476624/euro-2024-cristiano-ronaldo-tears-missed-penalty-portugal', 'https://abcnews.go.com/Sports/wireStory/epic-penalties-drama-ronaldo-ends-portugal-beating-slovenia-111594863'] },
+        src: ['https://global.espn.com/football/story/_/id/40476624/euro-2024-cristiano-ronaldo-tears-missed-penalty-portugal'] },
       { id: 'portugal-dublin', date: '13 November 2025', title: 'Red in Dublin',
         text: 'Portugal were losing 2-0 in Ireland when he swung an elbow into the back of Dara O\'Shea. It was his first red card for the senior national team. FIFA gave him a three-match ban but suspended two of the matches for a year, so he could start the World Cup.',
         src: [REDS, WC, 'https://www.skysports.com/football/news/11095/13475321/cristiano-ronaldo-portugal-captain-avoids-ban-for-start-of-nations-2026-world-cup-campaign'] },
       { id: 'portugal-goodbye', date: '24 September to 5 November 2026', title: 'Handing back the shirt',
-        text: 'His last goal was a penalty against Croatia at the World Cup, his first ever in the knockout rounds. His last match was a 1-0 win over Wales. After the dispute with coach Jorge Jesus he said goodbye in a video. "Portugal will always be in me," he said.',
+        text: 'His last goal was a penalty against Croatia at the World Cup, his first ever in the knockout rounds. His last match was a 1-0 win over Wales. After the dispute with coach Jorge Jesus he said goodbye in a video. Its title was "Portugal will always be in me".',
         src: [SKY_RET, ESPN_RET, WC] }
     ]
   };
@@ -233,7 +233,7 @@
         text: 'In February he missed matches, reportedly in protest at how a state fund shared money between its clubs. Then a torn hamstring kept him out for about a month. He came back with two goals against Al Najma, and on 7 May he reached 100 goals in the Saudi league. The title came on the last day.',
         src: [WC, N2526, 'https://www.espn.com/soccer/story/_/id/47826210/cristiano-ronaldo-boycott-second-al-nassr-game-protest-pif-sources'] },
       { id: 'nassr-autumn', date: 'August to December 2026', title: 'A new coach, the same scorer',
-        text: 'Ange Postecoglou became coach in July. By 20 December Ronaldo had 15 goals in 20 games by the club\'s count. They include three in 15 minutes against Al Kholood. Joao Felix and Sadio Mane scored the goals that took Al Nassr to the Super Cup final in Kuwait.',
+        text: 'Ange Postecoglou became coach in July. By 20 December Ronaldo had 15 goals in 20 games by the league\'s count. They include three in 15 minutes against Al Kholood. Joao Felix and Sadio Mane scored the goals that took Al Nassr to the Super Cup final in Kuwait.',
         src: [N2627, W, 'https://www.irishtimes.com/sport/soccer/2026/07/03/ange-postecoglou-appointed-al-nassr-head-coach-on-two-year-deal/'] },
       { id: 'nassr-count', date: '23 October 2026', title: 'Whose goal was it?',
         text: 'At Al Faisaly a free kick by Joao Felix went in as Ronaldo jumped for it. The league gave him the goal. The data company Opta said a defender had touched it last. That is why some counts are one lower. On 17 December they stood at 991 and 990.',
@@ -315,7 +315,7 @@
         src: ['https://africa.espn.com/football/story/_/id/37437490/cristiano-ronaldo-calls-alex-ferguson-football-father', 'https://www.manutd.com/en/news/detail/cristiano-ronaldo-says-timeless-gesture-from-sir-alex-ferguson-was-their-greatest-moment', 'https://www.football-espana.net/2013/10/22/ferguson-ronaldo-the-best-ive-had'] },
       { id: 'family-giving', date: '2005 to today', title: 'Giving, and a story to check',
         text: 'In 2005 he visited Martunis, a boy who survived the tsunami in Indonesia wearing a Portugal shirt. He gives blood, and says that is why he has no tattoos. Not every tale is true. The charity Save the Children denied that he gave five million pounds after the Nepal earthquake.',
-        src: ['https://blogs.savethechildren.org.uk/2015/07/tsunami-survivor-martunis-signs-to-sporting-lisbon-11-years-after-we-reunited-him-with-his-family/', 'https://bleacherreport.com/articles/2581682-cristiano-ronaldo-fronts-campaign-to-encourage-young-people-to-give-blood', 'https://www.si.com/soccer/2015/05/12/cristiano-ronaldo-charity-nepal-earthquake-donation'] }
+        src: ['https://blogs.savethechildren.org.uk/2015/07/tsunami-survivor-martunis-signs-to-sporting-lisbon-11-years-after-we-reunited-him-with-his-family/', 'https://bleacherreport.com/articles/2581682-cristiano-ronaldo-fronts-campaign-to-encourage-young-people-to-give-blood', 'https://www.si.com/soccer/2015/05/12/cristiano-ronaldo-charity-nepal-earthquake-donation', W] }
     ]
   };
 
@@ -342,7 +342,7 @@
 
   add('14 January 2006', 'Sent off in the derby', 'A red card for kicking Andy Cole in a 3-1 defeat at Manchester City.', 'setback', [REDS, WC]);
   add('26 February 2006', 'League Cup', 'He scores in the final, a 4-0 win over Wigan.', 'club', [WC, WA]);
-  add('1 July 2006', 'England, on penalties', 'He scores the kick that sends Portugal to the World Cup semi-finals.', 'country', ['https://uefa.com/european-qualifiers/news/0254-0d7b9ad6a5b3-a8f7adb30905-1000--portugal-prevail-as-rooney-sees-red']);
+  add('1 July 2006', 'England, on penalties', 'He scores the kick that sends Portugal to the World Cup semi-finals.', 'country', ['https://www.uefa.com/european-qualifiers/news/0254-0d7b9ad6a5b3-a8f7adb30905-1000--portugal-prevail-as-rooney-sees-red']);
   add('5 July 2006', 'Out in the semi-final', 'France win 1-0. Portugal finish the World Cup in fourth place.', 'country', [WC]);
 
   add('6 February 2007', 'Captain for a night', 'One day after his 22nd birthday he leads Portugal for the first time, against Brazil in London.', 'country', [WC, 'https://www.espn.com/soccer/report/_/gameId/212459']);
