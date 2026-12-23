@@ -239,7 +239,7 @@ function enter(w, pos) {
   if (ch.id === 'museum') fillRoom(w, story.museum.achievements.map(a => ({ id: a.id, title: a.title, text: a.text, date: a.years })));
   if (ch.id === 'final') { w.setLights && w.setLights(0); }
   // story boards
-  const where = ch.where ? ch.where(w) : null, loose = ch.memories.filter(m => !(where && where[m.id])).length; addPeople(w); const slots = where ? slotsNear(w, ch.spread || Object.keys(w.anchors), loose) : ch.spread ? slotsNear(w, ch.spread, loose + 3) : ch.memories.length ? sideSlots(w, loose + 6) : []; let n = 0;
+  const where = ch.where ? ch.where(w, ch) : null, loose = ch.memories.filter(m => !(where && where[m.id])).length; addPeople(w); const slots = where ? slotsNear(w, ch.spread || Object.keys(w.anchors), loose) : ch.spread ? slotsNear(w, ch.spread, loose + 3) : ch.memories.length ? sideSlots(w, loose + 6) : []; let n = 0;
   ch.memories.forEach(m => { const p = (where && where[m.id]) || slots[n++]; if (!p) return; const ph = photoFor(m.id), b = makeBoard(p, { title: m.title, sub: m.date, photo: ph }); b.ring.visible = !memDone(m.id); spots.push({ kind: 'mem', m, ph, b, x: b.x, z: b.z, r: 2, label: 'Read: ' + m.title }); });
   // extra photographs to find
   const used = new Set(ch.memories.map(m => (photoFor(m.id) || {}).file)), extra = photosOf(ch.id).filter(p => !used.has(p.file));
