@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cristiano Ronaldo's journey</title>
+<meta name="claude:search" content="An interactive 3D scroll story of Cristiano Ronaldo's career, from a steep street in Funchal to Sporting, Manchester United, Real Madrid, Juventus, Al Nassr and Portugal. Scrolling flies a camera through a floodlit stadium that changes colours with each club. Visitors can aim a free kick, turn on crowd sound and inspect the trophies. An unofficial fan tribute.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--acc:#c8102e;--disp:"Barlow Condensed",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:#070b10}
+body{margin:0;background:#070b10;color:#fff;font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.no-gl #gl{display:none}.no-gl body{background:#0f2a18}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:.95;text-wrap:balance}
+p{margin:0 0 14px}
+a{color:inherit}
+button{font:600 17px/1 Barlow,Arial,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:4px;cursor:pointer;background:#fff;color:#111}
+button:hover{background:#e4e4e4}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #000}
+
+header{position:fixed;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:20px;height:56px;padding:0 16px;background:#070b10}
+.rail{position:relative;flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail a{flex:none;display:flex;align-items:center;height:44px;padding:0 11px;font:600 17px/1 var(--disp);color:#b9c0c7;text-decoration:none;border-radius:4px}
+.rail a:hover{color:#fff}.rail a.on{background:#fff;color:#0a0d11}
+#sound{flex:none;min-height:40px;padding:0 14px;font-size:15px}
+
+main{position:relative;z-index:1;pointer-events:none}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:88px max(5vw,16px) 7vh;background:linear-gradient(transparent 45%,rgba(5,8,14,.82))}
+.hero h1{font-size:clamp(68px,12.5vw,190px);font-weight:800;line-height:.8;letter-spacing:-.015em;text-shadow:0 2px 40px rgba(5,8,14,.55)}
+.hero p{max-width:33em;margin:22px 0 0;font-size:19px;text-shadow:0 1px 14px #05080e,0 0 3px #05080e}
+.ch{padding:62vh max(4vw,16px)}
+.slab{pointer-events:auto;width:min(480px,100%);background:var(--bg);color:var(--ink);transition:opacity .35s}
+.slab figure{margin:0}
+.slab img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#222}
+figcaption{padding:9px 28px 0;font-size:13px;line-height:1.4}
+.txt{padding:24px 28px 30px}
+.when{margin:0 0 6px;font:600 20px/1 var(--disp)}
+h2{font-size:clamp(38px,5vw,52px);font-weight:800;margin-bottom:16px}
+.nums{display:flex;flex-wrap:wrap;gap:14px 30px;margin:20px 0;padding:0;list-style:none}
+.nums b{display:block;font:800 50px/.9 var(--disp)}
+.nums li{font-size:15px;line-height:1.35}
+.days{margin:20px 0 0;padding:0;list-style:none}
+.days li{padding:11px 0;border-top:1px solid color-mix(in srgb,var(--ink) 28%,transparent)}
+.days b{display:block;font:700 20px/1.15 var(--disp)}
+.play{margin:6px 0 4px}
+.play p{margin:0 0 12px}
+.slab .cta{background:var(--ink);color:var(--bg)}
+.slab .cta:hover{opacity:.88}
+
+#records .slab{width:min(600px,100%)}
+.bars{margin:22px 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:9.2em minmax(0,1fr);align-items:center;gap:10px;margin:7px 0;font-size:15px}
+.bars i{display:flex;align-items:center;gap:8px;font:800 24px/1 var(--disp)}
+.bars i::before{content:"";height:26px;width:calc((100% - 52px)*var(--v)/450);min-width:4px;background:var(--c)}
+
+#kick{position:fixed;z-index:3;inset:auto 0 0;display:none;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:14px 16px;background:#b5121b}
+#kick output{font:700 24px/1.1 var(--disp)}
+.kicking #kick{display:flex}.kicking .slab{opacity:0;pointer-events:none;visibility:hidden}
+#tip{position:fixed;z-index:4;left:0;top:0;padding:7px 11px;background:#fff;color:#111;font-size:15px;font-weight:600;pointer-events:none;max-width:260px}
+#tip[hidden]{display:none}
+
+footer{position:relative;z-index:1;background:#070b10;padding:44px max(5vw,16px);font-size:15px;color:#cdd3d9}
+footer h3{font-size:26px;color:#fff;margin-bottom:12px}
+footer>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:32px 48px;max-width:1240px}
+footer ul{margin:0;padding:0;list-style:none}footer li{margin:0 0 7px}
+@media(max-width:900px){.ch{padding-block:68vh 40vh}.slab,#records .slab{width:min(560px,100%);margin-inline:auto}}
+@media(max-width:480px){header{gap:8px;padding:0 8px}.txt{padding:20px 20px 26px}figcaption{padding-inline:20px}.nums{gap:12px 22px}.bars li{grid-template-columns:7.4em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.slab{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header>
+  <nav class="rail" aria-label="Chapters">
+    <a href="#start">Start</a><a href="#madeira">Madeira</a><a href="#sporting">Sporting</a><a href="#united">Man United</a><a href="#madrid">Real Madrid</a><a href="#juventus">Juventus</a><a href="#return">The return</a><a href="#nassr">Al Nassr</a><a href="#portugal">Portugal</a><a href="#records">Records</a><a href="#goat">The GOAT</a>
+  </nav>
+  <button id="sound" type="button" aria-pressed="false">Sound on</button>
+</header>
+
+<main>
+<section class="hero" id="start" data-key="intro">
+  <h1>Cristiano<br>Ronaldo</h1>
+  <p>He started with a ball on a steep street in Funchal. At 41 he is nine goals from a thousand. Scroll to walk the whole road with him.</p>
+</section>
+
+<section class="ch" id="madeira" data-key="madeira" data-img="../assets/img/madeira.jpg" style="--bg:#12405c;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/madeira.jpg" alt="Houses covering a hillside in Funchal at dusk"><figcaption>Funchal at dusk. Photo: <a href="https://commons.wikimedia.org/wiki/File:Madeira_-_Funchal_at_night_(33511011476).jpg">muffinn</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">1985 to 1997</p>
+      <h2>The boy from the hill</h2>
+      <p>Cristiano Ronaldo dos Santos Aveiro was born in Funchal, Madeira, on 5 February 1985, the youngest of four. His mother Dolores worked as a cook and cleaner. His father Dinis was a gardener for the town, and helped with the kit at a small local club called Andorinha.</p>
+      <p>Money was short. Newspapers often repeat that he swept streets to help the family, though they rarely say where the story comes from. What is on record is hard enough: a crowded home, a father who drank, and a boy who played in the road until dark.</p>
+      <ul class="days">
+        <li><b>1992, Andorinha</b>He joins his father's club, aged about seven.</li>
+        <li><b>1995, Nacional</b>One of Madeira's bigger clubs takes him.</li>
+        <li><b>1997, a trial in Lisbon</b>Sporting watch him for three days and sign him for £1,500. He is 12, and he leaves the island without his family.</li>
+      </ul>
+      <p style="margin:14px 0 0">Click the ball on the street to keep it up.</p>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="sporting" data-key="sporting" data-img="../assets/img/sporting.jpg" data-led="#7dffb0" style="--bg:#00693a;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/sporting.jpg" alt="Inside Sporting's José Alvalade Stadium before a match"><figcaption>José Alvalade Stadium, Lisbon. Photo: <a href="https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_Jos%C3%A9_Alvalade_antes_do_jogo_Sporting_-_Arouca.jpg">Megutim</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">1997 to 2003, Sporting CP</p>
+      <h2>Homesick, then unstoppable</h2>
+      <p>Lisbon was brutal at first. Classmates laughed at his island accent, and he was so unhappy that he went home for a while. His godfather talked him into going back. In his mid-teens doctors found his heart raced at rest, and he had a procedure to correct it.</p>
+      <p>Then he grew. By 17 he was in the first team, running at grown men.</p>
+      <ul class="nums"><li><b>31</b>appearances</li><li><b>5</b>goals</li><li><b>1</b>season in the first team</li></ul>
+      <ul class="days">
+        <li><b>6 August 2003, the audition</b>Sporting beat Manchester United 3–1 in a friendly at their new stadium. He tears the visitors apart.</li>
+        <li><b>12 August 2003, sold</b>Six days later he is a United player, for about £12 million.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="united" data-key="united" data-img="../assets/img/united1.jpg" data-led="#ffffff" style="--bg:#b5121b;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/united1.jpg" alt="Ronaldo in Manchester United red running up to a free kick"><figcaption>A free kick in United red, October 2008. Photo: <a href="https://commons.wikimedia.org/wiki/File:Ronaldo_free_kick.jpg">Gordon Flood</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2003 to 2009, Manchester United</p>
+      <h2>The number 7 shirt</h2>
+      <p>He arrived as a skinny winger with too many stepovers, and Alex Ferguson gave him the shirt of Best, Cantona and Beckham. Six years later he left as the best player in the world.</p>
+      <ul class="nums"><li><b>292</b>appearances</li><li><b>118</b>goals</li><li><b>3</b>Premier League titles</li></ul>
+      <div class="play"><p>His free kick barely spins, so it swerves late. Try to place one yourself.</p><button class="cta" id="fk" type="button">Take the free kick</button></div>
+      <ul class="days">
+        <li><b>22 May 2004, FA Cup final</b>He scores the opener in a 3–0 win over Millwall.</li>
+        <li><b>21 May 2008, Moscow</b>He heads United in front in the Champions League final and misses in the shoot-out. United still beat Chelsea.</li>
+        <li><b>December 2008, Ballon d'Or</b>His first, at 23.</li>
+        <li><b>15 April 2009, Porto</b>A strike from around 40 yards settles a Champions League quarter-final.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="madrid" data-key="madrid" data-img="../assets/img/madrid.jpg" data-led="#ffffff" style="--bg:#ffffff;--ink:#14204a">
+  <article class="slab">
+    <figure><img src="../assets/img/madrid.jpg" alt="Ronaldo in Real Madrid white surrounded by three Espanyol defenders"><figcaption>Three against one: Espanyol, December 2012. Photo: <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_2012_Espanyol.jpg">Rubén de Jesús Núñez Ramos</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2009 to 2018, Real Madrid</p>
+      <h2>More goals than games</h2>
+      <p>Madrid paid a world-record £80 million. In nine seasons he scored more often than once a match, and turned the Champions League into his own competition.</p>
+      <ul class="nums"><li><b>438</b>appearances</li><li><b>450</b>goals</li><li><b>4</b>Champions Leagues</li></ul>
+      <ul class="days">
+        <li><b>20 April 2011, Copa del Rey final</b>He hangs in the air and heads the extra-time winner against Barcelona.</li>
+        <li><b>24 May 2014, Lisbon</b>He scores the last goal as Madrid beat Atlético 4–1 for their tenth European Cup.</li>
+        <li><b>28 May 2016, Milan</b>He takes the final penalty of the shoot-out. Eleven.</li>
+        <li><b>3 June 2017, Cardiff</b>Two goals in a 4–1 win over Juventus. Twelve.</li>
+        <li><b>3 April 2018, Turin</b>An overhead kick so good that the Juventus fans stand and applaud him.</li>
+        <li><b>26 May 2018, Kyiv</b>Liverpool are beaten 3–1. Thirteen, and his fifth.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="juventus" data-key="juventus" data-img="../assets/img/juventus.jpg" data-led="#ffffff" style="--bg:#0b0b0b;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/juventus.jpg" alt="Ronaldo in Juventus black and white, waiting in the box"><figcaption>Against Lokomotiv Moscow, October 2019. Photo: <a href="https://commons.wikimedia.org/wiki/File:Cristiano-ronaldo-juventus-2019.jpg">Anton Zaitsev</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2018 to 2021, Juventus</p>
+      <h2>A third country, conquered</h2>
+      <p>Three months after that overhead kick, the club he had humiliated paid €100 million for him. He was 33. Plenty of people said Italy's defences would age him.</p>
+      <ul class="nums"><li><b>134</b>appearances</li><li><b>101</b>goals</li><li><b>2</b>Serie A titles</li></ul>
+      <ul class="days">
+        <li><b>12 March 2019, Atlético Madrid</b>Juventus are 2–0 down from the first leg. He scores all three goals to send them through.</li>
+        <li><b>2020–21, top scorer in Italy</b>He has now led the league scoring in England, Spain and Italy.</li>
+        <li><b>May 2021, Coppa Italia</b>His last trophy in Turin.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="return" data-key="return" data-img="../assets/img/united2.jpg" data-led="#ffffff" style="--bg:#7d0d14;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/united2.jpg" alt="Ronaldo walking out at Old Trafford past a television camera"><figcaption>Second debut, 11 September 2021. Photo: <a href="https://commons.wikimedia.org/wiki/File:Manchester_United_v_Newcastle_United,_11_September_2021_(07).jpg">Ardfern</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2021 to 2022, Manchester United</p>
+      <h2>The return that went wrong</h2>
+      <p>Old Trafford sang his name again and he scored twice on his first day back. But the team was falling apart. He lost his place, then criticised the club in a television interview, and left by mutual agreement.</p>
+      <ul class="nums"><li><b>54</b>appearances</li><li><b>27</b>goals</li><li><b>0</b>trophies</li></ul>
+      <ul class="days">
+        <li><b>11 September 2021, Newcastle</b>Two goals in a 4–1 win, twelve years after he left.</li>
+        <li><b>12 March 2022, Tottenham</b>A hat-trick at 37 in a 3–2 win.</li>
+        <li><b>22 November 2022, over</b>His contract is ended during the World Cup.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="nassr" data-key="nassr" data-img="../assets/img/alnassr.jpg" data-led="#ffe14d" style="--bg:#f7cf1d;--ink:#14245e">
+  <article class="slab">
+    <figure><img src="../assets/img/alnassr.jpg" alt="Ronaldo rising above a defender to head the ball for Al Nassr"><figcaption>Still climbing at 38. Tehran, September 2023. Photo: <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_63.jpg">Akbar Dadashzadeh</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2023 to today, Al Nassr</p>
+      <h2>Not here to retire</h2>
+      <p>The move to Riyadh was called a farewell tour. It has lasted four years, and he has scored at a rate most strikers never reach in their prime.</p>
+      <ul class="nums"><li><b>144</b>goals, by the most common count</li><li><b>41</b>years old</li></ul>
+      <ul class="days">
+        <li><b>12 August 2023, Arab Club Champions Cup</b>Both goals in the final as Al Nassr beat Al Hilal 2–1.</li>
+        <li><b>May 2024, 35 league goals</b>A Saudi Pro League record for one season.</li>
+        <li><b>21 May 2026, champions</b>After near misses, he wins the Saudi league at last with a 4–1 win over Damac.</li>
+        <li><b>16 December 2026, Al Fayha</b>Two more goals. The count reaches 991.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="portugal" data-key="portugal" data-img="../assets/img/portugal.jpg" data-led="#ffd200" style="--bg:#a50f24;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/portugal.jpg" alt="Ronaldo in a green Portugal shirt taking the ball from Russia's number 18"><figcaption>Against Russia, June 2017. Photo: <a href="https://commons.wikimedia.org/wiki/File:Russia-Portugal_CC2017_(1).jpg">Дмитрий Садовников</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">2003 to 2026, Portugal</p>
+      <h2>Tears at both ends</h2>
+      <p>At 19 he cried on the pitch after losing a European Championship final at home. Portugal had never won a major men's trophy. By the time he handed back the shirt, they had three.</p>
+      <ul class="nums"><li><b>234</b>caps, a men's record</li><li><b>146</b>goals, a men's record</li><li><b>3</b>trophies</li></ul>
+      <ul class="days">
+        <li><b>4 July 2004, Lisbon</b>Greece win the Euro 2004 final 1–0.</li>
+        <li><b>10 July 2016, Paris</b>He is carried off injured in the 25th minute, then coaches from the touchline. Éder scores in extra time. Portugal are champions of Europe.</li>
+        <li><b>15 June 2018, Sochi</b>A hat-trick against Spain, finished with a late free kick, for 3–3.</li>
+        <li><b>9 June 2019, Porto</b>The first Nations League.</li>
+        <li><b>1 September 2021, Ireland</b>Two late headers take him past Ali Daei's world record of 109.</li>
+        <li><b>8 June 2025, Munich</b>He scores in the final against Spain at 40. A second Nations League, on penalties.</li>
+        <li><b>6 July 2026, Dallas</b>Spain end his last World Cup, 1–0. He leaves as the first man to score at six of them. It is the biggest prize he never won.</li>
+        <li><b>5 November 2026, goodbye</b>He retires from international football.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="records" data-key="records" data-led="#ffffff" data-img="../assets/img/goat.jpg" style="--bg:#ffffff;--ink:#111">
+  <article class="slab">
+    <div class="txt">
+      <p class="when">As of 16 December 2026</p>
+      <h2>991 goals, nine to go</h2>
+      <ul class="bars" aria-label="Goals by team">
+        <li>Sporting<i style="--v:5;--c:#00843d">5</i></li>
+        <li>Manchester United<i style="--v:145;--c:#c8141e">145</i></li>
+        <li>Real Madrid<i style="--v:450;--c:#14204a">450</i></li>
+        <li>Juventus<i style="--v:101;--c:#111">101</i></li>
+        <li>Al Nassr<i style="--v:144;--c:#e3b800">144</i></li>
+        <li>Portugal<i style="--v:146;--c:#a50f24">146</i></li>
+      </ul>
+      <p>One Al Nassr goal is disputed, so some counts say 990.</p>
+      <ul class="nums"><li><b>140</b>Champions League goals, the record, in 183 games</li><li><b>6</b>World Cups scored at, the first man to do it</li><li><b>4</b>European Golden Shoes</li></ul>
+    </div>
+  </article>
+</section>
+
+<section class="ch" id="goat" data-key="goat" data-img="../assets/img/goat.jpg" data-led="#ffe2a8" style="--bg:#0a0c0f;--ink:#fff">
+  <article class="slab">
+    <figure><img src="../assets/img/goat.jpg" alt="Ronaldo in Real Madrid white holding up the golden Ballon d'Or"><figcaption>With the 2014 Ballon d'Or, January 2015. Photo: <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_-_Ballon_d%27Or.jpg">Anish Morarji</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, cropped</figcaption></figure>
+    <div class="txt">
+      <p class="when">Cristiano Ronaldo</p>
+      <h2>The greatest of all time</h2>
+      <p>Others had more given to them. He was a winger who made himself a striker, a teenager with a heart problem who was still scoring at 41, a boy from a small island who won leagues in England, Spain, Italy and Saudi Arabia.</p>
+      <p>No man has scored more for his country. No one has scored more in the Champions League. People will argue about it for as long as football is played. This story has made its pick.</p>
+      <ul class="nums"><li><b>5</b>Ballons d'Or</li><li><b>5</b>Champions Leagues</li><li><b>3</b>trophies with Portugal</li></ul>
+      <p style="margin:0">Point at a trophy to see which one it is, or drag to look around.</p>
+    </div>
+  </article>
+</section>
+</main>
+
+<div id="kick" role="group" aria-label="Free kick"><output id="score" aria-live="polite"></output><button id="fkend" type="button">Back to the story</button></div>
+<div id="tip" hidden></div>
+
+<footer>
+  <div>
+    <section><h3>About this page</h3><p>An unofficial fan tribute. It is not connected to Cristiano Ronaldo, any club or any federation. The stadium, street and trophies are drawn in code as impressions, not copies. All sound is synthesised in your browser.</p></section>
+    <section><h3>Where the facts come from</h3><ul>
+      <li><a href="https://en.wikipedia.org/wiki/Cristiano_Ronaldo">Wikipedia: career, club totals, honours</a></li>
+      <li><a href="https://www.uefa.com/uefachampionsleague/news/02a7-2136b8f054ea-76a61b3f9d24-1000--cristiano-ronaldo-in-the-champions-league-records-stats-wh/">UEFA: Champions League record</a></li>
+      <li><a href="https://www.si.com/soccer/cristiano-ronaldo-full-portugal-record-appearances-goals-trophies">Sports Illustrated: Portugal record</a></li>
+      <li><a href="https://thenationalnews.com/sport/2026/12/17/cristiano-ronaldo-into-the-990s-al-nassr-star-hits-home-straight-in-race-to-1000-goals">The National: 991 career goals</a></li>
+      <li><a href="https://www.skysports.com/football/news/13624564/cristiano-ronaldo-al-nassr-forward-reaches-990-career-goals-with-saudi-pro-league-double-or-is-it-991">Sky Sports: why some counts say 990</a></li>
+      <li><a href="https://www.foxsports.com/stories/soccer/cristiano-ronaldo-ends-world-cup-career-without-elusive-title">Fox Sports: his last World Cup</a></li>
+      <li><a href="https://www.goal.com/story/cristiano-ronaldo-the-long-walk/index.html">Goal: childhood and the move to Lisbon</a></li>
+    </ul></section>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/world.js"></script>
+<script>
+{
+  const s = document.getElementById('sound'), fk = document.getElementById('fk');
+  s.addEventListener('click', () => { const on = Snd.toggle(); s.textContent = on ? 'Sound off' : 'Sound on'; s.setAttribute('aria-pressed', on); });
+  if (window.World) {
+    fk.addEventListener('click', () => { World.kickMode(true); document.getElementById('fkend').focus({ preventScroll: true }); });
+    document.getElementById('fkend').addEventListener('click', () => { World.kickMode(false); fk.focus({ preventScroll: true }); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') World.kickMode(false); });
+  } else fk.parentNode.remove();
+}
+</script>
+</body>
+</html>
