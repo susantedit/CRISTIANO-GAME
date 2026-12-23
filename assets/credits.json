@@ -1,0 +1,92 @@
+[
+ {
+  "file": "assets/img/madeira.jpg",
+  "chapter": "madeira",
+  "caption": "Funchal at dusk, with lit houses covering the hillside.",
+  "author": "muffinn from Worcester, UK",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Madeira_-_Funchal_at_night_(33511011476).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/sporting.jpg",
+  "chapter": "sporting",
+  "caption": "Inside the José Alvalade Stadium in Lisbon before Sporting played Arouca in August 2025.",
+  "author": "Megutim",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_Jos%C3%A9_Alvalade_antes_do_jogo_Sporting_-_Arouca.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united1.jpg",
+  "chapter": "united",
+  "caption": "Ronaldo runs up to a free kick for Manchester United in October 2008.",
+  "author": "Gordon Flood from Trim, Ireland",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ronaldo_free_kick.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/madrid.jpg",
+  "chapter": "madrid",
+  "caption": "Ronaldo is surrounded by three Espanyol defenders in December 2012.",
+  "author": "Rubén de Jesús Núñez Ramos",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_2012_Espanyol.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/juventus.jpg",
+  "chapter": "juventus",
+  "caption": "Ronaldo playing for Juventus against Lokomotiv Moscow in October 2019.",
+  "author": "Anton Zaitsev",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano-ronaldo-juventus-2019.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/united2.jpg",
+  "chapter": "return",
+  "caption": "Ronaldo walks out at Old Trafford against Newcastle United on 11 September 2021.",
+  "author": "Ardfern",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Manchester_United_v_Newcastle_United,_11_September_2021_(07).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/alnassr.jpg",
+  "chapter": "nassr",
+  "caption": "Ronaldo rises to head the ball for Al Nassr in Tehran on 19 September 2023.",
+  "author": "Akbar Dadashzadeh",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_63.jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/portugal.jpg",
+  "chapter": "portugal",
+  "caption": "Ronaldo takes the ball past a Russia player at the Confederations Cup on 21 June 2017.",
+  "author": "Дмитрий Садовников",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Russia-Portugal_CC2017_(1).jpg",
+  "change": "cropped and resized"
+ },
+ {
+  "file": "assets/img/goat.jpg",
+  "chapter": "goat",
+  "caption": "Ronaldo holds up the 2014 Ballon d'Or in January 2015.",
+  "author": "Anish Morarji from St Albans, England",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_-_Ballon_d%27Or.jpg",
+  "change": "cropped and resized"
+ }
+]
