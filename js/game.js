@@ -71,9 +71,9 @@ const CH = [
         how: 'Three targets hang in the goal. Look at one, hold {shoot}, then let go. A longer hold is a harder shot.', def: w => { const g = w.goals[0]; const s = G.goalPoint(g, 0, 0, 8); return { kind: 'targets', goal: 0, spot: s, need: 3, time: 75, radius: .52, places: [[-.33, .62], [.33, .62], [0, .3]] }; } }
     ] },
   { id: 'sporting', kit: 'sporting', surface: 'grass', mood: 'calm', bed: 'training', build: () => G.worlds.training({}), start: 'Training starts with the cones, on the practice strip.',
-    where: w => ({ 'sporting-homesick': at(w, 'dorm', 1.5, 0), 'sporting-heart': at(w, 'building', 2, 0), 'sporting-debut': at(w, 'noticeboard', 0, 0), 'sporting-friendly': at(w, 'pitch', 0, 0) }),
+    where: w => ({ 'sporting-homesick': at(w, 'dorm', 1.5, 0), 'sporting-heart': at(w, 'building', 2, 0), 'sporting-debut': at(w, 'noticeboard', 0, 0), 'sporting-friendly': at(w, 'gate', 2.2, 0) }),
     tasks: [
-      { id: 'slalom', type: 'play', at: 'slalomStart', label: 'Dribble through the cones', sign: 'Slalom', how: 'Weave the ball through the cones, left then right. The gold ring shows the next gap. Finish within 20 seconds. {sprint} runs faster, but the ball goes further ahead.', def: () => ({ kind: 'slalom', time: 20 }) },
+      { id: 'slalom', type: 'play', at: 'slalomStart', label: 'Dribble through the cones', sign: 'Slalom', how: 'Weave the ball through the cones, left then right. The gold ring shows the next gap. Finish within 12 seconds. {sprint} runs faster, but the ball goes further ahead.', def: () => ({ kind: 'slalom', time: 12 }) },
       { id: 'shoot', type: 'play', at: 'shoot', label: 'Shooting practice', sign: 'Shooting', how: 'Four targets, one minute. Hold {shoot} for power. The red line on the bar is where shots start to fly wild.', def: w => ({ kind: 'targets', spot: spotOf(w, 'shoot'), goal: G.nearestGoal(w.anchors.shoot.x, w.anchors.shoot.z), need: 4, time: 70, radius: .62, places: [[-.36, .72], [.36, .72], [-.36, .27], [.36, .27]] }) }
     ] },
   { id: 'united', kit: 'united', surface: 'grass', mood: 'drive', bed: 'stadium', build: stad('oldtrafford', ['#c21a22', '#c21a22', '#f1f0ec', '#16181a'], 'MANCHESTER  2003 TO 2009'), start: 'Walk down the tunnel and out to the pitch.',
@@ -95,7 +95,7 @@ const CH = [
     tasks: [
       { id: 'out', type: 'reach', at: 'tunnelExit', r: 3.5, label: 'Walk out to the pitch' },
       { id: 'head', type: 'play', at: 'spotR', label: 'Win it in the air', sign: 'Headers', how: 'Crosses come from both wings. Stand in the gold ring, look at the goal, and press {jump} when the white ring closes. Score two from six.', def: w => ({ kind: 'cross', spot: spotOf(w, 'spotR'), need: 2, kicks: 6 }) },
-      { id: 'pens', type: 'play', at: 'spotL', label: 'Penalties under pressure', sign: 'Penalties', how: 'Five penalties, score four.', def: w => ({ kind: 'penalties', spot: spotOf(w, 'spotL'), need: 4, kicks: 5 }) }
+      { id: 'pens', type: 'play', at: 'spotL', label: 'Penalties under pressure', sign: 'Penalties', how: 'Five penalties, score three. This keeper reads you a little better.', def: w => ({ kind: 'penalties', spot: spotOf(w, 'spotL'), need: 3, kicks: 5, keeper: { guess: .62 } }) }
     ] },
   { id: 'return', kit: 'united', surface: 'grass', mood: 'calm', bed: 'stadium', build: stad('oldtrafford', ['#c21a22', '#c21a22', '#f1f0ec', '#16181a'], 'MANCHESTER  2021 TO 2022'), start: 'Twelve years later, the same tunnel.',
     tasks: [

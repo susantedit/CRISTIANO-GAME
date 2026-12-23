@@ -36,7 +36,7 @@ function makeKeeper(gi, skill = {}) {
     const rx = B.p.x - g.x, rz = B.p.z - g.z, bl = rx * f.rx + rz * f.rz, bo = rx * f.fx + rz * f.fz; let sp = 0;
     if (k.plan) {
       const q = k.plan; q.t += dt;
-      if (q.t > q.at && k.dive === 0) { const d = q.lx - k.lat; k.dir = Math.sign(d); k.dive = .0001; k.d0 = k.lat; if (Math.abs(d) > .75) ch.act('dive', { dir: -k.dir, high: q.high }); else if (q.high) ch.act('jump'); }
+      if (q.t > q.at && k.dive === 0) { const d = q.lx - k.lat; k.dir = Math.sign(d); k.dive = .0001; k.d0 = k.lat; if (Math.abs(d) > .75) ch.act('dive', { dir: -k.dir, high: q.high, travel: 0 }); else if (q.high) ch.act('jump'); }
       if (k.dive > 0) { k.dive += dt; if (k.dive < .75) { const d = q.lx - k.lat, m = s.speed * dt; k.lat += clamp(d, -m, m); } if (k.dive > 2.2) { k.plan = null; k.dive = 0; } }
     } else if (B.on && !s.guess && bo < 30 && bo > 0) { // shuffle to narrow the angle
       const want = clamp(bl * (s.out / (bo + s.out)) * 1.4, -1.6, 1.6), m = 1.8 * dt, d = clamp(want - k.lat, -m, m); k.lat += d; sp = Math.abs(d / dt);
@@ -177,7 +177,7 @@ const kinds = {
       const side = i % 2 ? -1 : 1, lx = rnd(-2.4, 2.4), out = rnd(6.5, 9.5); at.copy(G.goalPoint(g, lx, hy, out)); c.keeper.reset(); done = false; press = -1; wait = 1.5; t = 0;
       G.placePlayer(at.x + f.fx * 3.4, at.z + f.fz * 3.4, Math.atan2(f.fx, f.fz)); G.cam.pitch = -.02;
       const from = G.goalPoint(g, side * 27, .11, 3.5); G.putBall(from.x, from.z);
-      ring.position.set(at.x, G.world.height(at.x, at.z) + .03, at.z); cue.position.copy(ring.position); ring.visible = cue.visible = true; T = 0; c.from = from;
+      ring.position.set(at.x, G.world.height(at.x, at.z) + .03, at.z); cue.position.copy(ring.position); cue.scale.setScalar(6); ring.visible = cue.visible = true; T = 0; c.from = from;
     } });
     const tick = c.tick;
     c.tick = dt => {

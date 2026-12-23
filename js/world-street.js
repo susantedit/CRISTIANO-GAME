@@ -131,7 +131,7 @@ class Batch {
   /* low-poly lobe: a noisy sphere, for the dark heart of a crown */
   lobe(rnd, x, y, z, rx, ry, rz, rect, col, seg = 8, rings = 5) {
     const base = this.p.length / 3, cc = C(col), j = []; for (let i = 0; i < seg * (rings + 1); i++) j.push(.86 + rnd() * .26);
-    for (let r = 0; r <= rings; r++) for (let i = 0; i <= seg; i++) { const a = i / seg * 6.283, b = (r / rings - .5) * 3.1416, w = Math.cos(b), h = Math.sin(b), k = r === 0 || r === rings ? 1 : j[r * seg + i % seg]; this.v(x + Math.cos(a) * w * rx * k, y + h * ry * k, z - Math.sin(a) * w * rz * k, Math.cos(a) * w, h, -Math.sin(a) * w, lerp(rect[0], rect[2], i / seg), lerp(rect[1], rect[3], r / rings), cc, lerp(.45, 1, h * .5 + .5)); }
+    for (let r = 0; r <= rings; r++) for (let i = 0; i <= seg; i++) { const a = i / seg * 6.283, b = (r / rings - .5) * 3.1416, w = Math.cos(b), h = Math.sin(b), k = r === 0 || r === rings ? 1 : j[r * seg + i % seg]; this.v(x + Math.cos(a) * w * rx * k, y + h * ry * k, z - Math.sin(a) * w * rz * k, Math.cos(a) * w, h, -Math.sin(a) * w, lerp(rect[0], rect[2], i / seg), lerp(rect[1], rect[3], r / rings), cc, lerp(.72, 1.05, h * .5 + .5)); }
     for (let r = 0; r < rings; r++) for (let i = 0; i < seg; i++) { const k = base + r * (seg + 1) + i, q = k + seg + 1; this.i.push(k, k + 1, q + 1, k, q + 1, q); }
     return this;
   }
@@ -189,7 +189,7 @@ K.foliage = rnd => new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest
   for (let i = 0; i < 80; i++) { const a = R(0, 6.28), d = Math.sqrt(rnd()) * 90, x = 3 * S + 128 + Math.cos(a) * d, y = S + 128 + Math.sin(a) * d; if (i < 50) { g.fillStyle = `rgb(${R(70, 100) | 0},${R(110, 150) | 0},${R(56, 76) | 0})`; g.beginPath(); g.arc(x, y, R(12, 19), 0, 6.29); g.fill(); } else { g.fillStyle = rnd() < .5 ? '#d8402f' : '#e8705a'; for (let p = 0; p < 6; p++) { g.beginPath(); g.arc(x + R(-9, 9), y + R(-9, 9), 5, 0, 6.29); g.fill(); } } }
   const part = (cx, cy, fn) => { const im = g.createImageData(S, S), o = [0, 0, 0, 255]; for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 4) { fn(x / S, y / S, o); im.data[i] = o[0]; im.data[i + 1] = o[1]; im.data[i + 2] = o[2]; im.data[i + 3] = 255; } g.putImageData(im, cx * S, cy * S); };
   part(0, 2, (u, v, o) => { const p = n(u + .05 * n(u, v, 8), v * .35, 14), f = n.fbm(u, v, 16, 3), s = .45 + sm(.3, .62, p) * .5 + (f - .5) * .5; o[0] = 176 * s; o[1] = 142 * s; o[2] = 116 * s; });
-  part(1, 2, (u, v, o) => { const p = n(u + .08 * n(u, v, 6), v * .5, 16), f = n.fbm(u, v, 12, 4), s = .4 + sm(.25, .7, p) * .45 + (f - .5) * .6; o[0] = 158 * s; o[1] = 140 * s; o[2] = 124 * s; });
+  part(1, 2, (u, v, o) => { const p = n(u + .08 * n(u, v, 6), v * .5, 16), f = n.fbm(u, v, 12, 4), s = .6 + sm(.25, .7, p) * .3 + (f - .5) * .4; o[0] = 158 * s; o[1] = 140 * s; o[2] = 124 * s; });
   part(2, 2, (u, v, o) => { const s = 60 + n.fbm(u, v, 14, 4) * 130; o[0] = s; o[1] = s; o[2] = s * .9; });
   for (let i = 0; i < 46; i++) { const x = 3 * S + R(20, 236); leaf(x, 2 * S + 252, R(90, 225), R(3.5, 6), -1.57 + R(-.32, .32), grey(140, 240)); }
   part(0, 3, (u, v, o) => { const s = .8 + n.fbm(u, v, 10, 3) * .35; o[0] = 220 * s; o[1] = 220 * s; o[2] = 216 * s; });
@@ -417,7 +417,7 @@ G.worlds.street = () => {
     }
     const ex = o.ex === undefined ? EAVE : o.ex, ez = o.ez === undefined ? .04 : o.ez; roof(x0, x1, z0, z1, top, ex, ez, o.pitch || .42, tint, faces);
     if (rnd() < .6) { const cx = lerp(x0, x1, .3 + rnd() * .3), cz = lerp(z0, z1, .3 + rnd() * .4); B.wall.box(cx, top, cz, .55, 1.9, .55, { col: '#e9e2d4', k: 2.6 }); B.roof.box(cx, top + 1.9, cz, .75, .12, .75, { col: '#ffffff', k: 2, under: 1 }); }
-    solid(x0, x1, z0, z1, 9); return { top, gmin, gmax };
+    solid(x0, x1, z0, z1, 12); return { top, gmin, gmax };
   };
   const E1 = 4.8, E2 = 13.6;
   // west side of the street (they also face the upper lane), then the alley
@@ -482,7 +482,7 @@ G.worlds.street = () => {
       b.box(xm, g - d, zm, L / n, d - .1, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .5, skip: '+y' }); b.box(xm, g - .1, zm, L / n, h + .1, th, { ry, col: o.col || '#ece5d6', k: o.stone ? 2 : 2.6, ao: .62, skip: '+y' });
       if (o.tile) { for (const s of [-1, 1]) { const dx = Math.sin(ry) * s, dz = Math.cos(ry) * s, P = (t, e, y) => [lerp(x0, x1, t) + dx * e, g + h + y, lerp(z0, z1, t) + dz * e], e = th / 2 + .14; s > 0 ? B.roof.quad(P(a, e, 0), P(c, e, 0), P(c, 0, .2), P(a, 0, .2), [0, 0, L / n / 2, .18], '#ffffff', [.75, .75, 1, 1]) : B.roof.quad(P(c, e, 0), P(a, e, 0), P(a, 0, .2), P(c, 0, .2), [0, 0, L / n / 2, .18], '#ffffff', [.75, .75, 1, 1]); } }
       else B.stone.box(xm, g + h, zm, L / n + .02, .12, th + .12, { ry, col: o.cop || '#a5a09a', k: 1.7, under: 1 }); }
-    const hx = Math.abs(x1 - x0) / 2 || th / 2, hz = Math.abs(z1 - z0) / 2 || th / 2; colliders.push({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx, hz, rot: 0, h: o.h || h + .2 });
+    const hx = Math.abs(x1 - x0) / 2 || th / 2, hz = Math.abs(z1 - z0) / 2 || th / 2; colliders.push({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx, hz, rot: 0, h: o.h || 12 }); // tall on purpose: a high ball must not leave the play area
   };
   const plant = (x0, z0, x1, z1, nx, nz, yb, yt, n, rects, a, b, size = .55) => { for (let i = 0; i < n; i++) { const t = rnd(), k = Math.sin(t * 3.14) * .5 + .5, x = lerp(x0, x1, t), z = lerp(z0, z1, t), y = height(x, z) + lerp(yt, lerp(yt, yb, k), Math.pow(rnd(), 1.3)); B.leaf.leaves(rnd, x + nx * .1, y, z + nz * .1, .2 + Math.abs(nz) * .2, .22, .2 + Math.abs(nx) * .2, 3, size, rects, a, b, { lo: -.4, dark: .6 }); } };
   // square: side walls, trees
@@ -500,7 +500,7 @@ G.worlds.street = () => {
   gwall(14.2, 32, 14.2, 38.4, 2.9, .4, { tile: 1 }); gwall(14.2, 41.6, 14.2, 47.2, 2.9, .4, { tile: 1 }); K.foot(B.shade, height, 14, 47, 14, 32, -1, 0, .7); plant(13.95, 33, 13.95, 37.6, -1, 0, .9, 3, 46, K.FOL.leaf, '#567541', '#7a9452');
   { // the way out: a stone portal with green gates
     const F = frame(-1, 0, 14, 38.4), t = '#9d9791'; fbox(B.wall, F, 1.6, 0, -.4, 3.2, 3.9, .4, { col: '#ece5d6', k: 2.6, ao: .6 }); for (const u of [.3, 2.9]) fbox(B.stone, F, u, -.2, 0, .6, 3.4, .22, { col: t, k: 1.6, ao: .55 }); fbox(B.stone, F, 1.6, 3.15, 0, 3.5, .34, .3, { col: t, k: 1.6, under: 1 }); fbox(B.stone, F, 1.6, 3.85, 0, 3.5, .2, .24, { col: t, k: 1.6, under: 1 });
-    fquad(B.join, F, 1.1, .02, .04, 1, 3.1, A.door[0], GRN, [.6, .6, .8, .8]); fquad(B.join, F, 2.1, .02, .04, 1, 3.1, A.door[0], GRN, [.6, .6, .8, .8]); solid(13.9, 14.6, 38.4, 41.6, 4); }
+    fquad(B.join, F, 1.1, .02, .04, 1, 3.1, A.door[0], GRN, [.6, .6, .8, .8]); fquad(B.join, F, 2.1, .02, .04, 1, 3.1, A.door[0], GRN, [.6, .6, .8, .8]); solid(13.9, 14.6, 38.4, 41.6, 12); }
 
   /* ---------- the court ---------- */
   const X0 = 8, X1 = 32, Z0 = -12, Z1 = 3;
@@ -531,7 +531,7 @@ G.worlds.street = () => {
     const L = Math.hypot(x1 - x0, z1 - z0), P = (t, y, d) => [lerp(x0, x1, t) + nx * d, HC + y, lerp(z0, z1, t) + nz * d], n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, e = i === 0 ? .72 : 1, f = i === n - 1 ? .72 : 1; B.scuff.quad(P(a, 0, 0), P(b, 0, 0), P(b, h, 0), P(a, h, 0), [a * L / 12.8, 0, b * L / 12.8, h / 3.2], '#f3ecdc', [e * .85, f * .85, f, e]); if (h > 2) B.scuff.quad(P(a, .02, .004), P(b, .02, .004), P(b, 1.05, .004), P(a, 1.05, .004), [a * L / 12.8 + .3, 0, b * L / 12.8 + .3, .33], '#8fae9a', [e * .8, f * .8, f, e]); }
     B.wall.quad(P(1, -back, -.3), P(0, -back, -.3), P(0, h, -.3), P(1, h, -.3), [0, 0, L / 2.6, (h + back) / 2.6], '#e6dfd0', [.55, .55, 1, 1]);
     B.stone.box((x0 + x1) / 2 - nx * .15, HC + h, (z0 + z1) / 2 - nz * .15, Math.abs(nz) ? L + .1 : .44, .12, Math.abs(nx) ? L + .1 : .44, { col: '#a8a39c', k: 1.7, under: 1 });
-    colliders.push({ type: 'box', x: (x0 + x1) / 2 - nx * .15, z: (z0 + z1) / 2 - nz * .15, hx: Math.abs(nz) ? L / 2 : .16, hz: Math.abs(nx) ? L / 2 : .16, rot: 0, h: h > 2 ? 3.3 : 3 }); const c = P(0, 0, 0), d = P(1, 0, 0); K.foot(B.shade, height, c[0], c[2], d[0], d[2], nx, nz, .7);
+    colliders.push({ type: 'box', x: (x0 + x1) / 2 - nx * .15, z: (z0 + z1) / 2 - nz * .15, hx: Math.abs(nz) ? L / 2 : .16, hz: Math.abs(nx) ? L / 2 : .16, rot: 0, h: h > 2 || nz < 0 ? 12 : 3 }); const c = P(0, 0, 0), d = P(1, 0, 0); K.foot(B.shade, height, c[0], c[2], d[0], d[2], nx, nz, .7);
   };
   cw(X0, Z0, X1, Z0, 0, 1, 3.1, 4); cw(X1, Z0, X1, Z1, -1, 0, 3.1, 4); cw(X1, Z1, X0 + .0, Z1, 0, -1, 1.0, 4); cw(X0, Z1, X0, -.5, 1, 0, 1.0, .6); cw(X0, -8.5, X0, Z0, 1, 0, 1.0, .6);
   for (const z of [-.5, -8.5]) { B.wall.box(X0 - .15, HC - .5, z, .46, 1.9, .46, { col: '#f1ebdc', k: 2.6, ao: .55 }); B.stone.box(X0 - .15, HC + 1.4, z, .58, .12, .58, { col: '#a8a39c', k: 1.7, under: 1 }); post(X0 - .15, z, .26, 1.6); }

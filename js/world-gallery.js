@@ -140,7 +140,7 @@ const TROPHY = {
     f.box(w * 2 + .03, .03, d * 2 + .03, 0, 0, 0, '#2a2723'); f.box(w * 2 + .02, .014, d * 2 + .02, 0, h, 0, GOLD); f.box(w * 2 + .034, .006, d * 2 + .034, 0, .03, 0, GOLD);
     [-1, 1].forEach(a => [-1, 1].forEach(b => f.box(.01, h - .03, .01, a * w, .03, b * d, GOLD)));
     const gg = new THREE.BoxGeometry(w * 2, h - .04, d * 2); gg.translate(0, h / 2 + .01, 0); const gl = new THREE.Mesh(gg, glass()); gl.name = 'glass'; gl.renderOrder = 3;
-    const out = group(cloth, f.mesh(metal(), 'case'), gl); out.userData.tex = tex; return out;
+    const out = group(cloth, f.mesh(metal(), 'case'), gl); return out;
   }
 };
 G.makeTrophy = (kind, opts) => { const g = (TROPHY[kind] || TROPHY.cup)(opts); g.name = 'trophy-' + kind; g.userData.kind = kind; return g; };
@@ -160,7 +160,7 @@ G.worlds.gallery = (opts = {}) => {
   const things = list.filter(e => e.kind !== 'photo'), photos = list.filter(e => e.kind === 'photo');
   const root = new THREE.Group(); root.name = 'gallery-' + theme;
   const W = 7, H = 5.2, FIRST = 9.6; // half width, height, first exhibit from the entrance wall
-  const colliders = [], exhibits = {}, anchors = {}, tex = [], own = [], add = m => { root.add(m); return m; };
+  const mirrors = [], colliders = [], exhibits = {}, anchors = {}, tex = [], own = [], add = m => { root.add(m); return m; };
 
   /* ---------- layout ---------- */
   const star = T.layout === 'wave' && things.length > 2 ? things[things.length - 1] : null, line = star ? things.slice(0, -1) : things, n = line.length;
@@ -178,8 +178,8 @@ G.worlds.gallery = (opts = {}) => {
   const pics = photos.map((e, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, cnt = perSide, gap = Math.min(5.4, (L - FIRST - 3) / Math.max(1, cnt)); return { e, s, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) }; });
 
   /* ---------- baked light ---------- */
-  const amb = .16, soft = C(T.soft), warm = C('#ffe9c8');
-  const L0 = new THREE.Color();
+  const amb = .3, soft = C(T.soft), warm = C('#ffe9c8');
+  const L0 = new THREE.Color(), accC = new THREE.Color(), accent = C(T.accent);
   const lightAt = (x, y, z, nx, ny, nz) => { // rough pools and wall washes, linear
     let k = amb + (ny > .5 ? .02 : 0), a = 0;
     if (ny > .5 && y < .1) for (const s of spots) { const q = (x - s.x - s.fx * .25) ** 2 + (z - s.z - s.fz * .25) ** 2; k += (s.star ? 1.5 : 1.05) * Math.exp(-q / (s.star ? 3.4 : 1.7)); }
@@ -189,8 +189,8 @@ G.worlds.gallery = (opts = {}) => {
       k += .1 * Math.exp(-((y - 3.4) ** 2) / 3);
     }
     if (Math.abs(nz) > .5) { k += .5 * Math.exp(-(x * x) / 9) * Math.exp(-((y - 2.4) ** 2) / 5); if (y < .5) a = (.5 - y) * .9; }
-    if (ny < -.5) k = .055;
-    return L0.copy(warm).multiplyScalar(k).add(C(T.accent).multiplyScalar(a));
+    if (ny < -.5) k = .1;
+    return L0.copy(warm).multiplyScalar(k * 3.4).add(accC.setScalar(0).add(accent).multiplyScalar(a * 6));
   };
   const P = { p: [], n: [], u: [], c: [] }, F = { p: [], n: [], u: [], c: [] };
   const vtx = (B, p, m, uv, c) => { B.p.push(p[0], p[1], p[2]); B.n.push(m[0], m[1], m[2]); B.u.push(uv[0], uv[1]); B.c.push(c.r, c.g, c.b); };
@@ -213,7 +213,7 @@ G.worlds.gallery = (opts = {}) => {
   const acc = C(T.accent), gold = C('#e6b95c');
   // accent light lines: skirting and ceiling cove
   [-1, 1].forEach(s => { const x = s * (W - .02), q = (y0, y1, c) => { const a = [x, y0, s < 0 ? Z0 : -Z0], b = [x, y0, s < 0 ? -Z0 : Z0]; quad(P, a, b, [b[0], y1, b[2]], [a[0], y1, a[2]], c); }; q(.05, .085, acc.clone().multiplyScalar(1.2)); q(H - .1, H - .05, soft.clone().multiplyScalar(.9)); });
-  for (let z = Z0 - 3; z > -Z0 + 2; z -= 3.75) box(0, H - .28, z, 2 * W, .28, .22, '#26272b', 0, f => f === 'u' ? .35 : .5); // ceiling fins
+  for (let z = Z0 - 3; z > -Z0 + 2; z -= 3.75) box(0, H - .28, z, 2 * W, .28, .22, '#2c2d32', 0, f => f === 'u' ? .7 : 1.1); // ceiling fins
   [-2.2, 2.2].forEach(x => box(x, H - .36, 0, .07, .05, L - .4, '#4a4c52', 0));
 
   /* ---------- plinths, spots, cones ---------- */
@@ -223,14 +223,14 @@ G.worlds.gallery = (opts = {}) => {
   const labels = []; // {text, m: Matrix4, w}
   spots.forEach(s => {
     const shirt = s.e.kind === 'shirt', yaw = Math.atan2(s.fx, s.fz), ph = shirt ? .62 : s.star ? 1.2 : 1.05, pw = shirt ? 1.24 : s.star ? 1.0 : .82, pd = shirt ? .62 : pw;
-    const lit = (f, t) => f === 't' ? 2.1 : f === 'f' ? .5 + .75 * t : f === 's' ? .3 + .35 * t : .16;
+    const lit = (f, t) => f === 't' ? 4 : f === 'f' ? .8 + 1.3 * t : f === 's' ? .5 + .7 * t : .35;
     box(s.x, .06, s.z, pw, ph - .06, pd, '#3b3c42', yaw, lit); box(s.x, 0, s.z, pw - .12, .06, pd - .12, '#0c0c0e', yaw, () => .5);
     const e = .012, g = t => () => t; // thin gold lines round the top and the foot
     const rim = (y, hh, b) => { const co = Math.cos(yaw), si = Math.sin(yaw), at = (lx, lz) => [s.x + lx * co + lz * si, s.z - lx * si + lz * co]; [[0, pd / 2, pw + .012, e], [0, -pd / 2, pw + .012, e], [pw / 2, 0, e, pd + .012], [-pw / 2, 0, e, pd + .012]].forEach(q => { const p = at(q[0], q[1]); box(p[0], y, p[1], q[2], hh, q[3], '#e6b95c', yaw, g(b)); }); };
     rim(ph - .016, .018, 1.5); rim(.06, .01, .9);
     if (s.star) for (let i = 0; i < 48; i++) { const a = i / 48 * PI * 2, b = (i + 1) / 48 * PI * 2, q = (t, r) => [s.x + Math.cos(t) * r, .006, s.z + Math.sin(t) * r]; quad(F, q(b, 1.5), q(a, 1.5), q(a, 1.54), q(b, 1.54), gold.clone().multiplyScalar(1.1)); }
     const o = G.makeTrophy(s.e.kind, s.e), k = SCALE[s.e.kind] || 1.2, holder = new THREE.Group(); // holder keeps the pose; the exhibit itself is free to turn
-    if (o.userData.tex) tex.push(o.userData.tex); holder.position.set(s.x, ph + .002, s.z); holder.rotation.y = yaw; o.scale.setScalar(k); holder.add(o); add(holder); exhibits[s.e.id] = o; o.userData.id = s.e.id;
+    o.children.forEach(m => { if (m.material.map) tex.push(m.material.map); }); holder.position.set(s.x, ph + .002, s.z); holder.rotation.y = yaw; o.scale.setScalar(k); holder.add(o); add(holder); exhibits[s.e.id] = o; o.userData.id = s.e.id;
     colliders.push({ type: 'box', x: s.x, z: s.z, hx: pw / 2, hz: pd / 2, rot: yaw, h: ph + .35, noCam: true });
     const rch = (shirt ? pd : pw) / 2 + 1.15, ax = s.x + s.fx * rch, az = s.z + s.fz * rch; anchors[s.e.id] = { x: ax, y: 0, z: az, yaw };
     const lx = s.x + s.fx * 1.5, lz = s.z + s.fz * 1.5; lamp(lx, H - .56, lz, s.x, ph + .3, s.z); cone(lx, H - .56, lz, s.x, ph + .02, s.z, .07, shirt ? .72 : .52, s.star ? 1.4 : 1); if (s.star) { lamp(-1.8, H - .56, s.z, 0, ph, s.z); lamp(1.8, H - .56, s.z, 0, ph, s.z); cone(-1.8, H - .56, s.z, 0, ph, s.z, .06, .5, .8); cone(1.8, H - .56, s.z, 0, ph, s.z, .06, .5, .8); }
@@ -242,10 +242,11 @@ G.worlds.gallery = (opts = {}) => {
   const PW = 2.1, PH = 1.4, py = 2.05, blank = G.canvasTex(64, 44, (g, w, h) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, h); }); tex.push(blank);
   let alive = true;
   pics.forEach(p => {
-    const x = p.s * (W - .05), yaw = p.s > 0 ? -PI / 2 : PI / 2, fr = (y, dz2, sy, sz, sx, c, b) => box(p.s * (W - sx / 2), y, p.z + dz2, sx, sy, sz, c, 0, () => b);
+    const yaw = p.s > 0 ? -PI / 2 : PI / 2, fr = (y, dz2, sy, sz, sx, c, b) => box(p.s * (W - sx / 2), y, p.z + dz2, sx, sy, sz, c, 0, () => b);
     fr(py - PH / 2 - .13, 0, PH + .26, PW + .26, .035, '#e9e5da', .8); // mount
     fr(py - PH / 2 - .17, 0, .045, PW + .34, .075, '#141416', 1.6); fr(py + PH / 2 + .125, 0, .045, PW + .34, .075, '#141416', 1.6); [-1, 1].forEach(q => fr(py - PH / 2 - .17, q * (PW / 2 + .15), PH + .34, .045, .075, '#141416', 1.6)); fr(py + PH / 2 + .17, 0, .006, PW + .34, .08, '#e6b95c', 1.3);
-    const mat = new THREE.MeshBasicMaterial({ map: blank, color: C('#ffffff').multiplyScalar(.92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat); pic.name = 'photo'; pic.position.set(x + p.s * .012, py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
+    { const X = p.s * (W - .04), a = p.z + p.s * PW / 2, b = p.z - p.s * PW / 2, y0 = py - PH / 2, y1 = py + PH / 2; quad(P, [X, y0, b], [X, y0, a], [X, y1, a], [X, y1, b], C('#3a3b40')); } // a dark print for the floor reflection
+    const mat = new THREE.MeshBasicMaterial({ map: blank, color: C('#ffffff').multiplyScalar(.92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat); pic.name = 'photo'; pic.position.set(p.s * (W - .046), py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
     if (p.e.url) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = PW / PH; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
     anchors[p.e.id] = { x: p.s * (W - 1.75), y: 0, z: p.z, yaw: p.s > 0 ? -PI / 2 : PI / 2 };
     const lx = p.s * (W - 1.7); lamp(lx, H - .56, p.z, p.s * W, py, p.z); cone(lx, H - .56, p.z, p.s * (W - .1), py + .2, p.z, .05, .95, .45);
@@ -276,7 +277,7 @@ G.worlds.gallery = (opts = {}) => {
   const mirror = add(new THREE.Mesh(hallGeo, hallMat)); mirror.scale.y = -1; mirror.position.y = -.004; mirror.name = 'reflection'; // the same room upside down, seen through the floor
   const floor = add(new THREE.Mesh(geoOf(F), new THREE.MeshBasicMaterial({ map: tiles, vertexColors: true, transparent: true, opacity: .76 }))); floor.name = 'floor'; floor.renderOrder = 1;
   // trophies mirrored too: same geometry, a second pose
-  if (!low) spots.forEach(s => { const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass') return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); o.userData.mirror = c; });
+  if (!low) spots.forEach(s => { const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass') return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); mirrors.push([o, c]); });
 
   /* soft light cones */
   const cm = new THREE.ShaderMaterial({ uniforms: { uC: { value: C(theme === 'goat' ? '#ffdca6' : '#fff0dc') } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
@@ -308,7 +309,7 @@ G.worlds.gallery = (opts = {}) => {
     group: root, spawn: { x: 0, z: Z0 - 5.2, yaw: 0 }, height: () => 0, bounds: { x0: -W + .15, x1: W - .15, z0: -Z0 + .15, z1: Z0 - .15 }, colliders, goals: [], anchors, exhibits, surface: 'stone', length: L,
     sky: { top: '#060607', horizon: '#08080a', bottom: '#050506', glow: '#000000', glowDir: [0, .1, 1], stars: 0, clouds: 0, moon: false },
     light: { sun: .7, sunColor: '#ffeed6', sunDir: [.25, 1, .45], hemi: .62, hemiSky: '#d8d6d2', hemiGround: '#3a3632', exposure: 1.1, fog: '#0a0a0c', fogDensity: .011 },
-    update() { for (const s of spots) { const o = exhibits[s.e.id], m = o.userData.mirror; if (m) { m.rotation.set(-o.rotation.x, o.rotation.y, -o.rotation.z); m.scale.set(o.scale.x, -o.scale.y, o.scale.z); } } },
+    update() { for (let i = 0; i < mirrors.length; i++) { const o = mirrors[i][0], m = mirrors[i][1]; m.visible = o.visible; m.rotation.set(-o.rotation.x, o.rotation.y, -o.rotation.z); m.scale.set(o.scale.x, -o.scale.y, o.scale.z); } },
     dispose() { alive = false; root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== metalMat && o.material !== stoneMat && o.material !== glassMat) o.material.dispose(); }); tex.forEach(t => t.dispose()); own.forEach(t => t.dispose()); }
   };
   return world;

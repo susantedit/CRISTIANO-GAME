@@ -228,7 +228,7 @@ function movePlayer(dt) {
   if (P.face !== null) P.yaw += angDiff(P.yaw, P.face) * (1 - Math.exp(-12 * dt));
   else if (sp > .3 && mag > .05) P.yaw += angDiff(P.yaw, Math.atan2(-P.vx, -P.vz)) * (1 - Math.exp(-(inp.sprint ? 9 : 12) * dt));
   const turn = clamp(angDiff(old, P.yaw) / Math.max(dt, .001), -6, 6);
-  if (!busy && P.grounded && G.take('jump') && !G.noJump) { P.vy = 4.6; P.grounded = false; P.ch && P.ch.act('jump'); }
+  if (!busy && P.grounded && !G.noJump && G.take('jump')) { P.vy = 4.6; P.grounded = false; P.ch && P.ch.act('jump'); }
   let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt;
   const b = world.bounds; nx = clamp(nx, b.x0 + P.r, b.x1 - P.r); nz = clamp(nz, b.z0 + P.r, b.z1 - P.r);
   for (let it = 0; it < 3; it++) {
