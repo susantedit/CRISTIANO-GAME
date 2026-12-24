@@ -3,7 +3,7 @@
    into vertex colours and floor light maps when the world is built, so the rooms need no real lights. */
 (() => {
 'use strict';
-const G = window.G = window.G || {};
+const G = window.G = window.G || {}, Math = window.Math, THREE = window.THREE; // local names: these are read millions of times while baking
 G.worlds = G.worlds || {};
 
 /* =====================================================================
@@ -25,7 +25,7 @@ K.noise = seed => {
   const ox = (seed * .61803) % 1, oy = (seed * .7548) % 1, n = (u, v, p) => vn(u + ox, v + oy, p), T = 256;
   n.fbm = (u, v, p, o) => {
     const key = p * 10 + o; let t = NT.bake[key];
-    if (!t) { t = NT.bake[key] = new Float32Array(T * T); let a = .5, w = 0, q = p; for (let k = 0; k < o && q <= 256; k++) { for (let j = 0, m = 0; j < T; j++) for (let i = 0; i < T; i++, m++) t[m] += vn(i / T, j / T, q) * a; w += a; a *= .55; q *= 2; } for (let m = 0; m < T * T; m++) t[m] /= w; }
+    if (!t) { t = NT.bake[key] = new Float32Array(T * T); let a = .5, w = 0, q = p; const g = NT.g, A = new Int32Array(T), B = new Int32Array(T), F = new Float64Array(T); for (let k = 0; k < o && q <= 256; k++) { for (let i = 0; i < T; i++) { const x = i / T * q, f = x - (A[i] = x | 0); F[i] = f * f * (3 - 2 * f); B[i] = A[i] + 1 === q ? 0 : A[i] + 1; } for (let j = 0, m = 0; j < T; j++) { const c = A[j] << 8, d = B[j] << 8, fy = F[j]; for (let i = 0; i < T; i++, m++) { const l = A[i], r = B[i], fx = F[i], y0 = g[c + l], y1 = g[d + l], e = y0 + (g[c + r] - y0) * fx; t[m] += (e + (y1 + (g[d + r] - y1) * fx - e) * fy) * a; } } w += a; a *= .55; q *= 2; } for (let m = 0; m < T * T; m++) t[m] /= w; }
     const x = (u + ox) * T + 4096, y = (v + oy) * T + 4096, xf = x | 0, yf = y | 0, fx = x - xf, fy = y - yf, x0 = xf & 255, x1 = (xf + 1) & 255, y0 = (yf & 255) << 8, y1 = ((yf + 1) & 255) << 8, a = t[y0 + x0], b = t[y1 + x0], c = a + (t[y0 + x1] - a) * fx;
     return c + (b + (t[y1 + x1] - b) * fx - c) * fy;
   };
@@ -41,21 +41,47 @@ K.px = (g, w, h, fn, X = 0, Y = 0) => {
 
 /* things that block light while baking; boxes only */
 class Occ {
-  constructor() { this.a = []; }
+  constructor() { this.a = []; this.t = null; this.n = 0; this.last = -1; }
   box(x, y, z, sx, sy, sz, ry = 0) { this.a.push(x, z, Math.cos(ry), Math.sin(ry), sx / 2, sz / 2, y, y + sy); return this; }
-  cast(px, py, pz, dx, dy, dz, max) { // distance to the first box, or max. A box that holds the start point is ignored
-    const a = this.a, iy = 1 / (dy || 1e-9); let best = max;
-    for (let i = 0; i < a.length; i += 8) {
-      let t0 = (a[i + 6] - py) * iy, t1 = (a[i + 7] - py) * iy; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; }
-      if (t1 < 0 || t0 > best) continue;
-      const rx = px - a[i], rz = pz - a[i + 1], c = a[i + 2], s = a[i + 3]; let lx = rx, lz = rz, ex = dx, ez = dz;
-      if (s !== 0) { lx = rx * c - rz * s; lz = rx * s + rz * c; ex = dx * c - dz * s; ez = dx * s + dz * c; }
-      const ix = 1 / (ex || 1e-9), iz = 1 / (ez || 1e-9);
-      let u0 = (-a[i + 4] - lx) * ix, u1 = (a[i + 4] - lx) * ix; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1; if (t0 > t1) continue;
-      u0 = (-a[i + 5] - lz) * iz; u1 = (a[i + 5] - lz) * iz; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
-      if (t0 <= t1 && t0 > 1e-3 && t0 < best) best = t0;
+  /* tree of bounds over the boxes, made when the first ray is cast (and again if boxes were added). Node: x0 y0 z0 x1 y1 z1, first, count
+     (count 0: the first child is the next node and `first` is the second child). Rays skip whole groups of boxes; the answers are the same */
+  tree() {
+    const a = this.a, N = a.length / 8, B = [], ix = [], T = []; this.n = a.length; this.last = -1;
+    for (let i = 0; i < N; i++) { const k = i * 8, c = Math.abs(a[k + 2]), s = Math.abs(a[k + 3]), ex = a[k + 4] * c + a[k + 5] * s + 1e-4, ez = a[k + 4] * s + a[k + 5] * c + 1e-4; B.push([a[k] - ex, Math.min(a[k + 6], a[k + 7]) - 1e-4, a[k + 1] - ez, a[k] + ex, Math.max(a[k + 6], a[k + 7]) + 1e-4, a[k + 1] + ez]); ix.push(i); }
+    const order = [], make = l => {
+      const at = T.length, q = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const i of l) for (let k = 0; k < 3; k++) { q[k] = Math.min(q[k], B[i][k]); q[k + 3] = Math.max(q[k + 3], B[i][k + 3]); }
+      T.push(...q, 0, 0); if (l.length <= 2) { T[at + 6] = order.length; T[at + 7] = l.length; order.push(...l); return; }
+      let best = 1e99, ax = 0, cut = 1; const area = m => { const e = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const i of m) for (let k = 0; k < 3; k++) { e[k] = Math.min(e[k], B[i][k]); e[k + 3] = Math.max(e[k + 3], B[i][k + 3]); } const x = e[3] - e[0], y = e[4] - e[1], z = e[5] - e[2]; return x * y + y * z + z * x; }, by = k => l.slice().sort((p, r) => B[p][k] + B[p][k + 3] - B[r][k] - B[r][k + 3]);
+      for (let k = 0; k < 3; k++) { const m = by(k), st = Math.max(1, l.length >> 4); for (let c = 1; c < l.length; c += st) { const w = area(m.slice(0, c)) * c + area(m.slice(c)) * (l.length - c); if (w < best) { best = w; ax = k; cut = c; } } }
+      const m = by(ax); make(m.slice(0, cut)); T[at + 6] = T.length; make(m.slice(cut));
+    };
+    if (N) make(ix); this.t = new Float64Array(T); this.s = new Int32Array(64); const b = this.b = new Float64Array(N * 8); order.forEach((i, j) => { for (let k = 0; k < 8; k++) b[j * 8 + k] = a[i * 8 + k]; });
+  }
+  one(i, px, py, pz, dx, dy, dz, iy, best) { // distance to one box, or best
+    const a = this.b; let t0 = (a[i + 6] - py) * iy, t1 = (a[i + 7] - py) * iy; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; }
+    if (t1 < 0 || t0 > best) return best;
+    const rx = px - a[i], rz = pz - a[i + 1], c = a[i + 2], s = a[i + 3]; let lx = rx, lz = rz, ex = dx, ez = dz;
+    if (s !== 0) { lx = rx * c - rz * s; lz = rx * s + rz * c; ex = dx * c - dz * s; ez = dx * s + dz * c; }
+    const ix = 1 / (ex || 1e-9), iz = 1 / (ez || 1e-9);
+    let u0 = (-a[i + 4] - lx) * ix, u1 = (a[i + 4] - lx) * ix; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1; if (t0 > t1) return best;
+    u0 = (-a[i + 5] - lz) * iz; u1 = (a[i + 5] - lz) * iz; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+    return t0 <= t1 && t0 > 1e-3 && t0 < best ? t0 : best;
+  }
+  /* distance to the first box, or max. A box that holds the start point is ignored. any: stop at the first box found */
+  cast(px, py, pz, dx, dy, dz, max, any) {
+    if (!this.t || this.n !== this.a.length) this.tree();
+    const T = this.t, S = this.s, iy = 1 / (dy || 1e-9), jx = 1 / (dx || 1e-9), jz = 1 / (dz || 1e-9); let best = max, sp = 0, n = 0; if (!T.length) return max;
+    if (any && this.last >= 0) { const d = this.one(this.last, px, py, pz, dx, dy, dz, iy, best); if (d < max) return d; } // the box that hid the last ray often hides this one
+    for (;;) {
+      let t0 = (T[n] - px) * jx, t1 = (T[n + 3] - px) * jx, q; if (t0 > t1) { q = t0; t0 = t1; t1 = q; }
+      let u0 = (T[n + 1] - py) * iy, u1 = (T[n + 4] - py) * iy; if (u0 > u1) { q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+      u0 = (T[n + 2] - pz) * jz; u1 = (T[n + 5] - pz) * jz; if (u0 > u1) { q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+      if (t0 <= t1 && t1 >= 0 && t0 < best) {
+        const k = T[n + 7]; if (k === 0) { S[sp++] = T[n + 6]; n += 8; continue; }
+        for (let i = T[n + 6] * 8, e = i + k * 8; i < e; i += 8) { const d = this.one(i, px, py, pz, dx, dy, dz, iy, best); if (d < best) { best = d; if (any) { this.last = i; return best; } } }
+      }
+      if (sp === 0) return best; n = S[--sp];
     }
-    return best;
   }
 }
 K.Occ = Occ;
@@ -82,7 +108,7 @@ K.light = (occ, o) => {
       const dx = S[i] - px, dy = S[i + 1] - py, dz = S[i + 2] - pz, cp = nx * dx + ny * dy + nz * dz; if (cp <= 0) continue;
       const cs = -(S[i + 3] * dx + S[i + 4] * dy + S[i + 5] * dz); if (cs <= 0) continue;
       const r2 = dx * dx + dy * dy + dz * dz + .06, w = cp * cs / (r2 * r2); if (w * (S[i + 6] + S[i + 7] + S[i + 8]) < .002) continue;
-      if (occ.cast(px, py, pz, dx, dy, dz, .98) < .98) continue;
+      if (occ.cast(px, py, pz, dx, dy, dz, .98, true) < .98) continue;
       r += S[i + 6] * w; g += S[i + 7] * w; b += S[i + 8] * w;
     }
     out[0] = r; out[1] = g; out[2] = b;
@@ -97,7 +123,7 @@ K.light = (occ, o) => {
       for (let j = 0; j < r.length; j += 4) { const s = Math.min(a - r[j], r[j + 1] - a, h - r[j + 2], r[j + 3] - h); if (s <= -w) continue; const k = s >= w ? 1 : sm(-w, w, s); if (k > best) { best = k; far = t + e.far; } if (k === 1) break; }
     }
     if (best <= 0) return 0;
-    return occ.cast(x, y, z, sd.x, sd.y, sd.z, far) < far ? 0 : best;
+    return occ.cast(x, y, z, sd.x, sd.y, sd.z, far, true) < far ? 0 : best;
   };
   L.at = (x, y, z, nx, ny, nz, out) => {
     L.soft(x, y, z, nx, ny, nz, out); if (!sun) return;
@@ -109,7 +135,7 @@ K.light = (occ, o) => {
 /* open air: sky from above, ground bounce from below, sun with occlusion */
 K.open = (occ, o) => {
   const up = C(o.up), dn = C(o.down), sc = C(o.col), sk = o.k || 1, d = new THREE.Vector3(...o.dir).normalize();
-  const L = { dir: d, sunCol: [sc.r * sk, sc.g * sk, sc.b * sk], sunAt: (x, y, z) => occ && occ.cast(x, y, z, d.x, d.y, d.z, 80) < 80 ? 0 : 1 };
+  const L = { dir: d, sunCol: [sc.r * sk, sc.g * sk, sc.b * sk], sunAt: (x, y, z) => occ && occ.cast(x, y, z, d.x, d.y, d.z, 80, true) < 80 ? 0 : 1 };
   L.soft = (x, y, z, nx, ny, nz, out) => { const m = ny * .5 + .5; let a = 1; if (occ && o.reach) { a = 0; for (let i = 0; i < 5; i++) { const h = i * 1.2566, dx = nx + Math.cos(h) * .8, dy = ny + (i % 2) * .6, dz = nz + Math.sin(h) * .8; a += .25 + .75 * occ.cast(x + nx * .02, y + ny * .02, z + nz * .02, dx, dy, dz, o.reach) / o.reach; } a /= 5; } out[0] = lerp(dn.r, up.r, m) * a; out[1] = lerp(dn.g, up.g, m) * a; out[2] = lerp(dn.b, up.b, m) * a; };
   L.at = (x, y, z, nx, ny, nz, out) => { L.soft(x, y, z, nx, ny, nz, out); const c = nx * d.x + ny * d.y + nz * d.z; if (c <= 0) return; const k = c * sk * L.sunAt(x + nx * .03, y + ny * .03, z + nz * .03); out[0] += sc.r * k; out[1] += sc.g * k; out[2] += sc.b * k; };
   return L;
@@ -196,7 +222,20 @@ class Geo {
   }
   tube(pts, r, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), o.n || pts.length * 4, r, o.seg || 6), o); }
   /* bake: every vertex colour becomes albedo x light */
-  colors(L) { const N = this.f.length, out = new Float32Array(N * 3), q = [1, 1, 1], p = this.p, n = this.n, c = this.c; for (let i = 0, k = 0; i < N; i++, k += 3) { if (this.f[i] >= 0) q[0] = q[1] = q[2] = this.f[i]; else if (L) L.at(p[k], p[k + 1], p[k + 2], n[k], n[k + 1], n[k + 2], q); else q[0] = q[1] = q[2] = 1; out[k] = c[k] * q[0]; out[k + 1] = c[k + 1] * q[1]; out[k + 2] = c[k + 2] * q[2]; } return out; }
+  colors(L) { // faces that meet share corners with the same direction, so each place is lit once and looked up after that
+    const N = this.f.length, out = new Float32Array(N * 3), q = [1, 1, 1], p = this.p, n = this.n, c = this.c, f = this.f; let size = 1024; while (size < N * 2) size *= 2; const slot = L ? new Int32Array(size) : null, key = L ? new Int32Array(N * 4) : null, light = L ? new Float32Array(N * 3) : null;
+    for (let i = 0, k = 0; i < N; i++, k += 3) {
+      if (f[i] >= 0) q[0] = q[1] = q[2] = f[i]; else if (!L) q[0] = q[1] = q[2] = 1;
+      else {
+        const a = Math.round(p[k] * 5000), b = Math.round(p[k + 1] * 5000), d = Math.round(p[k + 2] * 5000), e = Math.round(n[k] * 100 + 100) << 16 | Math.round(n[k + 1] * 100 + 100) << 8 | Math.round(n[k + 2] * 100 + 100);
+        let h = Math.imul(Math.imul(Math.imul(Math.imul(a, 73856093) ^ b, 19349663) ^ d, 83492791) ^ e, 1640531527); h = (h ^ h >>> 15) & size - 1; let t;
+        while ((t = slot[h]) && !(key[t * 4 - 4] === a && key[t * 4 - 3] === b && key[t * 4 - 2] === d && key[t * 4 - 1] === e)) h = h + 1 & size - 1;
+        if (t) { t = t * 3 - 3; q[0] = light[t]; q[1] = light[t + 1]; q[2] = light[t + 2]; }
+        else { L.at(p[k], p[k + 1], p[k + 2], n[k], n[k + 1], n[k + 2], q); slot[h] = i + 1; key[i * 4] = a; key[i * 4 + 1] = b; key[i * 4 + 2] = d; key[i * 4 + 3] = e; light[k] = q[0]; light[k + 1] = q[1]; light[k + 2] = q[2]; }
+      }
+      out[k] = c[k] * q[0]; out[k + 1] = c[k + 1] * q[1]; out[k + 2] = c[k + 2] * q[2];
+    } return out;
+  }
   build(L) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.BufferAttribute(this.colors(L), 3));
     g.setIndex(this.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); g.computeBoundingSphere(); return g;
@@ -682,8 +721,8 @@ parts.plane = () => {
   const lh = (x, z) => { const d = Math.abs(x - river(z)) - wide(z); return d < 0 ? -3 : 1.5 + sm(0, 60, d) * (6 + 34 * n2.fbm(x / 900 + 3, z / 900 + 3, 8, 4)); };
   const LS = 1024, X0 = 60, X9 = 960, Z9 = 700, town = G.canvasTex(LS, LS, (g, w) => {
     const pal = [[196, 112, 78], [208, 132, 92], [182, 96, 70], [226, 206, 176], [236, 228, 212], [170, 150, 128]], q = G.rng(9), tone = []; for (let i = 0; i < 4096; i++) tone.push(q());
-    K.px(g, w, w, (u, v, o, X, Y) => {
-      const x = lerp(X0, X9, u), z = lerp(-Z9, Z9, v), d = Math.abs(x - river(z)) - wide(z), city = n2.fbm(x / 1400 + 1, z / 1400 + 1, 8, 4) + (x < LX ? .12 : -.05) - Math.max(0, d - 230) / 900, a = n2.fbm(x / 700, z / 700, 16, 4);
+    let row = -1, mid = 0, half = 0; K.px(g, w, w, (u, v, o, X, Y) => {
+      const x = lerp(X0, X9, u), z = lerp(-Z9, Z9, v); if (Y !== row) { row = Y; mid = river(z); half = wide(z); } const d = Math.abs(x - mid) - half, city = n2.fbm(x / 1400 + 1, z / 1400 + 1, 8, 4) + (x < LX ? .12 : -.05) - Math.max(0, d - 230) / 900, a = n2.fbm(x / 700, z / 700, 16, 4);
       if (city > .5) { const wx = x + (a - .5) * 60, wz = z + (n2.fbm(x / 600 + .3, z / 600, 16, 4) - .5) * 60, bx = Math.floor(wx / 7.5), bz = Math.floor(wz / 5.5), fx = wx / 7.5 - bx, fz = wz / 5.5 - bz, t = tone[((bx * 73 + bz * 151) & 4095)], st = fx < .16 || fz < .18, c = pal[(t * 6) | 0], k = st ? .62 : .78 + ((t * 97) % 1) * .4; if (st) { o[0] = 150; o[1] = 142; o[2] = 130; } else { o[0] = c[0] * k; o[1] = c[1] * k; o[2] = c[2] * k; } if (((bx * 7 + bz * 13) & 63) < 4) { o[0] = 88; o[1] = 112; o[2] = 66; } }
       else { const f = tone[((Math.floor(x / 34 + a * 3) * 19 + Math.floor(z / 26 + a * 4) * 61) & 4095)], k = .8 + a * .4; o[0] = (120 + f * 70) * k; o[1] = (126 + f * 42) * k; o[2] = (74 + f * 34) * k; }
       const e = n2.grain(X, Y) * .14 + .93; o[0] *= e; o[1] *= e; o[2] *= e;

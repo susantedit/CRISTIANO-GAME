@@ -1,4 +1,4 @@
-/* Story text for the documentary. Sources: docs/SOURCES.md. Facts as of 23 December 2026. */
+//* Story text for the documentary. Sources: docs/SOURCES.md. Facts as of 23 December 2026. */
 (function () {
   'use strict';
   window.G = window.G || {};

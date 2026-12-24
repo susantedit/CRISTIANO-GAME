@@ -4,7 +4,7 @@
    Goals stand at the X ends. Uses G.envKit from world-street.js. No crests, brands or sponsor boards anywhere. */
 (() => {
 'use strict';
-const G = window.G = window.G || {};
+const G = window.G = window.G || {}, Math = window.Math, THREE = window.THREE;
 G.worlds = G.worlds || {};
 const { sin, cos, abs, min, max, floor, round, hypot, atan2, pow, exp, sign, PI } = Math;
 const UP = [0, 1, 0];
@@ -693,7 +693,7 @@ const nacional = () => {
     Q.room({ x0: -61, x1: CX - .22, z0: 2, z1: 7.6, H: 3.1, side: '+x', door: [4.8, 1.9, 2.5], wall: [A.plast, '#e9e4d6'], floor: [A.conc, '#bab5aa'], ceil: [A.plast, '#d6d2c6'], light: lampLight(CX - .2, 4.8, -58.4, 4.8, .32, .75, .42) });
     const J = Q.inBox; for (const z of [2.6, 4, 5.4, 6.9]) for (const x of [-60.86, -60.4]) J(x, 0, z, .05, 2.2, .05, { col: dk }); for (const y of [.3, .92, 1.54, 2.14]) { J(-60.63, y, 4.75, .5, .04, 4.4, { r: A.rust, col: '#c8d0ce' }); if (y < 1.6) for (let i = 0; i < 16; i++) { if ((i * 5 + round(y * 9)) % 7 === 0) continue; const z = 2.75 + i * .265, x = -60.63 + (i % 2 ? .05 : -.05); Q.ball(x, y + .15, z, .11, C('#efede4').clone().multiplyScalar(Q.lit(x, y, z)), B.inside); } } for (let i = 0; i < 4; i++) J(-60.63, 2.18, 3 + i * 1.1, .4, .3, .8, { col: ['#c9b48a', '#8fa0a4', '#c9b48a', '#a4604a'][i] });
     for (let i = 0; i < 7; i++) { const k = Q.lit(-57.4, .5, 2.6); B.inside.lathe(-57.4, .02 + i * .09, 2.55, [[.14, 0], [.09, .16], [.05, .3], [.03, .4], [.001, .405]], 10, C('#d8622c').clone().multiplyScalar(k), { rect: A.white, ao: .8 }); } J(-57.4, 0, 2.55, .34, .03, .34, { col: '#d8622c' }); J(-58.6, 0, 7.24, .9, .5, .5, { r: A.wood, col: '#b99a70' }); for (let i = 0; i < 6; i++) J(-58.85 + i * .1, .42, 7.24 + (i % 2) * .1, .2, .14, .3, { r: A.cloth, col: ['#d6c23c', '#c94b2f', '#d6c23c'][i % 3], ry: i }); J(-57, 0, 7.2, .7, .34, .6, { r: A.cloth, col: '#f0f0ea', ry: .2 }); box(-60.63, 4.75, .3, 2.3, 2.3); box(-58.6, 7.24, .46, .26, .5); post(-57.4, 2.55, .2, 1); bm(CX - .24, 4.8, .92, 2.4);
-    for (const z of [.4]) { B.prop.rod([-54.1, 0, z], [-54.1, 0, z], .01, '#fff'); } Q.bench(CX + .5, -14.8, PI / 2, 1.9, '#a98d68', true); Q.bench(CX + .5, 9.2, PI / 2, 1.7, '#a98d68', true);
+    Q.bench(CX + .5, -14.8, PI / 2, 1.9, '#a98d68', true); Q.bench(CX + .5, 9.2, PI / 2, 1.7, '#a98d68', true);
   }
 
   /* ---------- edges: volcanic wall under the bank, a white wall by the road, a low wall in the east ---------- */

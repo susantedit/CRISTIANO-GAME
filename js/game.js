@@ -171,14 +171,15 @@ function boardFace(o) {
     if (o.sub) { g.fillStyle = '#c9a55c'; g.font = '600 34px Barlow,Arial,sans-serif'; g.fillText(o.sub, w / 2, h - 66); }
   });
 }
-const postGeo = G.mergeGeos([new THREE.BoxGeometry(.05, .95, .05).translate(-.5, .475, 0), new THREE.BoxGeometry(.05, .95, .05).translate(.5, .475, 0), new THREE.BoxGeometry(.06, .05, .55).translate(-.5, .025, 0), new THREE.BoxGeometry(.06, .05, .55).translate(.5, .025, 0), new THREE.BoxGeometry(1.26, .86, .05).translate(0, 1.36, -.01)]);
+const TILT = -.86, TOP = .84; // a low reading stand, like the ones on a museum trail: it never hides the place or blocks the camera
+const postGeo = G.mergeGeos([new THREE.CylinderGeometry(.028, .034, TOP, 10).translate(0, TOP / 2, -.03), new THREE.CylinderGeometry(.19, .21, .025, 20).translate(0, .0125, -.03), new THREE.BoxGeometry(.8, .545, .028).translate(0, 0, -.018).rotateX(TILT).translate(0, TOP, 0)]);
 const postMat = new THREE.MeshLambertMaterial({ color: '#222426' });
 function makeBoard(p, o) {
   const g = new THREE.Group(), w = G.world; g.position.set(p.x, w.height(p.x, p.z), p.z); g.rotation.y = p.yaw || 0; const s = new THREE.Mesh(postGeo, postMat); s.castShadow = true;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshBasicMaterial({ map: boardFace(o), toneMapped: false, color: '#e2e0da' })); face.position.set(0, 1.36, .02); g.add(s, face);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(.75, .5), new THREE.MeshBasicMaterial({ map: boardFace(o), toneMapped: false, color: '#e2e0da' })); face.position.set(0, TOP, 0); face.rotation.x = TILT; g.add(s, face);
   if (o.photo) G.loadTex(o.photo.file).then(t => { const tx = t.clone(); tx.needsUpdate = true; const a = t.image.width / t.image.height; if (a > 1.5) { tx.repeat.set(1.5 / a, 1); tx.offset.set((1 - 1.5 / a) / 2, 0); } else { tx.repeat.set(1, a / 1.5); tx.offset.set(0, (1 - a / 1.5) * .7); } face.material.map = tx; face.material.needsUpdate = true; }).catch(() => {});
-  const ring = G.makeRing(.95); ring.position.set(0, .03, .9); g.add(ring); w.group.add(g);
-  const col = { type: 'box', x: p.x, z: p.z, hx: .62, hz: .1, rot: p.yaw || 0, h: 1.8, noCam: true }; w.colliders.push(col);
+  const ring = G.makeRing(.5); ring.position.set(0, .03, .8); g.add(ring); w.group.add(g);
+  const col = { type: 'box', x: p.x, z: p.z, hx: .36, hz: .16, rot: p.yaw || 0, h: .95, noCam: true }; w.colliders.push(col);
   return { g, ring, face, x: p.x + Math.sin(p.yaw || 0) * .95, z: p.z + Math.cos(p.yaw || 0) * .95, remove() { w.group.remove(g); const i = w.colliders.indexOf(col); if (i >= 0) w.colliders.splice(i, 1); } };
 }
 
@@ -437,7 +438,7 @@ function wayTo(goal, dt) {
 let posT = 0; const partied = []; const nextParty = () => { const all = (G.CELEBRATIONS || ['leap', 'arms', 'slide', 'calm']).filter(k => !['pile', 'trophy'].includes(k)), left = all.filter(k => !partied.includes(k)), k = left[(Math.random() * left.length) | 0] || all[0]; partied.push(k); if (partied.length > 3) partied.shift(); return k; }; // no celebration comes back within the last three
 const scr = V(), mk = $('#mark'), act = $('#act'), aim = $('#aim'), pw = $('#power'), pb = $('b', pw); let ringT = 0;
 function tick(dt) {
-  if (G.challenge) G.tickChallenge(dt); tickConfetti(dt); tickPeople(dt); spots.forEach(s => { if (s.kind === 'find') { s.m.rotation.y += dt * 1.6; s.m.position.y = s.y + Math.sin(ringT * 2 + s.i) * .05; } }); ringT += dt; const pulse = .62 + Math.sin(ringT * 2.6) * .28; spots.forEach(s => { const r = s.ring || (s.b && s.b.ring); if (r) r.material.opacity = pulse; });
+  if (G.challenge) G.tickChallenge(dt); tickConfetti(dt); tickPeople(dt); spots.forEach(s => { if (s.kind === 'find') { s.m.rotation.y += dt * 1.6; s.m.position.y = s.y + Math.sin(ringT * 2 + s.i) * .05; } }); ringT += dt; const pulse = .62 + Math.sin(ringT * 2.6) * .28; { const now = pending(); spots.forEach(s => { const r = s.ring || (s.b && s.b.ring); if (r) r.material.opacity = (s.kind === 'task' || s.kind === 'visit') && now && s.t !== now || s.kind === 'exit' && now ? .16 : s.kind === 'mem' || s.kind === 'photo' ? pulse * .7 : pulse; }); } // only the next job glows
   if (mode !== 'play') { near = null; act.hidden = true; mk.hidden = true; aim.classList.remove('on'); pw.classList.remove('on'); return; }
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) ui.how(''); }
   // shooting display
