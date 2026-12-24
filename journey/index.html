@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ronaldo: The Journey to Greatness — Official Showcase &amp; Links</title>
+<meta name="description" content="Playable 3D football documentary. Walk, dribble, shoot, and explore every trophy, medal, and record from Funchal to Riyadh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0a0b0d;
+  --panel:#131518;
+  --panel2:#1a1c20;
+  --line:#2c2f34;
+  --ink:#f3f1ec;
+  --dim:#aba8a0;
+  --gold:#c9a55c;
+  --gold2:#e7c478;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--ink);font:400 17px/1.55 Barlow,Arial,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:.98;letter-spacing:.01em}
+
+.wrap{width:min(1160px,92vw);margin:0 auto}
+
+header{position:sticky;top:0;z-index:30;background:rgba(10,11,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.brand{font:800 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.brand span{color:var(--gold)}
+.navlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+.navlinks a:hover{color:var(--ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;min-height:46px;font-weight:600;border-radius:3px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,transform .15s}
+.btn.primary{background:var(--gold);color:#111}
+.btn.primary:hover{background:var(--gold2)}
+.btn.secondary{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+.btn.secondary:hover{background:#23262b;border-color:#4b4f56}
+.btn.small{padding:9px 15px;min-height:38px;font-size:14px}
+
+.hero{padding:64px 0 48px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 15%,rgba(201,165,92,.14),transparent 48%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+.eyebrow{display:inline-block;color:var(--gold);font:700 14px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.14em;margin-bottom:12px}
+.hero h1{font-size:clamp(48px,7.2vw,88px);text-transform:uppercase;margin-bottom:16px}
+.hero p{color:#d8d5cd;font-size:19px;max-width:48ch;margin-bottom:26px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.meta-row{display:flex;flex-wrap:wrap;gap:22px;color:var(--dim);font-size:14px;padding-top:10px;border-top:1px solid var(--line)}
+.meta-row b{color:var(--ink);font-weight:600}
+
+.preview-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#0f1114;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#34383f;display:block}
+.preview-stage{position:relative;aspect-ratio:16/10;background:#07080a;overflow:hidden}
+.preview-stage img{width:100%;height:100%;object-fit:cover;filter:brightness(.72)}
+.preview-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.preview-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(180deg,rgba(10,11,13,.25),rgba(10,11,13,.88))}
+.preview-overlay h3{font-size:32px;text-transform:uppercase;margin-bottom:8px}
+.preview-overlay p{font-size:15px;color:#d6d3cb;max-width:34ch;margin-bottom:16px}
+.preview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--panel2);font-size:14px;color:var(--dim);flex-wrap:wrap}
+
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.sec-head h2{font-size:clamp(34px,4.5vw,52px);text-transform:uppercase}
+.sec-head p{color:var(--dim);max-width:52ch}
+
+.chapters-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.chap-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.chap-card:hover,.chap-card.active{border-color:var(--gold);transform:translateY(-2px)}
+.chap-card img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.chap-card div{padding:12px 14px}
+.chap-card small{display:block;color:var(--gold);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.chap-card b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif;margin-top:4px}
+.chap-card p{font-size:14px;color:var(--dim);margin-top:6px}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:8px 14px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:14px;font-weight:600;cursor:pointer}
+.tab.active,.tab:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trophy{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:15px}
+.trophy .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:6px}
+.trophy h3{font-size:23px;margin-bottom:4px}
+.trophy .yrs{font-size:13px;color:var(--dim);margin-bottom:8px}
+.trophy p{font-size:14px;color:#d6d3cb}
+
+.links-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.link-box{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.link-box h3{font-size:28px;text-transform:uppercase}
+.link-box p{color:var(--dim);font-size:15px}
+.url-pill{background:#0b0c0e;border:1px solid var(--line);padding:9px 11px;border-radius:3px;font:500 13px/1.3 monospace;color:#d9d6ce;word-break:break-all}
+
+footer{padding:28px 0 42px;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:920px){
+  .hero-grid,.links-grid{grid-template-columns:1fr}
+  .chapters-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .chapters-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../">Ronaldo <span>Journey</span></a>
+    <nav class="navlinks" aria-label="Page navigation">
+      <a href="#preview">Preview</a>
+      <a href="#chapters">Chapters</a>
+      <a href="#trophies">Trophy Room</a>
+      <a href="#links">Web &amp; Play Store</a>
+      <a class="btn primary small" href="../">Play Now</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="preview">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Playable 3D Football Documentary</span>
+        <h1>Ronaldo: The Journey to Greatness</h1>
+        <p>Walk the streets of Funchal, train at Sporting, take free kicks at Old Trafford and the Bernabeu, and explore every medal, trophy, and record inside one 3D museum room.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="../">Play in Browser</a>
+          <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.susantedit.cristianogame" target="_blank" rel="noopener" id="playstore-top">Google Play Store</a>
+          <a class="btn secondary" href="https://github.com/susantedit/CRISTIANO-GAME" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="meta-row">
+          <span><b>Platforms:</b> Web (3D) &amp; Android (Godot)</span>
+          <span><b>Museum:</b> 26 Trophies, Medals &amp; Records</span>
+          <span><b>Price:</b> Free</span>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span id="preview-status">Interactive 3D Preview</span>
+          <a href="../" style="color:var(--gold);font-weight:600">Open Fullscreen ↗</a>
+        </div>
+        <div class="preview-stage" id="stage">
+          <img src="../assets/img/goat.jpg" alt="Cristiano Ronaldo career preview">
+          <div class="preview-overlay" id="overlay">
+            <h3>Live Game Preview</h3>
+            <p>Load the playable 3D documentary right inside this window, or launch it fullscreen.</p>
+            <div class="cta-row" style="justify-content:center;margin:0">
+              <button class="btn primary" type="button" id="load-preview">Load Interactive Preview</button>
+              <a class="btn secondary" href="../">Open Full Game</a>
+            </div>
+          </div>
+        </div>
+        <div class="preview-foot">
+          <span>Controls: WASD move · Mouse look · F shoot · E inspect</span>
+          <button class="btn secondary small" type="button" id="copy-link">Copy Share Link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chapters">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">From Madeira to Riyadh</span>
+          <h2>Playable Chapters</h2>
+        </div>
+        <p>Every era features 3D worlds, story boards with sourced photography, and playable football challenges.</p>
+      </div>
+      <div class="chapters-grid" id="chap-grid">
+        <article class="chap-card">
+          <img src="../assets/img/madeira.jpg" alt="Funchal, Madeira">
+          <div><small>1985 to 1997</small><b>Madeira</b><p>Walk the steep streets of Funchal and hit targets in the local court.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/sporting.jpg" alt="Sporting CP">
+          <div><small>1997 to 2003</small><b>Sporting CP</b><p>Slalom cone drills, shooting practice, and first-team debut at 17.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/united1.jpg" alt="Manchester United">
+          <div><small>2003 to 2009</small><b>Manchester United</b><p>Wear Number 7, beat defenders, and bend free kicks in Manchester.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/madrid.jpg" alt="Real Madrid">
+          <div><small>2009 to 2018</small><b>Real Madrid</b><p>450 goals, overhead kicks, penalties, and four Champions Leagues.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/juventus.jpg" alt="Juventus">
+          <div><small>2018 to 2021</small><b>Juventus</b><p>Back-to-back Serie A titles and towering headers in Turin.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/portugal.jpg" alt="Portugal">
+          <div><small>2003 to 2026</small><b>Portugal</b><p>146 international goals, Euro 2016, and two Nations League titles.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/alnassr.jpg" alt="Al Nassr">
+          <div><small>2023 to 2026</small><b>Al Nassr</b><p>Riyadh rush challenges, Saudi Golden Boot, and 2026 league title.</p></div>
+        </article>
+        <article class="chap-card">
+          <img src="../assets/img/goat.jpg" alt="The Museum">
+          <div><small>All-In-One Hall</small><b>Trophy &amp; Medal Room</b><p>Every cup, medal, Ballon d'Or, Golden Shoe, and record in one room.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="trophies">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">All In One Room</span>
+          <h2>Medals, Trophies &amp; Achievements</h2>
+        </div>
+        <p>Inside the game's Trophy Room, all 26 honours, medals, shirts, and records are displayed together for inspection.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter achievements">
+        <button class="tab active" type="button" data-kind="all">All (26)</button>
+        <button class="tab" type="button" data-kind="club">Club Trophies</button>
+        <button class="tab" type="button" data-kind="country">Portugal &amp; Medals</button>
+        <button class="tab" type="button" data-kind="individual">Individual Awards</button>
+        <button class="tab" type="button" data-kind="record">Records &amp; Shirts</button>
+      </div>
+      <div class="trophy-grid" id="trophy-grid"></div>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Promote &amp; Share</span>
+          <h2>Web Links &amp; Play Store</h2>
+        </div>
+        <p>Direct links to play online, download the Android build, or inspect the source code.</p>
+      </div>
+      <div class="links-grid">
+        <div class="link-box">
+          <div>
+            <span class="eyebrow">Web Version</span>
+            <h3>Play Online</h3>
+            <p>Instant 3D browser version hosted on Cloudflare Workers. Works on desktop and mobile browsers.</p>
+          </div>
+          <div class="url-pill" id="web-url">https://cristiano-game.susantedit.workers.dev/</div>
+          <a class="btn primary" href="../">Launch Web Game</a>
+        </div>
+
+        <div class="link-box">
+          <div>
+            <span class="eyebrow">Android App</span>
+            <h3>Google Play Store</h3>
+            <p>Native Android build powered by Godot (see <code>native/</code> in the repository). Update the package ID below when live.</p>
+          </div>
+          <div class="url-pill">https://play.google.com/store/apps/details?id=com.susantedit.cristianogame</div>
+          <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.susantedit.cristianogame" target="_blank" rel="noopener">Open Play Store Link</a>
+        </div>
+
+        <div class="link-box">
+          <div>
+            <span class="eyebrow">Open Source</span>
+            <h3>GitHub Repository</h3>
+            <p>Full source code, 3D worlds, story data, and Android build scripts on GitHub.</p>
+          </div>
+          <div class="url-pill">https://github.com/susantedit/CRISTIANO-GAME</div>
+          <a class="btn secondary" href="https://github.com/susantedit/CRISTIANO-GAME" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Ronaldo: The Journey to Greatness — Unofficial fan-made documentary.</span>
+  <span><a href="../" style="color:var(--gold)">Play 3D Game</a> · <a href="https://github.com/susantedit/CRISTIANO-GAME" target="_blank" rel="noopener">GitHub</a></span>
+</footer>
+
+<script src="../data/story.js"></script>
+<script>
+(() => {
+  const webUrl = location.origin + location.pathname.replace(/\/journey\/?.*$/, '/');
+  const webEl = document.getElementById('web-url');
+  if (location.protocol.startsWith('http')) webEl.textContent = webUrl;
+
+  document.getElementById('load-preview').addEventListener('click', () => {
+    const stage = document.getElementById('stage');
+    const overlay = document.getElementById('overlay');
+    const iframe = document.createElement('iframe');
+    iframe.src = '../index.html';
+    iframe.title = 'Ronaldo: The Journey to Greatness 3D Preview';
+    iframe.allow = 'fullscreen';
+    overlay.remove();
+    stage.appendChild(iframe);
+    document.getElementById('preview-status').textContent = 'Live 3D Preview Running';
+  });
+
+  document.getElementById('copy-link').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Share Link', 1800);
+    } catch {
+      btn.textContent = location.href;
+    }
+  });
+
+  const list = (window.G && window.G.story && window.G.story.museum && window.G.story.museum.achievements) || [];
+  const grid = document.getElementById('trophy-grid');
+  const labels = { club: 'Club Trophy', country: 'Portugal & Medal', individual: 'Individual Award', record: 'Record & Shirt' };
+
+  function render(kind) {
+    const items = kind === 'all' ? list : list.filter(x => x.kind === kind);
+    grid.innerHTML = items.map(a => `
+      <article class="trophy">
+        <span class="tag">${labels[a.kind] || a.kind}</span>
+        <h3>${a.title}</h3>
+        <div class="yrs">${a.years}</div>
+        <p>${a.text}</p>
+      </article>
+    `).join('');
+  }
+  render('all');
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.kind);
+    });
+  });
+})();
+</script>
+</body>
+</html>

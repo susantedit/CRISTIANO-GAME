@@ -141,6 +141,16 @@ const TROPHY = {
     [-1, 1].forEach(a => [-1, 1].forEach(b => f.box(.01, h - .03, .01, a * w, .03, b * d, GOLD)));
     const gg = new THREE.BoxGeometry(w * 2, h - .04, d * 2); gg.translate(0, h / 2 + .01, 0); const gl = new THREE.Mesh(gg, glass()); gl.name = 'glass'; gl.renderOrder = 3;
     const out = group(cloth, f.mesh(metal(), 'case'), gl); return out;
+  },
+  medal(o) { // a championship medal on a ribbon stand
+    const f = new Forge(), s = new Forge(), col = (o && o.silver) ? SILVER : GOLD, rib = (o && o.ribbon) || '#a81420';
+    s.box(.24, .06, .16, 0, 0, 0, '#1a1c20');
+    f.box(.246, .007, .166, 0, .06, 0, GOLD);
+    f.tube([[-.045, .067, -.01], [-.022, .38, 0], [.022, .38, 0], [.045, .067, -.01]], .012, rib, 16, 6, .35);
+    const disc = new THREE.CylinderGeometry(.11, .11, .016, 36); disc.rotateX(PI / 2); disc.translate(0, .24, .015); f.add(disc, col);
+    const rim = new THREE.TorusGeometry(.11, .009, 8, 36); rim.translate(0, .24, .015); f.add(rim, col);
+    const star = new THREE.CylinderGeometry(.045, .045, .02, 5); star.rotateX(PI / 2); star.translate(0, .24, .016); f.add(star, SHADE);
+    return group(f.mesh(metal(), 'medal'), s.mesh(stoneM(), 'medal-base'));
   }
 };
 G.makeTrophy = (kind, opts) => { const g = (TROPHY[kind] || TROPHY.cup)(opts); g.name = 'trophy-' + kind; g.userData.kind = kind; return g; };
@@ -153,10 +163,10 @@ const THEMES = {
   madrid: { accent: '#e8c66a', soft: '#fff1cf', wall: '#2c2e36', floor: '#25272e', layout: 'stagger' },
   goat: { accent: '#c9963c', soft: '#ffc46a', wall: '#262421', floor: '#201e1c', layout: 'wave' }
 };
-const SCALE = { bigears: 1.3, ballon: 1.75, euro: 1.45, nations: 1.3, league: 1.12, cup: 1.35, boot: 1.9, shirt: 1.12 };
+const SCALE = { bigears: 1.3, ballon: 1.75, euro: 1.45, nations: 1.3, league: 1.12, cup: 1.35, boot: 1.9, shirt: 1.12, medal: 1.55 };
 
 G.worlds.gallery = (opts = {}) => {
-  const T = THEMES[opts.theme] || THEMES.goat, theme = THEMES[opts.theme] ? opts.theme : 'goat', list = (opts.exhibits || []).slice(0, 16), low = G.quality === 'low';
+  const T = THEMES[opts.theme] || THEMES.goat, theme = THEMES[opts.theme] ? opts.theme : 'goat', list = (opts.exhibits || []).slice(), low = G.quality === 'low';
   const things = list.filter(e => e.kind !== 'photo'), photos = list.filter(e => e.kind === 'photo');
   const root = new THREE.Group(); root.name = 'gallery-' + theme;
   const W = 7, H = 5.2, FIRST = 9.6; // half width, height, first exhibit from the entrance wall
@@ -289,12 +299,12 @@ G.worlds.gallery = (opts = {}) => {
 
   /* label plates share one atlas */
   if (labels.length) {
-    const N = labels.length, th = 128, at = G.canvasTex(1024, th * 16, (g, w) => {
-      g.fillStyle = '#121316'; g.fillRect(0, 0, w, th * 16);
+    const N = labels.length, slots = Math.max(16, N), th = 128, at = G.canvasTex(1024, th * slots, (g, w) => {
+      g.fillStyle = '#121316'; g.fillRect(0, 0, w, th * slots);
       labels.forEach((l, i) => { const y = i * th; g.fillStyle = '#17181c'; g.fillRect(0, y, w, th); g.fillStyle = '#c9a24e'; g.fillRect(0, y, w, 4); g.fillRect(0, y + th - 4, w, 4); g.fillRect(0, y, 4, th); g.fillRect(w - 4, y, 4, th); g.fillStyle = '#f4ecd9'; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 62; const t = String(l.text); do { g.font = `600 ${s}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`; s -= 3; } while (s > 22 && g.measureText(t).width > w - 60); g.fillText(t, w / 2, y + th / 2 + 3); });
     }); tex.push(at);
     const B = { p: [], n: [], u: [], c: [] }, one = C('#ffffff'), v = V();
-    labels.forEach((l, i) => { const h = l.w / 8, q = (x, y) => { v.set(x, y, 0).applyMatrix4(l.m); return [v.x, v.y, v.z]; }; quad(B, q(-l.w / 2, -h / 2), q(l.w / 2, -h / 2), q(l.w / 2, h / 2), q(-l.w / 2, h / 2), one, [0, 1 - (i + 1) / 16, 1, 1 - i / 16]); });
+    labels.forEach((l, i) => { const h = l.w / 8, q = (x, y) => { v.set(x, y, 0).applyMatrix4(l.m); return [v.x, v.y, v.z]; }; quad(B, q(-l.w / 2, -h / 2), q(l.w / 2, -h / 2), q(l.w / 2, h / 2), q(-l.w / 2, h / 2), one, [0, 1 - (i + 1) / slots, 1, 1 - i / slots]); });
     const m = add(new THREE.Mesh(geoOf(B), new THREE.MeshBasicMaterial({ map: at }))); m.name = 'labels';
   }
   /* wall graphics: a large quiet 7 beside each door */
