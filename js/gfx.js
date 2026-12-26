@@ -15,19 +15,19 @@ const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t
    ===================================================================== */
 const PRESETS = {
   low: {
-    scale: 0.78, shadowSize: 512, shadowRange: 14, softShadow: false,
-    bloom: false, reflSize: 0, terrainSub: 80, grassDensity: 0.18,
-    treeLayers: 12, maxTex: 1024, mist: false, sss: false, maxPixelRatio: 1
+    scale: 1.0, shadowSize: 1024, shadowRange: 16, softShadow: false,
+    bloom: false, reflSize: 0, terrainSub: 88, grassDensity: 0.35,
+    treeLayers: 14, maxTex: 1024, mist: false, sss: false, maxPixelRatio: 1.25
   },
   medium: {
-    scale: 1.0, shadowSize: 2048, shadowRange: 22, softShadow: true,
-    bloom: false, reflSize: 256, terrainSub: 130, grassDensity: 0.45,
-    treeLayers: 18, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.25
+    scale: 1.0, shadowSize: 2048, shadowRange: 24, softShadow: true,
+    bloom: false, reflSize: 512, terrainSub: 140, grassDensity: 0.7,
+    treeLayers: 20, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.5
   },
   high: {
-    scale: 1.0, shadowSize: 2048, shadowRange: 28, softShadow: true,
-    bloom: true, reflSize: 512, terrainSub: 180, grassDensity: 0.85,
-    treeLayers: 25, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.5
+    scale: 1.0, shadowSize: 4096, shadowRange: 30, softShadow: true,
+    bloom: true, reflSize: 1024, terrainSub: 190, grassDensity: 1.0,
+    treeLayers: 25, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 2.0
   }
 };
 
@@ -44,9 +44,9 @@ function detectPreset() {
       if (dbg) gpu = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
     }
   } catch (e) {}
-  if (/HD Graphics [234]000|UHD Graphics 6|Mali-4|Adreno [345]/i.test(gpu) || (coarse && mem <= 4) || cores <= 2) return 'low';
+  if (/HD Graphics [234]000|Mali-4|Adreno [34]/i.test(gpu) || mem <= 2 || cores <= 2) return 'low';
   if (/NVIDIA|RTX|GTX|Radeon RX|Apple M[1-9]|Arc /i.test(gpu) && cores >= 6 && mem >= 8) return 'high';
-  return coarse ? 'low' : 'medium';
+  return coarse && mem <= 3 ? 'low' : 'medium';
 }
 
 const gfx = G.gfx = {

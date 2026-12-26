@@ -175,13 +175,14 @@ const kinds = {
     G.noJump = true; B.dribble = false; G.kick.allow = false;
     attempts(c, Object.assign({ unit: 'Cross' }, def), { stop: 'Missed it.', setup(i) {
       const side = i % 2 ? -1 : 1, lx = rnd(-2.4, 2.4), out = rnd(6.5, 9.5); at.copy(G.goalPoint(g, lx, hy, out)); c.keeper.reset(); done = false; press = -1; wait = 1.5; t = 0;
+      G.take('jump'); G.take('tap'); G.take('shootTap');
       G.placePlayer(at.x + f.fx * 3.4, at.z + f.fz * 3.4, Math.atan2(f.fx, f.fz)); G.cam.pitch = -.02;
       const from = G.goalPoint(g, side * 27, .11, 3.5); G.putBall(from.x, from.z);
       ring.position.set(at.x, G.world.height(at.x, at.z) + .03, at.z); cue.position.copy(ring.position); cue.scale.setScalar(6); ring.visible = cue.visible = true; T = 0; c.from = from;
     } });
     const tick = c.tick;
     c.tick = dt => {
-      if (wait > 0) { wait -= dt; if (wait <= 0) { const d = Math.hypot(at.x - c.from.x, at.z - c.from.z); B.v.copy(G.solveKick(B.p, at, 15.5, 0)); T = d / 15.5; let n = 0; const p = V().copy(B.p), v = V().copy(B.v); while (n < 3 && Math.hypot(p.x - c.from.x, p.z - c.from.z) < d) { const q = v.length() * .0115; v.x -= v.x * q / 90; v.z -= v.z * q / 90; v.y -= (9.81 + v.y * q) / 90; p.addScaledVector(v, 1 / 90); n += 1 / 90; } T = n; t = 0; G.sfx('kick', .8); } }
+      if (wait > 0) { G.take('jump'); G.take('tap'); G.take('shootTap'); wait -= dt; if (wait <= 0) { const d = Math.hypot(at.x - c.from.x, at.z - c.from.z); B.v.copy(G.solveKick(B.p, at, 15.5, 0)); T = d / 15.5; let n = 0; const p = V().copy(B.p), v = V().copy(B.v); while (n < 3 && Math.hypot(p.x - c.from.x, p.z - c.from.z) < d) { const q = v.length() * .0115; v.x -= v.x * q / 90; v.z -= v.z * q / 90; v.y -= (9.81 + v.y * q) / 90; p.addScaledVector(v, 1 / 90); n += 1 / 90; } T = n; t = 0; G.sfx('kick', .8); } }
       else if (!done) {
         t += dt; cue.scale.setScalar(clamp(1 + (T - t) * 3.2, .2, 6)); cue.material.opacity = t > T ? 0 : .9;
         if (press < 0 && (G.take('jump') || G.take('tap') || G.take('shootTap'))) { press = 0; P.ch.act(over ? 'overhead' : 'header'); if (over) P.face = P.yaw; P.hold = true; }
