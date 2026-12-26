@@ -298,7 +298,7 @@ G.worlds.gallery = (opts = {}) => {
   }
 
   /* ---------- framed photos & interactive match/rivalry screens ---------- */
-  const PW = 2.35, PH = 1.52, py = 2.1, blank = G.canvasTex(64, 44, (g, w, h) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, h); }); tex.push(blank);
+  const PW = 2.6, PH = 1.68, py = 1.8, blank = G.canvasTex(64, 44, (g, w, h) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, h); }); tex.push(blank);
   let alive = true;
   pics.forEach(p => {
     const isScr = p.e.kind === 'screen', pw2 = isScr ? 2.8 : PW, ph2 = isScr ? 1.65 : PH;
@@ -326,7 +326,7 @@ G.worlds.gallery = (opts = {}) => {
       tex.push(initMap);
     }
     const mat = new THREE.MeshBasicMaterial({ map: initMap, color: C('#ffffff').multiplyScalar(isScr ? 1.0 : .92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(pw2, ph2), mat); pic.name = isScr ? 'screen' : 'photo'; pic.position.set(p.s * (W - .046), py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
-    if (p.e.url && !isScr) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = pw2 / ph2; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
+    if (p.e.url && !isScr) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = pw2 / ph2; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
     anchors[p.e.id] = { x: p.s * (W - 1.85), y: 0, z: p.z, yaw: p.s > 0 ? -PI / 2 : PI / 2 };
     const lx = p.s * (W - 1.7); lamp(lx, H - .56, p.z, p.s * W, py, p.z); cone(lx, H - .56, p.z, p.s * (W - .1), py + .2, p.z, .05, .95, .45);
     const m = new THREE.Matrix4().makeRotationY(yaw); m.setPosition(p.s * (W - .012), py - ph2 / 2 - .42, p.z); labels.push({ text: p.e.label || '', m, w: .95 });
