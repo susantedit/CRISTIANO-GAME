@@ -16,18 +16,18 @@ const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t
 const PRESETS = {
   low: {
     scale: 0.78, shadowSize: 512, shadowRange: 14, softShadow: false,
-    bloom: false, reflSize: 0, terrainSub: 96, grassDensity: 0.18,
+    bloom: false, reflSize: 0, terrainSub: 80, grassDensity: 0.18,
     treeLayers: 12, maxTex: 1024, mist: false, sss: false, maxPixelRatio: 1
   },
   medium: {
     scale: 1.0, shadowSize: 2048, shadowRange: 22, softShadow: true,
-    bloom: false, reflSize: 512, terrainSub: 180, grassDensity: 0.55,
-    treeLayers: 20, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.35
+    bloom: false, reflSize: 256, terrainSub: 130, grassDensity: 0.45,
+    treeLayers: 18, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.25
   },
   high: {
-    scale: 1.0, shadowSize: 4096, shadowRange: 30, softShadow: true,
-    bloom: true, reflSize: 1024, terrainSub: 500, grassDensity: 1.0,
-    treeLayers: 25, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 2
+    scale: 1.0, shadowSize: 2048, shadowRange: 28, softShadow: true,
+    bloom: true, reflSize: 512, terrainSub: 180, grassDensity: 0.85,
+    treeLayers: 25, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 1.5
   }
 };
 
@@ -215,48 +215,8 @@ normal = normalize(normal + vec3((b1 - b2) * 0.22, 0.0, (b1 - b3) * 0.22));`);
     return mat;
   },
 
-  /* Volumetric golden-hour height mist + cool-blue distant aerial perspective */
-  installVolumetricFog() {
-    if (THREE.ShaderChunk._volFogPatched) return;
-    THREE.ShaderChunk._volFogPatched = true;
-    THREE.ShaderChunk.fog_vertex = `
-#ifdef USE_FOG
-  vFogDepth = - mvPosition.z;
-  vFogWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-#endif`;
-    THREE.ShaderChunk.fog_pars_vertex = `
-#ifdef USE_FOG
-  varying float vFogDepth;
-  varying vec3 vFogWorldPos;
-#endif`;
-    THREE.ShaderChunk.fog_pars_fragment = `
-#ifdef USE_FOG
-  uniform vec3 fogColor;
-  varying float vFogDepth;
-  varying vec3 vFogWorldPos;
-  #ifdef FOG_EXP2
-    uniform float fogDensity;
-  #else
-    uniform float fogNear;
-    uniform float fogFar;
-  #endif
-#endif`;
-    THREE.ShaderChunk.fog_fragment = `
-#ifdef USE_FOG
-  float dist = max(0.0, vFogDepth - 14.0);
-  #ifdef FOG_EXP2
-    float fogFactor = 1.0 - exp(-fogDensity * fogDensity * dist * dist);
-  #else
-    float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
-  #endif
-  // Thin patchy mist on low lake/valley areas, clear foreground
-  float patchN = fract(sin(dot(floor(vFogWorldPos.xz * 0.04), vec2(12.9898, 78.233))) * 43758.5453);
-  float lowMist = exp(-max(0.0, vFogWorldPos.y + 42.0) * 0.045) * (0.45 + 0.55 * patchN) * smoothstep(10.0, 75.0, vFogDepth);
-  vec3 farBlue = mix(fogColor, vec3(0.54, 0.68, 0.84), smoothstep(80.0, 420.0, vFogDepth));
-  float finalFog = clamp(fogFactor * 0.85 + lowMist * 0.35, 0.0, 0.94);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, farBlue, finalFog);
-#endif`;
-  },
+  /* Volumetric fog hook kept as no-op to preserve built-in FogExp2 compatibility across SkinnedMesh & InstancedMesh */
+  installVolumetricFog() {},
   patchFoliage(mat, opts = {}) {
     const windAmp = opts.windAmp ?? 0.08;
     const sssColor = new THREE.Color(opts.sssColor || '#b8d968');
@@ -873,7 +833,7 @@ G.post = (() => {
 
   function ensure(renderer, w, h) {
     if (!rtScene) {
-      const opt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType };
+      const opt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.UnsignedByteType };
       rtScene = new THREE.WebGLRenderTarget(w, h, opt);
       const bw = Math.max(2, w >> 1), bh = Math.max(2, h >> 1);
       rtBright = new THREE.WebGLRenderTarget(bw, bh, opt);
