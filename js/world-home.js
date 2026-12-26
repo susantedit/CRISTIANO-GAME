@@ -447,19 +447,52 @@ G.worlds.home = () => {
     B.soil.field(6.4, 14, -9, -3.1, 6, 5, () => 1.2, 4, '#7d8a54'); B.soil.field(11.2, 14, -3.1, 7.6, 3, 8, () => .4, 4, '#7d8a54'); }
 
   /* ---------- hills, town, groves, bananas, bay ---------- */
-  {
+  const inside_ = (x, z) => x > -34 && x < 31 && z > -41 && z < 38, up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), scatter = {};
+  const drop = (x, z) => x > -13 && x < 14 && z > -31 && z < 9 ? 3 : x > -13 && x < -5 && z < 29 ? 2.5 : 0;
+  const farH = (x, z) => {
+    const n2 = G.noise2;
+    const ridge = n2 ? (n2.ridged(x * .005, z * .005, 4, 33) * 44 + n2.fbm(x * .01, z * .01, 4, 19) * 18) : 0;
+    return far(x, z) - drop(x, z) + ridge * sm(60, 320, Math.hypot(x, z));
+  };
+  if (G.terrain) {
+    const ter = G.terrain.build({
+      seed: 1988, x0: -480, x1: 480, z0: -460, z1: 420,
+      height: farH, waterY: SEA, snowY: 145,
+      grassColor: '#567844', rockColor: '#5c554c', soilColor: '#756248', mossColor: '#3f6136', wetColor: '#1f2326',
+      exclude: inside_, name: 'hills'
+    });
+    group.add(ter.group);
+  } else {
     const b = new Batch(), xs = [], zs = []; for (let i = -24; i <= 24; i++) xs.push(Math.sign(i) * (Math.abs(i) < 7 ? Math.abs(i) * 9 : 54 + Math.pow(Math.abs(i) - 6, 1.75) * 5)); for (let i = 0; i <= 44; i++) zs.push(i < 8 ? -600 + i * 60 : i < 30 ? -120 + (i - 8) * 9 : 78 + Math.pow(i - 29, 1.7) * 7);
-    const c1 = C('#62834a'), c2 = C('#a3935f'), c3 = C('#4c6d42'), t = new THREE.Color(), n = K.noise(G.rng(9)), drop = (x, z) => x > -13 && x < 14 && z > -31 && z < 9 ? 3 : x > -13 && x < -5 && z < 29 ? 2.5 : 0;
+    const c1 = C('#62834a'), c2 = C('#a3935f'), c3 = C('#4c6d42'), t = new THREE.Color(), n = K.noise(G.rng(9));
     for (const z of zs) for (const x of xs) { const e = 6, y = far(x, z) - drop(x, z), a = far(x - e, z) - far(x + e, z), d = far(x, z - e) - far(x, z + e), l = Math.hypot(a, 2 * e, d), q = n.fbm(((x + 900) / 1800) % 1, ((z + 900) / 1800) % 1, 24, 3); t.copy(c3).lerp(c1, sm(.3, .5, q)).lerp(c2, sm(.52, .74, q)); b.v(x, y, z, a / l, 2 * e / l, d / l, x / 9, -z / 9, t, 1); }
     const w = xs.length; for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, c = a + w; b.i.push(a, c, c + 1, a, c + 1, a + 1); } group.add(b.mesh(M.soil, 'hills'));
   }
-  const inside_ = (x, z) => x > -34 && x < 31 && z > -41 && z < 38, up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), scatter = {};
   {
     const bg = new THREE.BoxGeometry(1, 1, 1), rb = new Batch(); for (const [a, b] of [[[-.5, 0, .5], [.5, 0, .5]], [[.5, 0, .5], [.5, 0, -.5]], [[.5, 0, -.5], [-.5, 0, -.5]], [[-.5, 0, -.5], [-.5, 0, .5]]]) rb.quad(a, b, [0, 1, 0], [0, 1, 0], [0, 0, 5, 2.5]);
     const spots = [], place = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)); if (inside_(x, z)) return; const y = far(x, z); if (y < SEA + 3) return; for (const s of spots) if (Math.abs(s[0] - x) < 11.5 && Math.abs(s[2] - z) < 11.5 && d < 190) return; spots.push([x, y, z]); }; for (let i = 0; i < 300; i++) place(R(-140, 140), R(-110, 190)); for (let i = 0; i < 520; i++) place(R(-440, 440), R(-300, 470));
     const wm = new THREE.InstancedMesh(bg, K.lam({ vertexColors: false, map: tx.face }), spots.length), rm = new THREE.InstancedMesh(rb.geometry(), M.roof, spots.length); wm.name = 'town'; rm.name = 'townroofs'; spots.forEach((o, i) => { const w = R(8, 12), l = R(7, 10), h = R(5, 8.5); q4.setFromAxisAngle(up, R(-.4, .4) + (rnd() < .5 ? 1.571 : 0)); wm.setMatrixAt(i, m4.compose(v3.set(o[0], o[1] - 1.8 + h / 2, o[2]), q4, s3.set(w, h, l))); rm.setMatrixAt(i, m4.compose(v3.set(o[0], o[1] - 1.8 + h, o[2]), q4, s3.set(w + .9, 2, l + .9))); wm.setColorAt(i, C(pick(wallC))); }); wm.frustumCulled = rm.frustumCulled = false; group.add(wm, rm); scatter.town = [wm, rm];
   }
-  { // round tree crowns between the roofs
+  let grassIm = null;
+  if (G.foliage) {
+    const spSpots = [];
+    for (let i = 0; i < 650 && spSpots.length < 150; i++) {
+      const x = R(-240, 240), z = R(-240, 140);
+      if (inside_(x, z)) continue;
+      const y = farH(x, z);
+      if (y < SEA + 3) continue;
+      const slope = Math.abs(farH(x + 2, z) - farH(x - 2, z)) + Math.abs(farH(x, z + 2) - farH(x, z - 2));
+      if (slope > 3.2) continue;
+      spSpots.push({ x, y: y - 0.1, z, scale: R(0.85, 1.5), rot: rnd() * 6.283, color: pick(['#dce8c9', '#cbe0b7', '#e6eed0']) });
+    }
+    group.add(G.foliage.spruceInstanced(spSpots, { name: 'home-spruce' }));
+    grassIm = G.foliage.grassField(
+      { x0: -120, x1: 120, z0: -120, z1: 90 },
+      farH,
+      { count: 10200, seed: 1986, waterY: SEA, exclude: inside_, name: 'home-grass' }
+    );
+    group.add(grassIm);
+  } else { // round tree crowns between the roofs
     const g = new Batch(); g.lobe(rnd, 0, .35, 0, 1, .8, 1, [0, 0, 1, 1], '#ffffff', 7, 4); const L = []; for (let i = 0; i < 1700 && L.length < 640; i++) { const f = rnd() < .5 ? 130 : 420, x = R(-f, f), z = R(-f * .7, f); if (far(x, z) > SEA + 1 && !inside_(x, z)) L.push([x, far(x, z), z]); }
     const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length); im.name = 'groves'; L.forEach((o, i) => { const k = R(2, 4.6); im.setMatrixAt(i, m4.compose(v3.set(o[0], o[1], o[2]), q4.setFromAxisAngle(up, rnd() * 6), s3.set(k * R(.8, 1.4), k * R(.7, 1.1), k))); im.setColorAt(i, C(pick(['#4c7040', '#5d8046', '#6d8c4b', '#527348']))); }); im.frustumCulled = false; group.add(im); scatter.groves = [im];
   }
@@ -472,13 +505,19 @@ G.worlds.home = () => {
   }
   const tree = (x, z, y, h, r, ca, cb) => { const top = []; B.leaf.rod([x, y - .4, z], [x + .15, y + h * .55, z - .1], .19, '#cdbfae', { sides: 7, r1: .12, rect: K.FOL.bark, ao: .5 }); for (let i = 0; i < 5; i++) { const a = i * 1.257 + rnd() * .5, q = [x + .15 + Math.cos(a) * r * .6, y + h * R(.78, .95), z - .1 + Math.sin(a) * r * .6]; B.leaf.rod([x + .15, y + h * .53, z - .1], q, .09, '#c4b6a5', { sides: 5, r1: .04, rect: K.FOL.bark }); top.push(q); } top.push([x + .15, y + h * 1.02, z - .1]); for (const q of top) { B.leaf.lobe(rnd, q[0], q[1] + .1, q[2], r * .4, r * .27, r * .4, K.FOL.dense, ca); B.leaf.leaves(rnd, q[0], q[1] + .1, q[2], r * .56, r * .42, r * .56, 44, r * .34, K.FOL.leaf, ca, cb); } };
   tree(12.7, 8.6, -2.6, 5, 2.2, '#5b7d3f', '#94ab5c'); tree(6.9, -9.9, 3.2, 4.2, 2, '#557539', '#8aa354'); tree(-9.4, 21, -4.4, 5.4, 2.2, '#5b7d3f', '#94ab5c'); tree(-22, -1, 1.4, 4.6, 2.2, '#4f6f3a', '#7f9a50');
+  let waterPlanar = null;
   { // the bay under the sun, and the bare islands far out to the south-east
-    const t = G.canvasTex(256, 512, (g, w, h) => { const n = K.noise(G.rng(12)), A1 = n.row(w, 40), A2 = n.row(w, 24); let a, b; K.px(g, w, h, (u, v, o, x) => { const f = sm(0, .55, v), gl = Math.exp(-Math.pow((u - .62 - .1 * v) / (.05 + .1 * v), 2)) * (.1 + .34 * sm(.55, .8, a[x]) * (1 - sm(.15, .5, v))), k = (b[x] - .5) * .08 * (1 - v); o[0] = 255 * clamp(lerp(.1, .4, f) + k + gl, 0, 1); o[1] = 255 * clamp(lerp(.33, .6, f) + k + gl, 0, 1); o[2] = 255 * clamp(lerp(.5, .74, f) + k + gl * .9, 0, 1); }, v => { a = A1(v * 7 % 1); b = A2(v * 5 % 1); }); });
-    const g = new THREE.PlaneGeometry(9000, 3800); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, fog: false })); m.name = 'sea'; m.position.set(300, SEA, 2200); group.add(m);
+    if (G.water) {
+      waterPlanar = G.water.create({ width: 9000, depth: 3800, x: 300, y: SEA, z: 2200, deep: '#123346', shallow: '#2a5f72', skyTop: '#2f6cb0', skyHor: '#c9dbe6', sunColor: '#fff0d2', name: 'sea' });
+      group.add(waterPlanar.mesh);
+    } else {
+      const t = G.canvasTex(256, 512, (g, w, h) => { const n = K.noise(G.rng(12)), A1 = n.row(w, 40), A2 = n.row(w, 24); let a, b; K.px(g, w, h, (u, v, o, x) => { const f = sm(0, .55, v), gl = Math.exp(-Math.pow((u - .62 - .1 * v) / (.05 + .1 * v), 2)) * (.1 + .34 * sm(.55, .8, a[x]) * (1 - sm(.15, .5, v))), k = (b[x] - .5) * .08 * (1 - v); o[0] = 255 * clamp(lerp(.1, .4, f) + k + gl, 0, 1); o[1] = 255 * clamp(lerp(.33, .6, f) + k + gl, 0, 1); o[2] = 255 * clamp(lerp(.5, .74, f) + k + gl * .9, 0, 1); }, v => { a = A1(v * 7 % 1); b = A2(v * 5 % 1); }); });
+      const g = new THREE.PlaneGeometry(9000, 3800); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, fog: false })); m.name = 'sea'; m.position.set(300, SEA, 2200); group.add(m);
+    }
     const b = new Batch(), isl = (x, z, L, h) => { const n = 16, P = i => { const q = i / n; return [x + (q - .5) * L, SEA + h * Math.pow(Math.abs(Math.sin(q * 3.1416)), .6) * (.7 + .3 * Math.sin(q * 17 + x)), z + (q - .5) * L * .25]; }; for (let i = 0; i < n; i++) { const a = P(i), c = P(i + 1); b.quad([a[0], SEA - 2, a[2] - 20], [a[0], a[1], a[2]], [c[0], c[1], c[2]], [c[0], SEA - 2, c[2] - 20], [0, 0, 1, 1], '#a08d6e', null, [0, .7, -.7]); b.quad([c[0], SEA - 2, c[2] - 20], [c[0], c[1], c[2]], [a[0], a[1], a[2]], [a[0], SEA - 2, a[2] - 20], [0, 0, 1, 1], '#a08d6e', null, [0, .7, -.7]); } }; isl(620, 1550, 360, 62); isl(860, 1500, 170, 34); isl(330, 1620, 120, 24); const q = b.mesh(K.lam({}), 'islands'); q.matrixAutoUpdate = false; group.add(q);
     const bo = new Batch(), boat = (x, z, k, c) => { bo.box(x, SEA, z, 7 * k, 1.6 * k, 2.2 * k, { col: c }); bo.box(x - k, SEA + 1.6 * k, z, 2.4 * k, 1.5 * k, 1.6 * k, { col: '#f4f1ea' }); }; boat(60, 560, 1.4, '#b5483a'); boat(-90, 640, 1.2, '#3c6a8c'); boat(150, 760, 5, '#e9e6dd'); boat(-20, 520, 1, '#e9e6dd'); group.add(bo.mesh(M.paint, 'boats'));
   }
-  const setDetail = l => { const k = l === 'low' ? .45 : l === 'medium' ? .75 : 1; for (const g in scatter) if (g !== 'town') for (const m of scatter[g]) { m.userData.full = m.userData.full || m.count; m.count = Math.round(m.userData.full * k); } hens.forEach((h, i) => { h.m.visible = l !== 'low' || !i; }); }; // low: thinner groves, one hen
+  const setDetail = l => { const k = l === 'low' ? .45 : l === 'medium' ? .75 : 1; for (const g in scatter) if (g !== 'town') for (const m of scatter[g]) { m.userData.full = m.userData.full || m.count; m.count = Math.round(m.userData.full * k); } if (grassIm) { grassIm.userData.full = grassIm.userData.full || grassIm.count; grassIm.count = Math.round(grassIm.userData.full * (l === 'low' ? .2 : l === 'medium' ? .6 : 1)); } hens.forEach((h, i) => { h.m.visible = l !== 'low' || !i; }); }; // low: thinner groves, one hen
 
   /* small life: washing in the wind, hens that walk a little and peck a little */
   const life = t => {
@@ -498,7 +537,7 @@ G.worlds.home = () => {
   const at = (x, z, yaw) => ({ x, y: height(x, z), z, yaw });
   const anchors = { door: at(-.9, -1.9, 0), kitchen: at(-1, -6, 0), bedroom: at(3.7, -4.9, 0), photo: at(-3.5, -5.9, Math.PI / 2), yard: at(-1, 3, 0), washing: at(-4, 3.9, 2.377), broom: at(4.7, -1.5, 0), ball: at(3.3, 5.6, Math.PI), lane: at(-9.2, 1.4, Math.PI / 2), view: at(0, 6.2, Math.PI), exit: at(-9.3, 15.4, Math.PI) };
   return {
-    group, spawn: { x: -.9, z: 1.6, yaw: 0 }, height, bounds: { x0: -11, x1: 11, z0: -14, z1: 18 }, colliders, goals: [], anchors, props, people, sweepSpots,
+    group, spawn: { x: -.9, z: 1.6, yaw: 0 }, height, bounds: { x0: -11, x1: 11, z0: -14, z1: 18 }, colliders, goals: [], anchors, props, people, sweepSpots, waterPlanar,
     clearSpot: i => piles.clear(i), resetSpots: () => piles.reset(), setPhoto,
     sky: { top: '#2f6cb0', horizon: '#c9dbe6', bottom: '#8fa6b4', glow: '#fff0cf', glowDir: [.5, .6, .6], stars: 0, moon: false, clouds: .55 },
     light: { sun: 1.7, sunColor: '#fff0d2', sunDir: [.45, .8, .52], hemi: .8, hemiSky: '#bcd2ec', hemiGround: '#94805f', exposure: .98, fog: '#bfd2de', fogDensity: .0008 },
@@ -507,7 +546,7 @@ G.worlds.home = () => {
       if (p) { const into = p.x > H.x0 && p.x < H.x1 && p.z > H.z0 && p.z < (inside ? H.z1 + .12 : H.z1 - .06); if (into !== inside) hideRoof(into); }
       piles.update(dt); if (!G.reduced) life(t);
     },
-    dispose() { K.dispose(group); }
+    dispose() { if (waterPlanar) waterPlanar.dispose(); K.dispose(group); }
   };
 };
 })();

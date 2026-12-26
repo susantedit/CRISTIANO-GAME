@@ -638,15 +638,26 @@ G.worlds.street = () => {
   const far = (x, z) => {
     let y = z < -40 ? 1.2 + (-40 - z) * .3 : z > 47 ? -5 - (z - 47) * .3 : base(z) - 3;
     const k = sm(60, 420, Math.abs(x)) * (1 - sm(180, 620, z)), r = sm(0, -260, z);
-    y += k * (120 + 26 * Math.sin(x * .013 + 1) + 14 * Math.sin(z * .021)) + r * (18 * Math.sin(x * .016) + 11 * Math.sin(x * .037 + z * .02)); return Math.max(SEA - 6, y);
+    const n2 = G.noise2;
+    const ridge = n2 ? (n2.ridged(x * .0055, z * .0055, 4, 21) * 58 + n2.fbm(x * .011, z * .011, 4, 7) * 24) : (26 * Math.sin(x * .013 + 1) + 14 * Math.sin(z * .021));
+    y += k * (96 + ridge) + r * (n2 ? n2.ridged(x * .007, z * .007, 3, 41) * 32 : (18 * Math.sin(x * .016) + 11 * Math.sin(x * .037 + z * .02)));
+    return Math.max(SEA - 6, y);
   };
-  {
+  const inside = (x, z) => x > -41 && x < 43 && z > -70 && z < 62;
+  if (G.terrain) {
+    const ter = G.terrain.build({
+      seed: 1985, x0: -480, x1: 480, z0: -460, z1: 380,
+      height: (x, z) => inside(x, z) ? base(z) - 4 : far(x, z),
+      waterY: SEA, snowY: 135, grassColor: '#4a6b42', rockColor: '#56514b', soilColor: '#614d3a', mossColor: '#365430', wetColor: '#1f2326',
+      exclude: inside, name: 'hills'
+    });
+    group.add(ter.group);
+  } else {
     const b = new Batch(), xs = [], zs = []; for (let i = -22; i <= 22; i++) xs.push(Math.sign(i) * (Math.abs(i) < 5 ? Math.abs(i) * 14 : 70 + Math.pow(Math.abs(i) - 5, 1.75) * 5.2)); for (let i = 0; i <= 38; i++) zs.push(i < 8 ? -620 + i * 60 : i < 24 ? -140 + (i - 8) * 14 : 84 + Math.pow(i - 23, 1.7) * 8.5);
     const c1 = C('#4f6d4c'), c2 = C('#7d7a5e'), t = new THREE.Color(), N = K.noise(rnd);
     for (const z of zs) for (const x of xs) { const e = 6, y = far(x, z), a = far(x - e, z) - far(x + e, z), d = far(x, z - e) - far(x, z + e), l = Math.hypot(a, 2 * e, d); t.copy(c1).lerp(c2, N.fbm((x + 900) / 1800, (z + 900) / 1800, 20, 3)); b.v(x, y, z, a / l, 2 * e / l, d / l, 0, 0, t, 1); }
     const n = xs.length; for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, c = a + n; b.i.push(a, c, c + 1, a, c + 1, a + 1); } group.add(b.mesh(K.lam({}), 'hills'));
   }
-  const inside = (x, z) => x > -41 && x < 43 && z > -70 && z < 62;
   { // the town: instanced houses with painted windows and hipped roofs
     const face = (lit) => G.canvasTex(256, 128, (g, w, h) => { const q = G.rng(5); g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, w, h); if (!lit) { const c = g.createLinearGradient(0, 0, 0, h); c.addColorStop(0, 'rgba(60,54,50,.4)'); c.addColorStop(.12, 'rgba(60,54,50,0)'); c.addColorStop(.8, 'rgba(60,54,50,0)'); c.addColorStop(1, 'rgba(60,54,50,.5)'); g.fillStyle = c; g.fillRect(0, 0, w, h); } for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const on = q() < .4, x = 14 + i * 41, y = 20 + j * 54; if (lit) { if (on) { g.fillStyle = q() < .8 ? '#ffb45c' : '#ffe0b0'; g.fillRect(x, y, 20, 28); } } else { g.fillStyle = '#4a6350'; g.fillRect(x - 7, y, 34, 28); g.fillStyle = '#39424d'; g.fillRect(x, y, 20, 28); } } });
     const bg = new THREE.BoxGeometry(1, 1, 1), rb = new Batch(); rb.quad([-.5, 0, .5], [.5, 0, .5], [0, 1, 0], [0, 1, 0], [0, 0, 5, 2.5]); rb.quad([.5, 0, .5], [.5, 0, -.5], [0, 1, 0], [0, 1, 0], [0, 0, 5, 2.5]); rb.quad([.5, 0, -.5], [-.5, 0, -.5], [0, 1, 0], [0, 1, 0], [0, 0, 5, 2.5]); rb.quad([-.5, 0, -.5], [-.5, 0, .5], [0, 1, 0], [0, 1, 0], [0, 0, 5, 2.5]);
@@ -654,17 +665,42 @@ G.worlds.street = () => {
     for (let i = 0; i < 260; i++) place(R(-130, 130), R(-130, 150)); for (let i = 0; i < 420; i++) place(R(-430, 430) , R(-330, 330));
     // hand-placed neighbours that close the gaps in the skyline
     for (const [x, z] of [[-37, 20], [-37, 5], [-36, -12], [-36, -27], [-24, -34], [-22, -50], [22, 12], [24, 24], [38, 14], [40, -2], [40, -18], [26, -22], [20, -32], [36, -34], [22, -50], [-10, -72], [12, -72]]) spots.push([x, far(x, z), z, 1]);
-    const wm = new THREE.InstancedMesh(bg, new THREE.MeshLambertMaterial({ map: face(false), emissive: '#ffffff', emissiveMap: face(true), emissiveIntensity: 1.25 }), spots.length), rm = new THREE.InstancedMesh(rb.geometry(), M.roof, spots.length); wm.name = 'town'; rm.name = 'townroofs';
+    const wm = new THREE.InstancedMesh(bg, new THREE.MeshLambertMaterial({ map: face(false), emissive: '#ffffff', emissiveMap: face(true), emissiveIntensity: 1.5 }), spots.length), rm = new THREE.InstancedMesh(rb.geometry(), M.roof, spots.length); wm.name = 'town'; rm.name = 'townroofs';
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); spots.forEach((o, i) => { const w = R(8, 12), l = R(7, 10), h = (o[3] ? 7.5 : R(5, 9)), ry = o[3] ? (rnd() < .5 ? 0 : 1.571) : R(-.5, .5) + (rnd() < .5 ? 1.571 : 0); q.setFromAxisAngle(up, ry); wm.setMatrixAt(i, m.compose(p.set(o[0], o[1] - 1.5 + h / 2, o[2]), q, s.set(w, h, l))); rm.setMatrixAt(i, m.compose(p.set(o[0], o[1] - 1.5 + h, o[2]), q, s.set(w + .9, 2.1, l + .9))); wm.setColorAt(i, C(pick(wallCols))); });
     wm.frustumCulled = rm.frustumCulled = false; group.add(wm, rm);
   }
-  { // tree clumps between the roofs
+  let spruceGrp = null, grassIm = null;
+  if (G.foliage) {
+    const spSpots = [];
+    for (let i = 0; i < 600 && spSpots.length < 160; i++) {
+      const x = R(-240, 240), z = R(-240, 120);
+      if (inside(x, z)) continue;
+      const y = far(x, z);
+      if (y < SEA + 3) continue;
+      const slope = Math.abs(far(x + 2, z) - far(x - 2, z)) + Math.abs(far(x, z + 2) - far(x, z - 2));
+      if (slope > 3.2) continue;
+      spSpots.push({ x, y: y - 0.1, z, scale: R(0.85, 1.55), rot: rnd() * 6.283, color: pick(['#d9e6c8', '#c8dbb6', '#e4eccf']) });
+    }
+    spruceGrp = G.foliage.spruceInstanced(spSpots, { name: 'madeira-spruce' });
+    group.add(spruceGrp);
+
+    grassIm = G.foliage.grassField(
+      { x0: -140, x1: 140, z0: -140, z1: 90 },
+      far,
+      { count: 10500, seed: 882, waterY: SEA, exclude: inside, name: 'madeira-grass' }
+    );
+    group.add(grassIm);
+  } else {
     const g = new Batch(); g.lobe(rnd, 0, .35, 0, 1, .8, 1, [0, 0, 1, 1], '#ffffff', 6, 3); const L = []; for (let i = 0; i < 1500 && L.length < 620; i++) { const f = rnd() < .45 ? 130 : 420, x = R(-f, f), z = R(-f * .8, f * .6), y = far(x, z); if (y > SEA + 1 && !inside(x, z)) L.push([x, y, z]); }
     const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); im.name = 'groves';
     L.forEach((o, i) => { const k = R(2.4, 5.5); im.setMatrixAt(i, m.compose(p.set(o[0], o[1], o[2]), q.setFromAxisAngle(up, rnd() * 6), s.set(k * R(.8, 1.5), k * R(.7, 1.1), k))); im.setColorAt(i, c.set(pick(['#3f5c38', '#4d6a3d', '#5c7446', '#465f45']))); }); im.frustumCulled = false; group.add(im);
   }
   { const L = []; for (let i = 0; i < 1500; i++) { const x = R(-1, 1) * 900, z = R(-600, 420), y = far(x, z); if (y > SEA + 1 && !inside(x, z) && Math.hypot(x, z) > 110) L.push([x, y + 3.5, z, .4 + rnd() * .8]); } for (let i = 0; i < 9; i++) L.push([R(-260, 260), SEA + 2, R(330, 620), 1.2]); const m = K.points(L, 5.5, '#ffb566', .95, 'citylights', false); group.add(m); }
-  { // the bay: last light on the water
+  let waterPlanar = null;
+  if (G.water) {
+    waterPlanar = G.water.create({ width: 7000, depth: 3400, x: -900, y: SEA, z: 1790, deep: '#0f2534', shallow: '#214b59', skyTop: '#26365f', skyHor: '#e39a6c', sunColor: '#ffb47c', name: 'sea' });
+    group.add(waterPlanar.mesh);
+  } else { // the bay: last light on the water
     const t = G.canvasTex(512, 512, (g, w, h) => { const n = K.noise(rnd), nA = n.row(w, 60), nB = n.row(w, 50); let la, lb; K.px(g, w, h, (u, v, o, x) => { const d = v, f = sm(.0, .8, d), path = Math.exp(-Math.pow((u - .5 + .12 * d) / (.03 + .05 * f), 2)) * (la[x] > .5 - .3 * d ? 1 : .15) * .8, r = (lb[x] - .5) * .06 * (1 - d); const k = clamp(f * .75 + r + path * .6, 0, 1); o[0] = lerp(34, 206, k); o[1] = lerp(62, 140, k); o[2] = lerp(92, 122, k); }, v => { la = nA(v); lb = nB(v); }); });
     const g = new THREE.PlaneGeometry(7000, 3400, 1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t })); m.name = 'sea'; m.position.set(-900, SEA, 1790); group.add(m); }
 
@@ -675,17 +711,21 @@ G.worlds.street = () => {
   group.traverse(o => { o.updateMatrix(); });
 
   const at = (x, z, yaw) => ({ x, y: height(x, z), z, yaw });
+  const setDetail = l => {
+    const k = l === 'low' ? 0.25 : l === 'medium' ? 0.6 : 1.0;
+    if (grassIm) { grassIm.userData.full = grassIm.userData.full || grassIm.count; grassIm.count = Math.round(grassIm.userData.full * k); }
+  };
   return {
-    group, spawn: { x: 0, z: 36, yaw: 0 }, height, bounds: { x0: -32.3, x1: 32, z0: -44.4, z1: 47.2 }, colliders,
+    group, spawn: { x: 0, z: 36, yaw: 0 }, height, bounds: { x0: -32.3, x1: 32, z0: -44.4, z1: 47.2 }, colliders, waterPlanar, setDetail,
     goals: [{ x: 30.6, z: -4.5, yaw: Math.PI / 2, w: 3, h: 2, d: 1 }],
     anchors: { ball: at(.6, 27, 0), home: at(-3.2, 12.62, Math.PI / 2), club: at(3.3, 7.9, -Math.PI / 2), church: at(0, -40.8, 0), viewpoint: at(-19, 45.6, Math.PI), court: at(20, -4.5, -Math.PI / 2), courtgoal: at(29.6, -4.5, -Math.PI / 2), exit: at(12.3, 40, -Math.PI / 2) },
-    sky: { top: '#26365f', horizon: '#e39a6c', bottom: '#5c4a4c', glow: '#ff9a4c', glowDir: [-.62, .08, .78], stars: .18, moon: false },
+    sky: { top: '#26365f', horizon: '#e39a6c', bottom: '#5c4a4c', glow: '#ff9a4c', glowDir: [-.62, .08, .78], stars: .18, moon: false, clouds: .55 },
     light: { sun: 1.15, sunColor: '#ffb47c', sunDir: [-.62, .42, .66], hemi: .92, hemiSky: '#a3add0', hemiGround: '#7d6757', exposure: 1.12, fog: '#b98672', fogDensity: .0016 },
     update(dt, t) {
       if (G.reduced) return; const a = wp.array;
       for (let i = 0, n = wp.count; i < n; i++) { const d = wTop[i], k = d * d * .1 + d * .04; a[i * 3] = wBase[i * 3] + Math.sin(t * 1.3 + wBase[i * 3] * .9) * k * .5; a[i * 3 + 2] = wBase[i * 3 + 2] + Math.sin(t * 1.7 + wBase[i * 3] * 1.7 + wBase[i * 3 + 2]) * k; } wp.needsUpdate = true;
     },
-    dispose() { K.dispose(group); }
+    dispose() { if (waterPlanar) waterPlanar.dispose(); K.dispose(group); }
   };
 };
 })();

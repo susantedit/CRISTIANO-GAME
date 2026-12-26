@@ -171,7 +171,26 @@ G.worlds.training = () => {
     const xs = []; for (let i = -20; i <= 20; i++) xs.push(Math.sign(i) * Math.pow(Math.abs(i) / 20, 2.1) * 1250); const a1 = C('#8c9a5a'), a2 = C('#b9a768'), a3 = C('#6f8450'), t = new THREE.Color(); for (const z of xs) for (const x of xs) { const e = 8, a = hh(x - e, z) - hh(x + e, z), d = hh(x, z - e) - hh(x, z + e), l = Math.hypot(a, 2 * e, d), n = N(x / 2600 + .5, z / 2600 + .5, 28); t.copy(a1).lerp(n > .5 ? a2 : a3, Math.abs(n - .5) * 2); b.v(x, hh(x, z), z, a / l, 2 * e / l, d / l, 0, 0, t, 1); } const n = xs.length; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, c = a + n; b.i.push(a, c, c + 1, a, c + 1, a + 1); } group.add(b.mesh(K.lam({}), 'plain'));
     const g = new Batch(); g.lobe(rnd, 0, 2.9, 0, 2.2, 1.6, 2.2, [0, 0, 1, 1], '#ffffff', 7, 4); g.lobe(rnd, 1.5, 2.4, .6, 1.4, 1.1, 1.4, [0, 0, 1, 1], '#ffffff', 6, 3); g.rod([0, -.5, 0], [0, 2, 0], .28, '#6b5a48', { sides: 4 }); const L = []; for (let i = 0; i < 900 && L.length < 330; i++) { const x = R(-420, 420), z = R(-420, 420), d = Math.hypot(x, z); if (Math.max(Math.abs(x), Math.abs(z)) < 84 || N(x / 900 + .5, z / 900 + .5, 16) < .46) continue; L.push([x, hh(x, z), z, R(1, 1.9)]); }
     const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length), c = new THREE.Color(); im.name = 'fartrees'; im.frustumCulled = false; L.forEach((o, i) => { im.setMatrixAt(i, mt.compose(pv.set(o[0], o[1], o[2]), q.setFromAxisAngle(up, rnd() * 6), sv.set(o[3], o[3] * R(.85, 1.15), o[3]))); im.setColorAt(i, c.set(pick(['#5c7244', '#6d8350', '#7b8d58', '#546b42']))); }); group.add(im);
+    if (G.foliage) {
+      const spSpots = [];
+      for (let i = 0; i < 320 && spSpots.length < 90; i++) {
+        const x = R(-240, 240), z = R(-240, 240);
+        if (Math.abs(x) < 52 && Math.abs(z) < 52) continue;
+        spSpots.push({ x, y: hh(x, z) - 0.1, z, scale: R(0.9, 1.45), rot: rnd() * 6.283, color: pick(['#d9e6c8', '#cbe0b7']) });
+      }
+      group.add(G.foliage.spruceInstanced(spSpots, { name: 'training-spruce' }));
+    }
     const ct = G.canvasTex(512, 256, (g, W, H) => K.px(g, W, H, (u, v, o) => { const e = Math.max(0, 1 - Math.hypot((u - .5) * 2.1, (v - .55) * 2.5)), f = N.fbm(u, v, 5, 5); o[0] = 255; o[1] = 252; o[2] = 246; o[3] = 215 * sm(.42, .95, e * .75 + f * .62); })), cb = new Batch(); for (const [a, y, w, h] of [[-.5, 260, 520, 120], [.35, 330, 620, 130], [1.3, 240, 480, 90], [2.4, 300, 560, 120], [3.6, 250, 520, 100], [4.6, 320, 600, 130]]) { const d = 1050, x = Math.sin(a) * d, z = -Math.cos(a) * d, ux = Math.cos(a) * w * .8, uz = Math.sin(a) * w * .8; cb.quad([x - ux, y - h * .8, z - uz], [x + ux, y - h * .8, z + uz], [x + ux, y + h * .8, z + uz], [x - ux, y + h * .8, z - uz], [0, 0, 1, 1]); } const cm = cb.mesh(new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, fog: false, opacity: .8, side: THREE.DoubleSide }), 'clouds'); cm.renderOrder = -1; cm.frustumCulled = false; group.add(cm);
+  }
+
+  let grassEdge = null;
+  if (G.foliage) {
+    grassEdge = G.foliage.grassField(
+      { x0: -60, x1: 60, z0: -40, z1: 48 },
+      () => 0,
+      { count: 10000, seed: 2003, exclude: (x, z) => (x > -34 && x < 34 && z > -24 && z < 34) || (x > 37.5 && x < 42.5) || (z < -25.5), name: 'training-grass' }
+    );
+    group.add(grassEdge);
   }
 
   /* ---------- assemble ---------- */
@@ -179,8 +198,9 @@ G.worlds.training = () => {
   group.add(K.lines(net, '#ffffff', .6, 'net'), K.lines(nets2, '#dfe6e0', .16, 'ballstop'));
 
   const at = (x, z, yaw) => ({ x, y: 0, z, yaw });
+  const setDetail = l => { if (grassEdge) { grassEdge.userData.full = grassEdge.userData.full || grassEdge.count; grassEdge.count = Math.round(grassEdge.userData.full * (l === 'low' ? .2 : l === 'medium' ? .6 : 1)); } };
   return {
-    group, spawn: { x: 39.6, z: 38, yaw: .72 }, height, bounds: { x0: -44.2, x1: 46.4, z0: -33.2, z1: 46.4 }, colliders, goals, cones,
+    group, spawn: { x: 39.6, z: 38, yaw: .72 }, height, bounds: { x0: -44.2, x1: 46.4, z0: -33.2, z1: 46.4 }, colliders, goals, cones, setDetail,
     anchors: { gate: at(40, 43.6, Math.PI), building: at(2, -29.2, 0), dorm: at(-41.4, -7.5, Math.PI / 2), noticeboard: at(19.4, -28, 0), slalomStart: at(-12.5, 29, -Math.PI / 2), slalomEnd: at(12.5, 29, -Math.PI / 2), shoot: at(12.5, 0, -Math.PI / 2), pitch: at(0, 0, 0), exit: at(43.6, -17, -Math.PI / 2) },
     sky: { top: '#4a8bcf', horizon: '#d3e2e8', bottom: '#b9c0a6', glow: '#ffdca0', glowDir: [.62, .3, .5], stars: 0, moon: false },
     light: { sun: 1.6, sunColor: '#ffecd0', sunDir: [.62, .55, .52], hemi: .8, hemiSky: '#c9def0', hemiGround: '#8f8c6c', exposure: 1.0, fog: '#cfdde2', fogDensity: .0017 },

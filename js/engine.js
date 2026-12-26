@@ -76,18 +76,19 @@ G.env = (() => {
 /* ---------- sky ---------- */
 const skyG = new THREE.Group(); scene.add(skyG);
 const col = h => new THREE.Color(h);
-const skyU = { top: { value: col('#0b1730') }, hor: { value: col('#c66a3c') }, bot: { value: col('#0a0f18') }, gcol: { value: col('#000') }, gdir: { value: V(0, .1, 1) }, cloud: { value: 0 } };
+const skyU = { top: { value: col('#0b1730') }, hor: { value: col('#c66a3c') }, bot: { value: col('#0a0f18') }, gcol: { value: col('#000') }, gdir: { value: V(0, .1, 1) }, cloud: { value: 0 }, time: (G._uTime = G._uTime || { value: 0 }) };
 const dome = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `uniform vec3 top,hor,bot,gcol,gdir; uniform float cloud; varying vec3 vP;
+  fragmentShader: `uniform vec3 top,hor,bot,gcol,gdir; uniform float cloud, time; varying vec3 vP;
     float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     void main(){ vec3 d=normalize(vP); float h=d.y;
       vec3 c=h>0.?mix(hor,top,pow(smoothstep(0.,.62,h),.75)):mix(hor,bot,smoothstep(0.,.1,-h));
-      c+=gcol*pow(max(dot(d,normalize(gdir)),0.),6.)*(1.-smoothstep(0.,.6,abs(h)));
-      if(h>.02){ vec2 q=d.xz/(h+.18)*1.6; float n=ns(q)*.5+ns(q*2.1+7.)*.27+ns(q*4.3)*.15+ns(q*8.7)*.08;
-        float m=smoothstep(.5,.78,n)*smoothstep(.02,.25,h); c=mix(c,mix(hor,vec3(1.),.45)+gcol*.3,m*cloud); }
+      float mu=max(dot(d,normalize(gdir)),0.);
+      c+=gcol*(pow(mu,6.)*.7+pow(mu,64.)*.9)*(1.-smoothstep(0.,.65,abs(h)));
+      if(h>.02){ vec2 q=d.xz/(h+.18)*1.5+vec2(time*.004,time*.002); float n=ns(q)*.5+ns(q*2.1+7.)*.27+ns(q*4.3)*.15+ns(q*8.7)*.08;
+        float m=smoothstep(.48,.78,n)*smoothstep(.02,.25,h); c=mix(c,mix(hor,vec3(1.),.48)+gcol*(.25+.35*pow(mu,4.)),m*cloud); }
       gl_FragColor=linearToOutputTexel(vec4(c,1.)); }`
 }));
 dome.renderOrder = -3; dome.frustumCulled = false; skyG.add(dome);
@@ -105,7 +106,32 @@ const sun = new THREE.DirectionalLight('#ffffff', 1); scene.add(sun, sun.target)
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0012; sun.shadow.normalBias = .03;
 Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 70 });
 const sunDir = V(.4, 1, .3).normalize();
+G._uSunDir = G._uSunDir || { value: sunDir.clone() };
 G.sun = sun; G.hemi = hemi;
+
+const fpsHud = document.createElement('div');
+fpsHud.style.cssText = 'position:fixed;left:16px;bottom:14px;z-index:35;padding:4px 8px;background:rgba(12,13,16,.78);color:#e6e2d8;font:600 12px/1.3 monospace;pointer-events:none;border:1px solid #2e3136';
+fpsHud.hidden = !(G.gfx && G.gfx.showFpsFlag);
+document.body.appendChild(fpsHud);
+if (G.gfx) G.gfx._hud = fpsHud;
+
+G._applyGfx = (lvl, cfg) => {
+  ratio = Math.min(window.devicePixelRatio || 1, cfg.maxPixelRatio || 1.5) * (cfg.scale || 1);
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.type = cfg.softShadow ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  const maxTex = renderer.capabilities.maxTextureSize || 2048;
+  const sz = Math.min(cfg.shadowSize || 1024, maxTex);
+  if (sun.shadow.mapSize.x !== sz) {
+    sun.shadow.mapSize.set(sz, sz);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  const r = cfg.shadowRange || 14;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 });
+  sun.shadow.camera.updateProjectionMatrix();
+  if (!cfg.bloom && G.post && G.post.dispose) G.post.dispose();
+};
+if (G.gfx) G._applyGfx(G.gfx.level, G.gfx.cfg);
 
 function applyLook(w) {
   const s = w.sky || {}, l = w.light || {};
@@ -511,15 +537,28 @@ G.step = (dt, draw = true) => {
     updateCam(dt); drawBall();
   }
   skyG.position.copy(camera.position);
-  sun.target.position.set(P.x, P.y, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 35);
+  if (G._uTime) G._uTime.value = G.time;
+  if (G._uSunDir) G._uSunDir.value.copy(sunDir);
+  // Texel-snap directional shadow camera to prevent shadow shimmer
+  const shCam = sun.shadow.camera, span = (shCam.right - shCam.left) / (sun.shadow.mapSize.x || 1024);
+  const tx = Math.round(P.x / span) * span, tz = Math.round(P.z / span) * span;
+  sun.target.position.set(tx, P.y, tz); sun.position.copy(sun.target.position).addScaledVector(sunDir, 42);
   const gy = world.height(P.x, P.z); pblob.position.set(P.x, gy + .015, P.z); pblob.scale.setScalar(Math.max(.4, 1 - (P.y - gy) * .4) * (sun.castShadow ? .75 : 1)); pblob.visible = !!P.ch && P.ch.group.visible;
-  if (draw) renderer.render(scene, camera);
+  if (draw) {
+    if (world.waterPlanar && world.waterPlanar.renderReflection) world.waterPlanar.renderReflection(renderer, scene, camera);
+    if (G.gfx && G.gfx.cfg.bloom && G.post) G.post.render(renderer, scene, camera);
+    else renderer.render(scene, camera);
+    if (fpsHud && !fpsHud.hidden) fpsHud.textContent = `${Math.round(fps)} fps | ${G.gfx ? G.gfx.level : G.quality} | ${renderer.info.render.calls} calls`;
+  }
 };
-let last = 0;
+let last = 0, acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (document.hidden) { last = now; return; }
-  const d = Math.min(.1, (now - last) / 1000 || 0); if (!G.manual) { tune((now - last) / 1000); G.step(d); } last = now;
+  const raw = (now - last) / 1000 || 0;
+  const cap = G.gfx && G.gfx.targetFps;
+  if (cap > 0 && raw < 1 / cap - 0.002) return;
+  const d = Math.min(.1, raw); if (!G.manual) { tune(raw); G.step(d); } last = now;
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; cam.fov = camera.aspect < .8 ? 72 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
