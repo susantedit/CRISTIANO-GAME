@@ -694,6 +694,35 @@ const def = (name, o, ...sets) => { o.sets = sets.map(compile); o.dur = o.dur ||
     [1.50, { rx: .85, sx: -.45, nx: -.15, RTx: 1.35, RK: 1.95, LTx: 1.30, LK: 1.90, G: 1, F: 0, Ax: -.55, Az: .45, Ae: .15 }],
     [1.90, { rx: -.42, sx: -.38, nx: .30, RTx: 1.60, RK: 2.10, LTx: 1.55, LK: 1.85, Ax: .75, Az: .3, Ae: .5 }],
     [2.30, { rx: -.42, sx: -.15, nx: .1, Tx: .95, K: 1.05, Ax: .3 }], [2.85, 'rest']]);
+  // Ramos-inspired tackles: slide, scissor, standing block, shoulder barge
+  def('tackle-slide', { contact: .24, lock: .72, in: .08, out: .25, move: true }, [
+    [0, {}],
+    [.12, { rx: .35, sx: .08, nx: -.22, RTx: .75, RK: .65, LTx: .45, LK: 1.15, RAx: -.4, RAz: .55, LAx: .55, LAz: .45 }],
+    [.28, { rx: .98, sx: .14, nx: -.35, RTx: 1.48, RK: .10, RF: .45, LTx: 1.25, LK: 1.85, RAx: -.55, RAz: 1.05, LAx: .65, LAz: .85 }],
+    [.58, { rx: .92, sx: .10, nx: -.30, RTx: 1.38, RK: .16, LTx: 1.18, LK: 1.75, RAx: -.35, RAz: .90, LAx: .45, LAz: .70 }],
+    [.98, 'rest']
+  ]);
+  def('tackle-scissor', { contact: .26, lock: .82, in: .08, out: .25, move: true }, [
+    [0, {}],
+    [.12, { rx: .45, ry: .35, sy: -.25, RTx: .95, RK: .55, LTx: .55, LK: .85, RAz: .85, LAz: .85 }],
+    [.28, { rx: 1.08, ry: .62, sy: -.42, nx: -.30, RTx: 1.56, RK: .18, RF: .5, LTx: 1.35, LK: .38, LF: .4, RAx: -.5, RAz: 1.15, LAx: .45, LAz: 1.10 }],
+    [.62, { rx: .88, ry: .45, sy: -.25, RTx: 1.25, RK: .45, LTx: 1.10, LK: .85, RAz: .85, LAz: .85 }],
+    [1.08, 'rest']
+  ]);
+  def('tackle-stand', { contact: .18, lock: .48, in: .07, out: .2, plant: [.06, .34] }, [
+    [0, {}],
+    [.18, { rx: -.28, sx: -.12, sy: .18, nx: .12, RTx: 1.18, RK: .16, RF: .35, LTx: -.38, LK: .55, RAx: -.45, RAz: .55, LAx: .65, LAz: .45 }],
+    [.36, { rx: -.20, sx: -.08, RTx: .85, RK: .35, LTx: -.22, LK: .35 }],
+    [.68, 'rest']
+  ]);
+  def('tackle-barge', { contact: .20, lock: .52, in: .08, out: .22, move: true }, [
+    [0, {}],
+    [.16, { rx: -.22, rz: .34, sy: -.38, sz: .26, nx: .16, Tx: .45, K: .65, RAx: .32, RAz: .18, RAe: 1.45, LAx: -.28, LAz: .42, LAe: .85 }],
+    [.38, { rx: -.18, rz: .28, sy: -.28, sz: .20, Tx: .30, K: .45, RAx: .25, RAe: 1.35 }],
+    [.74, 'rest']
+  ]);
+  ACT.tackle = ACT['tackle-slide'];
+  G.TACKLES = ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge'];
 }
 
 /* ------------------------------------------------------------------ gait, keyed by ground speed */
@@ -870,7 +899,7 @@ G.makeCharacter = function (opts) {
       hand.position.set(hx, hy, hz); hand.quaternion.set(gq[0], gq[1], gq[2], gq[3]).slerp(IDQ, .6);
     },
     act(name, o) {
-      o = o || {}; const A = name === 'celebrate' ? ACT[o.kind] || ACT.leap : ACT[name]; if (!A) return 0;
+      o = o || {}; const A = name === 'celebrate' ? ACT[o.kind] || ACT.leap : name === 'tackle' && o.kind ? ACT[o.kind] || ACT['tackle-slide'] : ACT[name]; if (!A) return 0;
       if (act) { snap.set(out); snapW = 1; }
       act = A; at = 0; actW = 0; planted = false; mirror = false; blendB = blendC = 0; reach = 1; hold = A.holdAt ? max(0, o.hold || 0) : 0; airK = 1;
       if (name === 'kick') { blendB = clamp(o.power === undefined ? .6 : o.power, 0, 1); mirror = !!o.left; }

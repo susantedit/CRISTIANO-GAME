@@ -275,7 +275,7 @@ function refresh() {
   const tot = ch.memories.length, got = ch.memories.filter(m => memDone(m.id)).length; $('#count').textContent = tot && !inRoom ? `${got} of ${tot} story boards read` : '';
 }
 let keysT = 45; // the key list leaves after the first minute; the pause screen keeps it
-const DESK = [['WASD', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['F', 'Hold to shoot'], ['E', 'Interact'], ['R', 'Get the ball'], ['C', 'Celebrate']];
+const DESK = [['WASD', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['F', 'Hold to shoot'], ['1-4', 'Tackles'], ['E', 'Interact'], ['R', 'Get the ball'], ['C', 'Celebrate']];
 $('#keys').innerHTML = DESK.map(([k, t]) => `<span><kbd>${k}</kbd></span><span>${t}</span>`).join('');
 function begin(pos) {
   G.cam.override = null; P.frozen = false; const at0 = pos || G.world.spawn; G.placePlayer(at0.x, at0.z, at0.yaw); setMode('play'); refresh(); hint(free ? 'Free roam. Go where you like. Three gold balls are hidden here.' : pos ? 'Welcome back. Carry on where you left off.' : ch.start, 7); G.canvasFocus && G.canvasFocus(); $('#gl').focus({ preventScroll: true });
@@ -445,6 +445,7 @@ function tick(dt) {
   // shooting display
   const close = B.on && Math.hypot(B.p.x - P.x, B.p.z - P.z) < 2.4 && !inRoom; G.kick.aimed = close && !!G.challenge && G.challenge.def.kind !== 'dribble'; if (keysT > 0) { keysT -= dt; if (keysT <= 0) $('#keys').hidden = true; } aim.classList.toggle('on', close || !!(G.challenge && G.challenge.def.kind === 'cross')); pw.classList.toggle('on', G.kick.on); if (G.kick.on) { pb.style.transform = `scaleX(${G.kick.load})`; pw.classList.toggle('hot', G.kick.load > .8); }
   if (G.take('celebrate') && !P.ch.busy && P.grounded) { const kind = nextParty(); if (G.celebrate && ch.bed === 'stadium' && !G.challenge) G.celebrate({ world: G.world, scorer: P.ch, mates: [], kind }); else P.ch.act('celebrate', { kind }); G.world.cheer && G.world.cheer(.6); }
+  for (const tk of (G.TACKLES || ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge'])) { if (G.take(tk)) G.doTackle && G.doTackle(tk); }
   if (!free && !inRoom && !G.challenge && (posT += dt) > 5) { posT = 0; if (P.grounded) { save.pos = { id: ch.id, x: +P.x.toFixed(2), z: +P.z.toFixed(2), yaw: +P.yaw.toFixed(2) }; store(); } }
   if (G.challenge) { act.hidden = true; mk.hidden = true; G.take('interact'); return; }
   if (G.take('reset') && B.on) { const f = 1.2; G.putBall(P.x - Math.sin(P.yaw) * f, P.z - Math.cos(P.yaw) * f); }
@@ -519,7 +520,7 @@ function drawMenu() {
   const items = [can && ['Continue: ' + CH[next].title, () => play(next, !!pos || (next === i && save.done.includes(CH[i].id)), { pos })], [can ? 'Story from the beginning' : 'Start the story', () => play(0)], ['Free roam', () => roam(toMenuNow)], ['Chapters', () => chapters(toMenuNow)], LIFE.timeline.length && ['His life, year by year', () => years(toMenuNow)], ['Trophy room', () => play(CH.findIndex(c => c.id === 'museum'), true)], ['Settings', () => settings(toMenuNow)], ['Credits', creditsPage]].filter(Boolean);
   nav.innerHTML = ''; items.forEach(([t, f], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (!k) b.className = 'first'; b.addEventListener('click', () => { startSound(); Snd.on && Snd.ui(); f(); }); nav.append(b); }); nav.firstChild.focus({ preventScroll: true });
 }
-$$('#pads button').forEach(b => G.bindTouch(b, b.dataset.t)); act.addEventListener('click', () => { if (near && mode === 'play') interact(near); });
+$$('#pads button, #tackles button').forEach(b => G.bindTouch(b, b.dataset.t)); act.addEventListener('click', () => { if (near && mode === 'play') interact(near); });
 
 /* ---------- start ---------- */
 (async () => {

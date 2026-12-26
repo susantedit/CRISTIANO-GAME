@@ -166,6 +166,10 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyX') inp.walk = !inp.walk;
   if (e.code === 'KeyF') { inp.shoot = true; hit('tap'); }
   if (e.code === 'KeyQ') { cam.yaw = P.yaw; cam.pitch = -.14; }
+  if (e.code === 'Digit1') hit('tackle-slide');
+  if (e.code === 'Digit2') hit('tackle-scissor');
+  if (e.code === 'Digit3') hit('tackle-stand');
+  if (e.code === 'Digit4') hit('tackle-barge');
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyF') inp.shoot = false; });
 addEventListener('blur', () => G.clearInput());
@@ -249,7 +253,13 @@ function movePlayer(dt) {
   const mag = Math.min(1, Math.hypot(ix, iz)), small = P.ch && P.ch.height < 1.5 ? .82 : 1;
   const top = (inp.walk ? 1.7 : inp.sprint ? 7.6 : 4.3) * small * (P.has && inp.sprint ? .9 : 1);
   const k = P.grounded ? (mag > .05 ? 9 : 11) : 1.6;
-  P.vx = damp(P.vx, ix * top, k, dt); P.vz = damp(P.vz, iz * top, k, dt);
+  if (P.ch && P.ch.move > 0 && P.grounded) {
+    const mv = P.ch.move * 1.15;
+    P.vx = damp(P.vx, -Math.sin(P.yaw) * mv, 14, dt);
+    P.vz = damp(P.vz, -Math.cos(P.yaw) * mv, 14, dt);
+  } else {
+    P.vx = damp(P.vx, ix * top, k, dt); P.vz = damp(P.vz, iz * top, k, dt);
+  }
   const sp = Math.hypot(P.vx, P.vz), old = P.yaw;
   if (P.face !== null) P.yaw += angDiff(P.yaw, P.face) * (1 - Math.exp(-12 * dt));
   else if (sp > .3 && mag > .05) P.yaw += angDiff(P.yaw, Math.atan2(-P.vx, -P.vz)) * (1 - Math.exp(-(inp.sprint ? 9 : 12) * dt));
@@ -563,6 +573,38 @@ function frame(now) {
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; cam.fov = camera.aspect < .8 ? 72 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 G.sfx = (n, ...a) => { const s = window.Snd; if (s && s.on && s[n]) s[n](...a); };
+G.doTackle = kind => {
+  if (!P.ch || P.ch.busy || !P.grounded) return false;
+  const spec = {
+    'tackle-slide': { reach: 2.35, drive: 7.5, label: 'Slide tackle!' },
+    'tackle-scissor': { reach: 2.65, drive: 9.0, label: 'Ramos scissor!' },
+    'tackle-stand': { reach: 1.75, drive: 5.2, label: 'Standing block!' },
+    'tackle-barge': { reach: 1.85, drive: 6.4, label: 'Shoulder barge!' }
+  }[kind];
+  if (!spec) return false;
+  P.ch.act(kind);
+  G.sfx('kick', .45);
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  if (B.on) {
+    const bd = Math.hypot(B.p.x - P.x, B.p.z - P.z);
+    if (bd < spec.reach && B.p.y < 1.1) {
+      B.v.set(fx * spec.drive, 1.4, fz * spec.drive);
+      B.cool = .35;
+      P.has = false;
+      G.sfx('kick', .65);
+      cam.shake = .025;
+    }
+  }
+  for (const d of dyn) {
+    if (!d.soft) continue;
+    const dd = Math.hypot(d.x - P.x, d.z - P.z);
+    if (dd < spec.reach) {
+      d.x += fx * 1.1; d.z += fz * 1.1;
+    }
+  }
+  if (G.ui && G.ui.flash) G.ui.flash(spec.label);
+  return true;
+};
 G.stats = () => ({ fps: Math.round(fps), ratio, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); G.onLost && G.onLost(); });
 requestAnimationFrame(frame);
