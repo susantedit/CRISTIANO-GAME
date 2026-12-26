@@ -163,9 +163,9 @@ const museum = () => G.worlds.gallery({
   theme: 'goat',
   exhibits: [
     ...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: museumKit(a.id) })),
-    { id: 'rivalry-screen', kind: 'screen', tag: 'THE RIVALRY', label: 'RONALDO VS MESSI', score: '36 Matches · 11 CR7 Wins · 23 Goals' },
+    { id: 'rivalry-screen', kind: 'screen', wall: 'right', tag: 'THE RIVALRY', label: 'RONALDO VS MESSI', score: '36 Matches · 11 CR7 Wins · 23 Goals' },
     ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', tag: m.comp, label: m.title, score: `${m.score} · ${m.date}` })),
-    ...(story.museum.moments || []).map(m => ({ id: m.id, kind: 'photo', label: `${m.title} (${m.date})`, url: m.url })),
+    ...(story.museum.moments || []).map(m => ({ id: m.id, kind: 'photo', wall: /mom-media-bias|mom-rivalry-frame/.test(m.id) ? 'right' : undefined, label: `${m.title} (${m.date})`, url: m.url })),
     ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))
   ]
 });

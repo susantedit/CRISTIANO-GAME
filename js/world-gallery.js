@@ -197,8 +197,13 @@ G.worlds.gallery = (opts = {}) => {
 
   /* ---------- layout ---------- */
   const star = T.layout === 'wave' && things.length > 2 ? things[things.length - 1] : null, line = star ? things.slice(0, -1) : things, n = line.length;
-  const step = T.layout === 'stagger' ? 2.9 : 4.2, rows = T.layout === 'stagger' ? n : Math.ceil(n / 2), perSide = Math.ceil(walls.length / 2);
-  const L = Math.max(32, FIRST + Math.max(rows, 1) * step + (star ? 8.5 : 4.5), FIRST + perSide * 3.8 + 4), Z0 = L / 2; // entrance wall at +Z0, exit wall at -Z0
+  const rightFixed = walls.filter(e => e.wall === 'right');
+  const leftFixed = walls.filter(e => e.wall === 'left');
+  const flexWalls = walls.filter(e => e.wall !== 'right' && e.wall !== 'left');
+  const leftList = [...leftFixed], rightList = [...rightFixed];
+  flexWalls.forEach(e => { (leftList.length <= rightList.length ? leftList : rightList).push(e); });
+  const maxSide = Math.max(leftList.length, rightList.length, 1);
+  const L = Math.max(32, FIRST + Math.max(rows, 1) * step + (star ? 8.5 : 4.5), FIRST + maxSide * 3.8 + 4), Z0 = L / 2; // entrance wall at +Z0, exit wall at -Z0
   const spare = L - FIRST - (star ? 8.5 : 4.5), dz = rows > 1 ? Math.min(step * 1.35, spare / rows) : step;
   const spots = []; // {x, z, fx, fz} exhibits with their front direction
   line.forEach((e, i) => {
@@ -213,7 +218,11 @@ G.worlds.gallery = (opts = {}) => {
     spots.push({ e: { id: 'statue-l', kind: 'statue', label: 'Cristiano Ronaldo' }, x: -4.8, z: Z0 - 5.2, fx: .6, fz: .8 });
     spots.push({ e: { id: 'statue-r', kind: 'statue', label: 'The Legacy' }, x: 4.8, z: Z0 - 5.2, fx: -.6, fz: .8 });
   }
-  const pics = walls.map((e, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, cnt = perSide, gap = Math.min(5.2, (L - FIRST - 3.5) / Math.max(1, cnt)); return { e, s, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) }; });
+  const gap = Math.min(5.2, (L - FIRST - 3.5) / maxSide);
+  const pics = [
+    ...leftList.map((e, r) => ({ e, s: -1, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) })),
+    ...rightList.map((e, r) => ({ e, s: 1, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) }))
+  ];
 
   /* ---------- baked light ---------- */
   const amb = .3, soft = C(T.soft), warm = C('#ffe9c8');
