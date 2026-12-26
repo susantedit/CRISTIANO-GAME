@@ -760,7 +760,31 @@ G.makeCharacter = function (opts) {
   PARENT.forEach((p, i) => { if (p >= 0) bones[p].add(bones[i]); });
   bones[ARM].rotation.z = BIND; bones[ARM + 5].rotation.z = -BIND;
   let tex = getKit(kit);
-  const mat = new THREE.MeshLambertMaterial({ map: tex.tex, vertexColors: true });
+  const usePbr = !G.gfx || G.gfx.level !== 'low';
+  const mat = usePbr
+    ? new THREE.MeshStandardMaterial({ map: tex.tex, vertexColors: true, roughness: .72, metalness: .04, envMap: G.env, envMapIntensity: .42 })
+    : new THREE.MeshLambertMaterial({ map: tex.tex, vertexColors: true });
+  if (usePbr) {
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uSunDir = G._uSunDir || (G._uSunDir = { value: new THREE.Vector3(.4, 1, .3).normalize() });
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vChWorld;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvChWorld = worldPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;\nvarying vec3 vChWorld;')
+        .replace('#include <dithering_fragment>', `
+vec3 chV = normalize(cameraPosition - vChWorld);
+vec3 chL = normalize(uSunDir);
+float rim = pow(1.0 - max(dot(normal, chV), 0.0), 3.2);
+float back = pow(clamp(dot(chV, -chL), 0.0, 1.0), 2.5);
+// Warm skin/fabric subsurface wrap + subtle Fresnel rim light
+float warmMask = smoothstep(0.05, 0.35, diffuseColor.r - diffuseColor.b * 0.6);
+gl_FragColor.rgb += diffuseColor.rgb * vec3(1.0, 0.58, 0.38) * (back * 0.28 + 0.08) * warmMask;
+gl_FragColor.rgb += vec3(0.95, 0.88, 0.78) * rim * 0.14;
+#include <dithering_fragment>`);
+    };
+    mat.customProgramCacheKey = () => 'char_pbr_sss_v1';
+  }
   const mesh = new THREE.SkinnedMesh(geoOf(kit), mat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.frustumCulled = false;
   mesh.add(bones[0]); group.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   const hand = new THREE.Object3D(); hand.name = 'hand'; group.add(hand);

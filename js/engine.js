@@ -306,12 +306,28 @@ const B = G.ball = { p: V(0, BR, 0), v: V(), spin: 0, on: false, dribble: true, 
     }
     g.putImageData(im, 0, 0);
   });
-  B.mesh = new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 18), new THREE.MeshStandardMaterial({ map: tex, roughness: .45, envMap: G.env, envMapIntensity: .35 }));
+  const bump = G.canvasTex(512, 256, (g, W, H) => {
+    const im = g.createImageData(W, H), d = im.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const th = (y + .5) / H * Math.PI, ph = (x + .5) / W * Math.PI * 2, dx = -Math.cos(ph) * Math.sin(th), dy = Math.cos(th), dz = Math.sin(ph) * Math.sin(th);
+      let a = -2, b = -2; for (const [c] of cs) { const q = c.x * dx + c.y * dy + c.z * dz; if (q > a) { b = a; a = q; } else if (q > b) b = q; }
+      const seam = a - b < .016 ? 40 : 215 + ((x * 17 + y * 31) & 15), k = (y * W + x) * 4; d[k] = d[k + 1] = d[k + 2] = seam; d[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  }, { srgb: false });
+  B.mesh = new THREE.Mesh(new THREE.SphereGeometry(BR, 28, 18), new THREE.MeshStandardMaterial({ map: tex, bumpMap: bump, bumpScale: .008, roughness: .38, metalness: .04, envMap: G.env, envMapIntensity: .55 }));
   B.mesh.castShadow = true; scene.add(B.mesh);
 }
 const blobMat = () => new THREE.MeshBasicMaterial({ map: G.canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false });
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(.42, .42).rotateX(-Math.PI / 2), blobMat()); scene.add(blob);
 const pblob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), blob.material); scene.add(pblob);
+const dust = (() => {
+  const N = 220, r = G.rng(44), a = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { a[i * 3] = (r() - .5) * 28; a[i * 3 + 1] = .4 + r() * 7; a[i * 3 + 2] = (r() - .5) * 28; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ map: G.glowTex, color: '#ffe8c2', size: .09, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.frustumCulled = false; scene.add(m); return m;
+})();
 const trail = (() => { // short light streak behind a hard shot
   const n = 14, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   const m = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); m.frustumCulled = false; scene.add(m); return { m, n };
@@ -555,6 +571,7 @@ G.step = (dt, draw = true) => {
   const tx = Math.round(P.x / span) * span, tz = Math.round(P.z / span) * span;
   sun.target.position.set(tx, P.y, tz); sun.position.copy(sun.target.position).addScaledVector(sunDir, 42);
   const gy = world.height(P.x, P.z); pblob.position.set(P.x, gy + .015, P.z); pblob.scale.setScalar(Math.max(.4, 1 - (P.y - gy) * .4) * (sun.castShadow ? .75 : 1)); pblob.visible = !!P.ch && P.ch.group.visible;
+  if (dust) { dust.visible = (!G.gfx || G.gfx.level !== 'low') && !G.reduced; if (dust.visible) { dust.position.set(P.x, P.y, P.z); dust.rotation.y = G.time * .02; } }
   if (draw) {
     if (world.waterPlanar && world.waterPlanar.renderReflection) world.waterPlanar.renderReflection(renderer, scene, camera);
     if (G.gfx && G.gfx.cfg.bloom && G.post) G.post.render(renderer, scene, camera);
