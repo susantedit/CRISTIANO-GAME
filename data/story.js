@@ -381,7 +381,9 @@
         { id: 'mom-sochi', title: '88th-Minute Free Kick vs Spain', date: '15 June 2018', url: 'assets/img/portugal/spain-2018.jpg', text: 'Curled a last-gasp free kick into the top corner to complete a World Cup hat-trick against Spain.' },
         { id: 'mom-turin', title: '2019 Comeback Hat-Trick in Turin', date: '12 March 2019', url: 'assets/img/juventus/atletico-2019.jpg', text: 'Scored all three goals as Juventus overturned a 2-0 deficit against Atlético Madrid.' },
         { id: 'mom-arab', title: 'Arab Club Champions Cup Final Brace', date: '12 August 2023', url: 'assets/img/nassr/arab-cup-2023.jpg', text: 'Scored twice for 10-man Al Nassr to win the 2023 Arab Club Champions Cup in extra time.' },
-        { id: 'mom-funchal', title: 'Funchal Statue & Island Roots', date: '21 December 2014', url: 'assets/img/madeira/funchal-statue.jpg', text: 'Bronze statue unveiled in his hometown of Funchal, Madeira.' }
+        { id: 'mom-funchal', title: 'Funchal Statue & Island Roots', date: '21 December 2014', url: 'assets/img/madeira/funchal-statue.jpg', text: 'Bronze statue unveiled in his hometown of Funchal, Madeira.' },
+        { id: 'mom-media-bias', title: 'Media Double Standards: Cristiano vs Messi', date: 'The Rivalry', url: 'assets/messi/1000253364.jpg', text: 'How the media hates Cristiano and loves Messi: the same moments and numbers are framed as arrogance for Cristiano and humility for Messi.' },
+        { id: 'mom-rivalry-frame', title: 'Cristiano vs Messi: Two Eras Compared', date: '2008 to 2023', url: 'assets/messi/image.png', text: 'Head-to-head archive frame beside the Rivalry screen in the Hall of Fame.' }
       ],
       comparison: {
         note: 'These four played in different times, leagues and positions. The table shows what can be counted. It does not say who was best.',
