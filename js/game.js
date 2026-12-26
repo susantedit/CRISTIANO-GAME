@@ -164,7 +164,7 @@ const museum = () => G.worlds.gallery({
   exhibits: [
     ...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: museumKit(a.id) })),
     { id: 'rivalry-screen', kind: 'screen', wall: 'right', tag: 'THE RIVALRY', label: 'RONALDO VS MESSI', score: '36 Matches · 11 CR7 Wins · 23 Goals' },
-    ...(story.museum.goatVideos || []).map(v => ({ id: v.id, kind: 'screen', wall: 'left', tag: 'THIS IS REASON HE IS GOAT', label: v.title, score: 'Watch Video' })),
+    ...(story.museum.goatVideos || []).map(v => ({ id: v.id, kind: 'screen', wall: 'left', tag: 'THIS IS REASON HE IS GOAT', label: v.title, score: 'Watch Video', video: v.video })),
     ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', tag: m.comp, label: m.title, score: `${m.score} · ${m.date}` })),
     ...(story.museum.moments || []).map(m => ({ id: m.id, kind: 'photo', wall: /mom-media-bias|mom-rivalry-frame|mom-messi-/.test(m.id) ? 'right' : undefined, label: `${m.title} (${m.date})`, url: m.url })),
     ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))

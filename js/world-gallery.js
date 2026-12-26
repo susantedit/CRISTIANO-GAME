@@ -193,7 +193,7 @@ G.worlds.gallery = (opts = {}) => {
   const things = list.filter(e => e.kind !== 'photo' && e.kind !== 'screen'), walls = list.filter(e => e.kind === 'photo' || e.kind === 'screen');
   const root = new THREE.Group(); root.name = 'gallery-' + theme;
   const W = theme === 'goat' ? 9.0 : 7, H = theme === 'goat' ? 5.6 : 5.2, FIRST = 10.2; // half width, height, first exhibit from entrance
-  const mirrors = [], colliders = [], exhibits = {}, anchors = {}, tex = [], own = [], add = m => { root.add(m); return m; };
+  const mirrors = [], colliders = [], exhibits = {}, anchors = {}, tex = [], own = [], vids = [], add = m => { root.add(m); return m; };
 
   /* ---------- layout ---------- */
   const star = T.layout === 'wave' && things.length > 2 ? things[things.length - 1] : null, line = star ? things.slice(0, -1) : things, n = line.length;
@@ -326,6 +326,23 @@ G.worlds.gallery = (opts = {}) => {
       tex.push(initMap);
     }
     const mat = new THREE.MeshBasicMaterial({ map: initMap, color: C('#ffffff').multiplyScalar(isScr ? 1.0 : .92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(pw2, ph2), mat); pic.name = isScr ? 'screen' : 'photo'; pic.position.set(p.s * (W - .046), py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
+    if (isScr && p.e.video && typeof document !== 'undefined' && THREE.VideoTexture) {
+      try {
+        const vid = document.createElement('video');
+        vid.src = p.e.video; vid.loop = true; vid.muted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
+        vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
+        const vt = new THREE.VideoTexture(vid);
+        vt.minFilter = THREE.LinearFilter; vt.magFilter = THREE.LinearFilter; vt.generateMipmaps = false; vt.encoding = THREE.sRGBEncoding;
+        const startVid = () => { if (!alive) return; mat.map = vt; mat.needsUpdate = true; vid.play().catch(() => {}); };
+        vid.addEventListener('loadeddata', startVid, { once: true });
+        vid.play().catch(() => {
+          const kick = () => { if (alive) vid.play().catch(() => {}); };
+          window.addEventListener('pointerdown', kick, { once: true });
+          window.addEventListener('keydown', kick, { once: true });
+        });
+        vids.push({ vid, vt });
+      } catch (e) {}
+    }
     if (p.e.url && !isScr) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = pw2 / ph2; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
     anchors[p.e.id] = { x: p.s * (W - 1.85), y: 0, z: p.z, yaw: p.s > 0 ? -PI / 2 : PI / 2 };
     const lx = p.s * (W - 1.7); lamp(lx, H - .56, p.z, p.s * W, py, p.z); cone(lx, H - .56, p.z, p.s * (W - .1), py + .2, p.z, .05, .95, .45);
@@ -389,7 +406,7 @@ G.worlds.gallery = (opts = {}) => {
     sky: { top: '#060607', horizon: '#08080a', bottom: '#050506', glow: '#000000', glowDir: [0, .1, 1], stars: 0, clouds: 0, moon: false },
     light: { sun: .7, sunColor: '#ffeed6', sunDir: [.25, 1, .45], hemi: .62, hemiSky: '#d8d6d2', hemiGround: '#3a3632', exposure: 1.1, fog: '#0a0a0c', fogDensity: .011 },
     update() { for (let i = 0; i < mirrors.length; i++) { const o = mirrors[i][0], m = mirrors[i][1]; m.visible = o.visible; m.rotation.set(-o.rotation.x, o.rotation.y, -o.rotation.z); m.scale.set(o.scale.x, -o.scale.y, o.scale.z); } },
-    dispose() { alive = false; root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== metalMat && o.material !== stoneMat && o.material !== glassMat) o.material.dispose(); }); tex.forEach(t => t.dispose()); own.forEach(t => t.dispose()); }
+    dispose() { alive = false; vids.forEach(({ vid, vt }) => { try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {} vt.dispose(); }); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== metalMat && o.material !== stoneMat && o.material !== glassMat) o.material.dispose(); }); tex.forEach(t => t.dispose()); own.forEach(t => t.dispose()); }
   };
   return world;
 };
