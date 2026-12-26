@@ -226,7 +226,7 @@ G.worlds.gallery = (opts = {}) => {
   ];
 
   /* ---------- baked light ---------- */
-  const amb = .3, soft = C(T.soft), warm = C('#ffe9c8');
+  const amb = .46, soft = C(T.soft), warm = C('#ffe9c8');
   const L0 = new THREE.Color(), accC = new THREE.Color(), accent = C(T.accent);
   const lightAt = (x, y, z, nx, ny, nz) => { // rough pools and wall washes, linear
     let k = amb + (ny > .5 ? .02 : 0), a = 0;
@@ -404,7 +404,7 @@ G.worlds.gallery = (opts = {}) => {
   const world = {
     group: root, spawn: { x: 0, z: Z0 - 5.2, yaw: 0 }, height: () => 0, bounds: { x0: -W + .15, x1: W - .15, z0: -Z0 + .15, z1: Z0 - .15 }, colliders, goals: [], anchors, exhibits, surface: 'stone', length: L,
     sky: { top: '#060607', horizon: '#08080a', bottom: '#050506', glow: '#000000', glowDir: [0, .1, 1], stars: 0, clouds: 0, moon: false },
-    light: { sun: .7, sunColor: '#ffeed6', sunDir: [.25, 1, .45], hemi: .62, hemiSky: '#d8d6d2', hemiGround: '#3a3632', exposure: 1.1, fog: '#0a0a0c', fogDensity: .011 },
+    light: { sun: .85, sunColor: '#ffeed6', sunDir: [.25, 1, .45], hemi: .78, hemiSky: '#e4e2de', hemiGround: '#4a4540', exposure: 1.18, fog: '#141418', fogDensity: .0045 },
     update() { for (let i = 0; i < mirrors.length; i++) { const o = mirrors[i][0], m = mirrors[i][1]; m.visible = o.visible; m.rotation.set(-o.rotation.x, o.rotation.y, -o.rotation.z); m.scale.set(o.scale.x, -o.scale.y, o.scale.z); } },
     dispose() { alive = false; vids.forEach(({ vid, vt }) => { try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {} vt.dispose(); }); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== metalMat && o.material !== stoneMat && o.material !== glassMat) o.material.dispose(); }); tex.forEach(t => t.dispose()); own.forEach(t => t.dispose()); }
   };

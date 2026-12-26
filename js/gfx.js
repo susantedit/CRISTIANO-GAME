@@ -905,6 +905,8 @@ void main(){
   float d = length(vUv - 0.5);
   c *= 1.0 - smoothstep(0.45, 0.9, d) * 0.14;
   gl_FragColor = vec4(c, 1.0);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
 }`
       });
 
