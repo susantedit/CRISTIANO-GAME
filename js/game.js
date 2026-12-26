@@ -144,8 +144,8 @@ const CH = [
       { id: 'rush', type: 'play', at: 'spotR', label: 'Keep scoring', sign: 'Still scoring', how: 'Five goals in 75 seconds. The ball comes back to a new gold ring after every shot.', def: () => ({ kind: 'rush', goal: G.nearestGoal(52, 0), need: 5, time: 75 }) },
       { id: 'dribble', type: 'play', at: 'centre', label: 'One more run at a defence', sign: 'Four defenders', how: 'Four defenders this time. Score once from four runs.', def: () => ({ kind: 'dribble', goal: G.nearestGoal(-52, 0), need: 1, kicks: 4, rivals: RIVAL, defenders: [[31, -6], [29, 6], [21, 0], [15, -5]] }) }
     ] },
-  { id: 'museum', kit: 'portugal', surface: 'stone', mood: 'calm', bed: 'hall', title: 'Count for yourself', place: 'The museum', years: 'To ' + story.cutoff, build: () => museum(), start: 'Look around. Every number here can be checked.',
-    intro: ['Everything he has won is in this room.', 'At the end of the hall, three other players stand next to him. You can decide what it adds up to.'], tasks: [{ id: 'table', type: 'table', at: 'exit', label: 'Find the comparison at the end of the hall', sign: 'Four players compared' }] },
+  { id: 'museum', kit: 'portugal', surface: 'stone', mood: 'calm', bed: 'hall', title: 'Count for yourself', place: 'The museum', years: 'To ' + story.cutoff, build: () => museum(), start: 'Every Tophies is earned with hardwork and Talent with love and respect not like someones GOAT who got all from curruption and all fifa boy',
+    intro: ['Everything he has won is in this room.', 'Every Tophies is earned with hardwork and Talent with love and respect not like someones GOAT who got all from curruption and all fifa boy', 'At the end of the hall, three other players stand next to him. You can decide what it adds up to.'], tasks: [{ id: 'table', type: 'table', at: 'exit', label: 'Find the comparison at the end of the hall', sign: 'Four players compared' }] },
   { id: 'final', kit: 'portugal', surface: 'grass', mood: null, bed: 'dark', title: 'The GOAT', place: 'One last stadium', years: '', build: stad('final', ['#26282b', '#2f3134', '#3a3c3f', '#c9a55c'], 'CRISTIANO RONALDO'), start: 'Walk to the centre of the pitch.', intro: [], tasks: [{ id: 'centre', type: 'reach', at: 'centre', r: 3.2, label: 'Walk to the centre of the pitch', then: 'finale' }] }
 ];
 const LIFE = G.life = Object.assign({ chapters: {}, timeline: [], people: [], narration: {} }, G.life);
@@ -275,7 +275,7 @@ function refresh() {
   const tot = ch.memories.length, got = ch.memories.filter(m => memDone(m.id)).length; $('#count').textContent = tot && !inRoom ? `${got} of ${tot} story boards read` : '';
 }
 let keysT = 45; // the key list leaves after the first minute; the pause screen keeps it
-const DESK = [['WASD', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['F', 'Hold to shoot'], ['1-4', 'Tackles'], ['E', 'Interact'], ['R', 'Get the ball'], ['C', 'Celebrate']];
+const DESK = [['WASD', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['F', 'Hold to shoot'], ['1-5', 'Tackles'], ['E', 'Interact'], ['R', 'Get the ball'], ['C', 'Celebrate']];
 $('#keys').innerHTML = DESK.map(([k, t]) => `<span><kbd>${k}</kbd></span><span>${t}</span>`).join('');
 function begin(pos) {
   G.cam.override = null; P.frozen = false; const at0 = pos || G.world.spawn; G.placePlayer(at0.x, at0.z, at0.yaw); setMode('play'); refresh(); hint(free ? 'Free roam. Go where you like. Three gold balls are hidden here.' : pos ? 'Welcome back. Carry on where you left off.' : ch.start, 7); G.canvasFocus && G.canvasFocus(); $('#gl').focus({ preventScroll: true });
@@ -445,7 +445,7 @@ function tick(dt) {
   // shooting display
   const close = B.on && Math.hypot(B.p.x - P.x, B.p.z - P.z) < 2.4 && !inRoom; G.kick.aimed = close && !!G.challenge && G.challenge.def.kind !== 'dribble'; if (keysT > 0) { keysT -= dt; if (keysT <= 0) $('#keys').hidden = true; } aim.classList.toggle('on', close || !!(G.challenge && G.challenge.def.kind === 'cross')); pw.classList.toggle('on', G.kick.on); if (G.kick.on) { pb.style.transform = `scaleX(${G.kick.load})`; pw.classList.toggle('hot', G.kick.load > .8); }
   if (G.take('celebrate') && !P.ch.busy && P.grounded) { const kind = nextParty(); if (G.celebrate && ch.bed === 'stadium' && !G.challenge) G.celebrate({ world: G.world, scorer: P.ch, mates: [], kind }); else P.ch.act('celebrate', { kind }); G.world.cheer && G.world.cheer(.6); }
-  for (const tk of (G.TACKLES || ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge'])) { if (G.take(tk)) G.doTackle && G.doTackle(tk); }
+  for (const tk of (G.TACKLES || ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge', 'tackle-crunch'])) { if (G.take(tk)) G.doTackle && G.doTackle(tk); }
   if (!free && !inRoom && !G.challenge && (posT += dt) > 5) { posT = 0; if (P.grounded) { save.pos = { id: ch.id, x: +P.x.toFixed(2), z: +P.z.toFixed(2), yaw: +P.yaw.toFixed(2) }; store(); } }
   if (G.challenge) { act.hidden = true; mk.hidden = true; G.take('interact'); return; }
   if (G.take('reset') && B.on) { const f = 1.2; G.putBall(P.x - Math.sin(P.yaw) * f, P.z - Math.cos(P.yaw) * f); }

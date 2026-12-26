@@ -170,6 +170,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Digit2') hit('tackle-scissor');
   if (e.code === 'Digit3') hit('tackle-stand');
   if (e.code === 'Digit4') hit('tackle-barge');
+  if (e.code === 'Digit5') hit('tackle-crunch');
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyF') inp.shoot = false; });
 addEventListener('blur', () => G.clearInput());
@@ -576,30 +577,32 @@ G.sfx = (n, ...a) => { const s = window.Snd; if (s && s.on && s[n]) s[n](...a); 
 G.doTackle = kind => {
   if (!P.ch || P.ch.busy || !P.grounded) return false;
   const spec = {
-    'tackle-slide': { reach: 2.35, drive: 7.5, label: 'Slide tackle!' },
-    'tackle-scissor': { reach: 2.65, drive: 9.0, label: 'Ramos scissor!' },
-    'tackle-stand': { reach: 1.75, drive: 5.2, label: 'Standing block!' },
-    'tackle-barge': { reach: 1.85, drive: 6.4, label: 'Shoulder barge!' }
+    'tackle-slide': { reach: 2.4, drive: 7.8, push: 1.3, shake: .028, label: 'Slide tackle!' },
+    'tackle-scissor': { reach: 2.75, drive: 9.6, push: 1.8, shake: .042, label: 'Ramos scissor!' },
+    'tackle-stand': { reach: 1.8, drive: 5.4, push: .8, shake: .018, label: 'Standing block!' },
+    'tackle-barge': { reach: 1.9, drive: 6.8, push: 1.6, shake: .032, label: 'Shoulder barge!' },
+    'tackle-crunch': { reach: 2.85, drive: 10.5, push: 2.2, shake: .05, label: 'Ramos crunch!' }
   }[kind];
   if (!spec) return false;
   P.ch.act(kind);
-  G.sfx('kick', .45);
+  G.sfx('kick', .5);
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   if (B.on) {
     const bd = Math.hypot(B.p.x - P.x, B.p.z - P.z);
-    if (bd < spec.reach && B.p.y < 1.1) {
-      B.v.set(fx * spec.drive, 1.4, fz * spec.drive);
-      B.cool = .35;
+    if (bd < spec.reach && B.p.y < 1.15) {
+      B.v.set(fx * spec.drive, 1.5, fz * spec.drive);
+      B.cool = .32;
       P.has = false;
-      G.sfx('kick', .65);
-      cam.shake = .025;
+      G.sfx('kick', .75);
+      cam.shake = spec.shake;
     }
   }
   for (const d of dyn) {
     if (!d.soft) continue;
     const dd = Math.hypot(d.x - P.x, d.z - P.z);
     if (dd < spec.reach) {
-      d.x += fx * 1.1; d.z += fz * 1.1;
+      d.x += fx * spec.push; d.z += fz * spec.push;
+      cam.shake = Math.max(cam.shake, spec.shake);
     }
   }
   if (G.ui && G.ui.flash) G.ui.flash(spec.label);

@@ -694,35 +694,43 @@ const def = (name, o, ...sets) => { o.sets = sets.map(compile); o.dur = o.dur ||
     [1.50, { rx: .85, sx: -.45, nx: -.15, RTx: 1.35, RK: 1.95, LTx: 1.30, LK: 1.90, G: 1, F: 0, Ax: -.55, Az: .45, Ae: .15 }],
     [1.90, { rx: -.42, sx: -.38, nx: .30, RTx: 1.60, RK: 2.10, LTx: 1.55, LK: 1.85, Ax: .75, Az: .3, Ae: .5 }],
     [2.30, { rx: -.42, sx: -.15, nx: .1, Tx: .95, K: 1.05, Ax: .3 }], [2.85, 'rest']]);
-  // Ramos-inspired tackles: slide, scissor, standing block, shoulder barge
-  def('tackle-slide', { contact: .24, lock: .72, in: .08, out: .25, move: true }, [
+  // Ramos-inspired tackles: slide, scissor, standing block, shoulder barge, and crunch
+  def('tackle-slide', { contact: .22, lock: .82, in: .07, out: .26, move: true }, [
     [0, {}],
-    [.12, { rx: .35, sx: .08, nx: -.22, RTx: .75, RK: .65, LTx: .45, LK: 1.15, RAx: -.4, RAz: .55, LAx: .55, LAz: .45 }],
-    [.28, { rx: .98, sx: .14, nx: -.35, RTx: 1.48, RK: .10, RF: .45, LTx: 1.25, LK: 1.85, RAx: -.55, RAz: 1.05, LAx: .65, LAz: .85 }],
-    [.58, { rx: .92, sx: .10, nx: -.30, RTx: 1.38, RK: .16, LTx: 1.18, LK: 1.75, RAx: -.35, RAz: .90, LAx: .45, LAz: .70 }],
-    [.98, 'rest']
+    [.11, { rx: .42, sx: .12, sy: -.18, nx: -.22, RTx: .85, RK: .55, LTx: .48, LK: 1.25, RAx: -.45, RAz: .65, LAx: .55, LAz: .55 }],
+    [.24, { rx: 1.12, ry: .20, sx: .16, nx: -.36, RTx: 1.54, RK: .08, RF: .52, LTx: 1.32, LK: 1.92, RAx: -.65, RAz: 1.15, LAx: .75, LAz: .92 }],
+    [.58, { rx: 1.04, ry: .16, sx: .12, nx: -.30, RTx: 1.44, RK: .14, LTx: 1.22, LK: 1.82, RAx: -.45, RAz: .95, LAx: .55, LAz: .75 }],
+    [1.04, 'rest']
   ]);
-  def('tackle-scissor', { contact: .26, lock: .82, in: .08, out: .25, move: true }, [
+  def('tackle-scissor', { contact: .25, lock: .92, in: .07, out: .26, move: true }, [
     [0, {}],
-    [.12, { rx: .45, ry: .35, sy: -.25, RTx: .95, RK: .55, LTx: .55, LK: .85, RAz: .85, LAz: .85 }],
-    [.28, { rx: 1.08, ry: .62, sy: -.42, nx: -.30, RTx: 1.56, RK: .18, RF: .5, LTx: 1.35, LK: .38, LF: .4, RAx: -.5, RAz: 1.15, LAx: .45, LAz: 1.10 }],
-    [.62, { rx: .88, ry: .45, sy: -.25, RTx: 1.25, RK: .45, LTx: 1.10, LK: .85, RAz: .85, LAz: .85 }],
-    [1.08, 'rest']
+    [.11, { rx: .52, ry: .42, sy: -.30, RTx: 1.05, RK: .48, LTx: .62, LK: .75, RAz: .95, LAz: .95 }],
+    [.26, { rx: 1.18, ry: .78, sy: -.52, nx: -.34, RTx: 1.62, RK: .14, RF: .55, LTx: 1.42, LK: .28, LF: .45, RAx: -.55, RAz: 1.22, LAx: .52, LAz: 1.18 }],
+    [.50, { rx: 1.12, ry: -.24, sy: .25, RTx: 1.38, RK: .35, LTx: 1.28, LK: .65, RAz: .95, LAz: .95 }],
+    [.76, { rx: .62, ry: -.12, RTx: 1.10, RK: 1.25, LTx: .95, LK: 1.35 }],
+    [1.16, 'rest']
   ]);
-  def('tackle-stand', { contact: .18, lock: .48, in: .07, out: .2, plant: [.06, .34] }, [
+  def('tackle-stand', { contact: .17, lock: .48, in: .06, out: .2, plant: [.05, .36] }, [
     [0, {}],
-    [.18, { rx: -.28, sx: -.12, sy: .18, nx: .12, RTx: 1.18, RK: .16, RF: .35, LTx: -.38, LK: .55, RAx: -.45, RAz: .55, LAx: .65, LAz: .45 }],
+    [.17, { rx: -.32, sx: -.14, sy: .22, nx: .14, RTx: 1.24, RK: .12, RF: .38, LTx: -.42, LK: .58, RAx: -.52, RAz: .62, LAx: .72, LAz: .48 }],
     [.36, { rx: -.20, sx: -.08, RTx: .85, RK: .35, LTx: -.22, LK: .35 }],
     [.68, 'rest']
   ]);
-  def('tackle-barge', { contact: .20, lock: .52, in: .08, out: .22, move: true }, [
+  def('tackle-barge', { contact: .18, lock: .54, in: .07, out: .22, move: true }, [
     [0, {}],
-    [.16, { rx: -.22, rz: .34, sy: -.38, sz: .26, nx: .16, Tx: .45, K: .65, RAx: .32, RAz: .18, RAe: 1.45, LAx: -.28, LAz: .42, LAe: .85 }],
+    [.15, { rx: -.26, rz: .40, sy: -.44, sz: .30, nx: .18, Tx: .48, K: .68, RAx: .36, RAz: .14, RAe: 1.52, LAx: -.32, LAz: .48, LAe: .90 }],
     [.38, { rx: -.18, rz: .28, sy: -.28, sz: .20, Tx: .30, K: .45, RAx: .25, RAe: 1.35 }],
-    [.74, 'rest']
+    [.76, 'rest']
+  ]);
+  def('tackle-crunch', { contact: .24, lock: .96, in: .06, out: .28, move: true }, [
+    [0, {}],
+    [.10, { rx: -.35, sx: -.18, nx: .20, Tx: .75, K: 1.05, RAx: -.5, RAz: .8, LAx: -.5, LAz: .8 }],
+    [.24, { rx: 1.25, ry: .35, sx: .22, nx: -.38, RTx: 1.65, RK: .06, RF: .6, LTx: 1.48, LK: .22, LF: .5, RAx: -.7, RAz: 1.28, LAx: .65, LAz: 1.22 }],
+    [.56, { rx: 1.18, ry: .20, sx: .15, RTx: 1.45, RK: .22, LTx: 1.32, LK: .95 }],
+    [1.18, 'rest']
   ]);
   ACT.tackle = ACT['tackle-slide'];
-  G.TACKLES = ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge'];
+  G.TACKLES = ['tackle-slide', 'tackle-scissor', 'tackle-stand', 'tackle-barge', 'tackle-crunch'];
 }
 
 /* ------------------------------------------------------------------ gait, keyed by ground speed */
