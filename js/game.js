@@ -164,6 +164,7 @@ const museum = () => G.worlds.gallery({
   exhibits: [
     ...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: museumKit(a.id) })),
     { id: 'rivalry-screen', kind: 'screen', wall: 'right', tag: 'THE RIVALRY', label: 'RONALDO VS MESSI', score: '36 Matches · 11 CR7 Wins · 23 Goals' },
+    ...(story.museum.goatVideos || []).map(v => ({ id: v.id, kind: 'screen', wall: 'left', tag: 'THIS IS REASON HE IS GOAT', label: v.title, score: 'Watch Video' })),
     ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', tag: m.comp, label: m.title, score: `${m.score} · ${m.date}` })),
     ...(story.museum.moments || []).map(m => ({ id: m.id, kind: 'photo', wall: /mom-media-bias|mom-rivalry-frame|mom-messi-/.test(m.id) ? 'right' : undefined, label: `${m.title} (${m.date})`, url: m.url })),
     ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))
@@ -252,6 +253,7 @@ function enter(w, pos) {
     const items = [
       ...story.museum.achievements.map(a => ({ id: a.id, title: a.title, text: a.text, date: a.years, photo: cr(a.photo) || (a.photo ? { file: a.photo, caption: a.title, author: 'Archive', license: 'CC' } : null) })),
       { id: 'rivalry-screen', kind: 'screen', title: 'RONALDO VS MESSI — THE RIVALRY', rivalry: story.museum.rivalry },
+      ...(story.museum.goatVideos || []).map(v => ({ id: v.id, kind: 'screen', title: v.title, video: v })),
       ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', title: m.title, match: m })),
       ...(story.museum.moments || []).map(m => ({ id: m.id, title: m.title, date: m.date, text: m.text, photo: cr(m.url) || { file: m.url, caption: m.title, author: 'Archive', license: 'CC' } })),
       { id: 'statue-l', title: 'Cristiano Ronaldo Statue', date: '1985 to 2026', text: story.museum.quote },
@@ -326,6 +328,7 @@ function interact(s) {
   else if (s.kind === 'screen') {
     Snd.on && Snd.found();
     if (s.d.rivalry) showRivalry(s.d.rivalry);
+    else if (s.d.video) showVideo(s.d.video);
     else if (s.d.match) showMatch(s.d.match);
   }
   else if (s.kind === 'person') { const c = s.f.c; if (!c.busy) c.act((G.ACTIONS || []).includes('wave') ? 'wave' : 'interact'); openCard({ title: s.d.name, date: s.d.role, text: s.d.text }); }
@@ -368,6 +371,11 @@ function complete(t) { if (won(t.id) || free) return refresh(); mark('won', t.id
 function fillRoom(w, items) {
   items.forEach(d => { const a = w.anchors[d.id], o = w.exhibits && w.exhibits[d.id]; if (!a || !o) return; spots.push({ kind: d.kind === 'screen' ? 'screen' : 'exhibit', d, o, x: a.x, z: a.z, ax: a.x, az: a.z, r: d.kind === 'screen' ? 2.4 : 1.9, label: (d.kind === 'screen' ? 'Open: ' : 'Look at: ') + d.title }); });
   if (inRoom) { const e = w.anchors.entrance || w.spawn; spots.push({ kind: 'door', x: e.x, z: e.z, r: 1.8, label: 'Back to the tunnel' }); G.hideBall(); }
+}
+function showVideo(v) {
+  G.paused = true;
+  actions.ok = () => { closePage(); G.paused = false; setMode('play'); G.lock(); };
+  openPage(`<h2>${esc(v.title)}</h2><p style="color:var(--gold);font-weight:600">${esc(v.text)}</p><video src="${esc(v.video)}" controls autoplay playsinline style="width:100%;max-height:62vh;margin:14px 0;background:#000;border:1px solid var(--line)"></video><div class="row"><button class="btn" data-do="ok" data-first>Back to Hall</button></div>`, actions.ok);
 }
 function showMatch(m) {
   G.paused = true;

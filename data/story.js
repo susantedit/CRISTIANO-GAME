@@ -391,6 +391,10 @@
         { id: 'mom-messi-5', title: 'Rivalry Archive V', date: 'The Rivalry', url: 'assets/messi/1000188021.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
         { id: 'mom-messi-6', title: 'Rivalry Archive VI', date: 'The Rivalry', url: 'assets/messi/1000188871.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' }
       ],
+      goatVideos: [
+        { id: 'goat-vid-1', title: 'This is the reason he is GOAT (I)', video: 'assets/cristiano/1000187796.mp4', text: 'This is the reason he is GOAT.' },
+        { id: 'goat-vid-2', title: 'This is the reason he is GOAT (II)', video: 'assets/cristiano/1000186864.mp4', text: 'This is the reason he is GOAT.' }
+      ],
       comparison: {
         note: 'These four played in different times, leagues and positions. The table shows what can be counted. It does not say who was best.',
         players: ['Cristiano Ronaldo', 'Lionel Messi', 'Pele', 'Diego Maradona'],

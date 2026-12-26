@@ -355,8 +355,8 @@ G.worlds.gallery = (opts = {}) => {
   const hallGeo = geoOf(P), hallMat = new THREE.MeshBasicMaterial({ map: plaster, vertexColors: true }), hall = add(new THREE.Mesh(hallGeo, hallMat)); hall.name = 'hall';
   const mirror = add(new THREE.Mesh(hallGeo, hallMat)); mirror.scale.y = -1; mirror.position.y = -.004; mirror.name = 'reflection'; // the same room upside down, seen through the floor
   const floor = add(new THREE.Mesh(geoOf(F), new THREE.MeshBasicMaterial({ map: tiles, vertexColors: true, transparent: true, opacity: .76 }))); floor.name = 'floor'; floor.renderOrder = 1;
-  // trophies mirrored too: same geometry, a second pose (skip stone bases to keep draw calls low)
-  if (!low) spots.forEach(s => { const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass' || /-base|-foot|-block|-stone$/.test(m.name)) return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); mirrors.push([o, c]); });
+  // trophies mirrored too: same geometry, a second pose (skip stone bases and shirts to stay within draw-call budget)
+  if (!low) spots.forEach(s => { if (s.e.kind === 'shirt' || s.e.kind === 'statue') return; const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass' || /-base|-foot|-block|-stone$/.test(m.name)) return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); mirrors.push([o, c]); });
 
   /* soft light cones */
   const cm = new THREE.ShaderMaterial({ uniforms: { uC: { value: C(theme === 'goat' ? '#ffdca6' : '#fff0dc') } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
