@@ -690,6 +690,8 @@ G.worlds.street = () => {
       { count: 10500, seed: 882, waterY: SEA, exclude: inside, name: 'madeira-grass' }
     );
     group.add(grassIm);
+    group.add(G.foliage.flowersInstanced({ x0: -120, x1: 120, z0: -120, z1: 80 }, far, { count: 900, seed: 883, waterY: SEA, exclude: inside, name: 'madeira-flowers' }));
+    group.add(G.foliage.stonesInstanced({ x0: -180, x1: 180, z0: -180, z1: 110 }, far, { count: 280, seed: 884, exclude: inside, name: 'madeira-stones' }));
   } else {
     const g = new Batch(); g.lobe(rnd, 0, .35, 0, 1, .8, 1, [0, 0, 1, 1], '#ffffff', 6, 3); const L = []; for (let i = 0; i < 1500 && L.length < 620; i++) { const f = rnd() < .45 ? 130 : 420, x = R(-f, f), z = R(-f * .8, f * .6), y = far(x, z); if (y > SEA + 1 && !inside(x, z)) L.push([x, y, z]); }
     const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); im.name = 'groves';

@@ -26,7 +26,7 @@ const PRESETS = {
   },
   high: {
     scale: 1.0, shadowSize: 4096, shadowRange: 30, softShadow: true,
-    bloom: true, reflSize: 1024, terrainSub: 260, grassDensity: 1.0,
+    bloom: true, reflSize: 1024, terrainSub: 500, grassDensity: 1.0,
     treeLayers: 25, maxTex: 2048, mist: true, sss: true, maxPixelRatio: 2
   }
 };
@@ -215,7 +215,48 @@ normal = normalize(normal + vec3((b1 - b2) * 0.22, 0.0, (b1 - b3) * 0.22));`);
     return mat;
   },
 
-  /* Foliage wind + Subsurface Scattering (SSS) */
+  /* Volumetric golden-hour height mist + cool-blue distant aerial perspective */
+  installVolumetricFog() {
+    if (THREE.ShaderChunk._volFogPatched) return;
+    THREE.ShaderChunk._volFogPatched = true;
+    THREE.ShaderChunk.fog_vertex = `
+#ifdef USE_FOG
+  vFogDepth = - mvPosition.z;
+  vFogWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif`;
+    THREE.ShaderChunk.fog_pars_vertex = `
+#ifdef USE_FOG
+  varying float vFogDepth;
+  varying vec3 vFogWorldPos;
+#endif`;
+    THREE.ShaderChunk.fog_pars_fragment = `
+#ifdef USE_FOG
+  uniform vec3 fogColor;
+  varying float vFogDepth;
+  varying vec3 vFogWorldPos;
+  #ifdef FOG_EXP2
+    uniform float fogDensity;
+  #else
+    uniform float fogNear;
+    uniform float fogFar;
+  #endif
+#endif`;
+    THREE.ShaderChunk.fog_fragment = `
+#ifdef USE_FOG
+  float dist = max(0.0, vFogDepth - 14.0);
+  #ifdef FOG_EXP2
+    float fogFactor = 1.0 - exp(-fogDensity * fogDensity * dist * dist);
+  #else
+    float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+  #endif
+  // Thin patchy mist on low lake/valley areas, clear foreground
+  float patchN = fract(sin(dot(floor(vFogWorldPos.xz * 0.04), vec2(12.9898, 78.233))) * 43758.5453);
+  float lowMist = exp(-max(0.0, vFogWorldPos.y + 42.0) * 0.045) * (0.45 + 0.55 * patchN) * smoothstep(10.0, 75.0, vFogDepth);
+  vec3 farBlue = mix(fogColor, vec3(0.54, 0.68, 0.84), smoothstep(80.0, 420.0, vFogDepth));
+  float finalFog = clamp(fogFactor * 0.85 + lowMist * 0.35, 0.0, 0.94);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, farBlue, finalFog);
+#endif`;
+  },
   patchFoliage(mat, opts = {}) {
     const windAmp = opts.windAmp ?? 0.08;
     const sssColor = new THREE.Color(opts.sssColor || '#b8d968');
@@ -587,8 +628,93 @@ G.foliage = {
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     return im;
+  },
+
+  flowersInstanced(bounds, heightFn, opts = {}) {
+    const count = Math.max(40, Math.round((opts.count || 900) * gfx.cfg.grassDensity));
+    const rnd = G.rng(opts.seed || 733);
+    const exclude = opts.exclude || (() => false);
+    const waterY = opts.waterY ?? -999;
+    const fTex = G.canvasTex(128, 128, (g, W, H) => {
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = '#3b6429'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(W * .5, H); g.lineTo(W * .5, H * .38); g.stroke();
+      g.fillStyle = '#fff5d6';
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * PI * 2;
+        g.beginPath(); g.ellipse(W * .5 + Math.cos(a) * 18, H * .34 + Math.sin(a) * 18, 11, 7, a, 0, PI * 2); g.fill();
+      }
+      g.fillStyle = '#e5a93b'; g.beginPath(); g.arc(W * .5, H * .34, 8, 0, PI * 2); g.fill();
+    });
+    const pos = [], norm = [], uv = [], idx = [];
+    for (let k = 0; k < 2; k++) {
+      const a = k * PI * .5, ca = Math.cos(a) * .16, sa = Math.sin(a) * .16, b = k * 4;
+      pos.push(-ca, 0, -sa, ca, 0, sa, ca, .32, sa, -ca, .32, -sa);
+      for (let q = 0; q < 4; q++) norm.push(0, 1, 0);
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    const mat = new THREE.MeshLambertMaterial({ map: fTex, alphaTest: .35, side: THREE.DoubleSide });
+    if (gfx.cfg.sss) shaders.patchFoliage(mat, { windAmp: .07, sssColor: '#ffe79e', sssStrength: .55 });
+    const im = new THREE.InstancedMesh(geo, mat, count);
+    im.name = opts.name || 'instanced-flowers'; im.frustumCulled = false;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler(), col = new THREE.Color();
+    const cols = [new THREE.Color('#fff1c4'), new THREE.Color('#ffd3e2'), new THREE.Color('#d7e6ff'), new THREE.Color('#ffe08c')];
+    let placed = 0, tries = 0;
+    while (placed < count && tries < count * 5) {
+      tries++;
+      const x = lerp(bounds.x0, bounds.x1, rnd()), z = lerp(bounds.z0, bounds.z1, rnd());
+      if (exclude(x, z)) continue;
+      const y = heightFn(x, z);
+      if (y < waterY + 1.0) continue;
+      const slope = Math.abs(heightFn(x + .8, z) - heightFn(x - .8, z)) + Math.abs(heightFn(x, z + .8) - heightFn(x, z - .8));
+      if (slope > 1.1) continue;
+      e.set(0, rnd() * PI * 2, 0); q.setFromEuler(e);
+      s.setScalar(.7 + rnd() * .6); p.set(x, y - .01, z);
+      im.setMatrixAt(placed, m.compose(p, q, s));
+      im.setColorAt(placed, col.copy(cols[placed & 3]));
+      placed++;
+    }
+    im.count = placed; im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    return im;
+  },
+
+  stonesInstanced(bounds, heightFn, opts = {}) {
+    const count = Math.max(30, Math.round((opts.count || 320) * (gfx.cfg.grassDensity * .6 + .4)));
+    const rnd = G.rng(opts.seed || 811);
+    const exclude = opts.exclude || (() => false);
+    const geo = new THREE.DodecahedronGeometry(0.45, 0);
+    const mat = new THREE.MeshStandardMaterial({ roughness: .9, metalness: .04 });
+    const im = new THREE.InstancedMesh(geo, mat, count);
+    im.name = opts.name || 'instanced-stones'; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler(), col = new THREE.Color();
+    let placed = 0, tries = 0;
+    while (placed < count && tries < count * 5) {
+      tries++;
+      const x = lerp(bounds.x0, bounds.x1, rnd()), z = lerp(bounds.z0, bounds.z1, rnd());
+      if (exclude(x, z)) continue;
+      const y = heightFn(x, z);
+      e.set(rnd() * .5, rnd() * PI * 2, rnd() * .5); q.setFromEuler(e);
+      const sc = .5 + rnd() * 1.4;
+      s.set(sc * (1 + rnd() * .4), sc * (.55 + rnd() * .4), sc);
+      p.set(x, y - sc * .12, z);
+      im.setMatrixAt(placed, m.compose(p, q, s));
+      const shade = .28 + rnd() * .18;
+      im.setColorAt(placed, col.setRGB(shade, shade * .98, shade * .94));
+      placed++;
+    }
+    im.count = placed; im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    return im;
   }
 };
+if (gfx.cfg.mist && typeof THREE !== 'undefined' && THREE.ShaderChunk) shaders.installVolumetricFog();
 
 /* =====================================================================
    6. PLANAR WATER REFLECTIONS + 3-LAYER ANIMATED NORMALS (G.water)

@@ -492,6 +492,8 @@ G.worlds.home = () => {
       { count: 10200, seed: 1986, waterY: SEA, exclude: inside_, name: 'home-grass' }
     );
     group.add(grassIm);
+    group.add(G.foliage.flowersInstanced({ x0: -100, x1: 100, z0: -100, z1: 75 }, farH, { count: 800, seed: 1987, waterY: SEA, exclude: inside_, name: 'home-flowers' }));
+    group.add(G.foliage.stonesInstanced({ x0: -150, x1: 150, z0: -150, z1: 95 }, farH, { count: 240, seed: 1989, exclude: inside_, name: 'home-stones' }));
   } else { // round tree crowns between the roofs
     const g = new Batch(); g.lobe(rnd, 0, .35, 0, 1, .8, 1, [0, 0, 1, 1], '#ffffff', 7, 4); const L = []; for (let i = 0; i < 1700 && L.length < 640; i++) { const f = rnd() < .5 ? 130 : 420, x = R(-f, f), z = R(-f * .7, f); if (far(x, z) > SEA + 1 && !inside_(x, z)) L.push([x, far(x, z), z]); }
     const im = new THREE.InstancedMesh(g.geometry(), K.lam({}), L.length); im.name = 'groves'; L.forEach((o, i) => { const k = R(2, 4.6); im.setMatrixAt(i, m4.compose(v3.set(o[0], o[1], o[2]), q4.setFromAxisAngle(up, rnd() * 6), s3.set(k * R(.8, 1.4), k * R(.7, 1.1), k))); im.setColorAt(i, C(pick(['#4c7040', '#5d8046', '#6d8c4b', '#527348']))); }); im.frustumCulled = false; group.add(im); scatter.groves = [im];
