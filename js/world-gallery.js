@@ -151,6 +151,29 @@ const TROPHY = {
     const rim = new THREE.TorusGeometry(.11, .009, 8, 36); rim.translate(0, .24, .015); f.add(rim, col);
     const star = new THREE.CylinderGeometry(.045, .045, .02, 5); star.rotateX(PI / 2); star.translate(0, .24, .016); f.add(star, SHADE);
     return group(f.mesh(metal(), 'medal'), s.mesh(stoneM(), 'medal-base'));
+  },
+  goldball() { // golden football sculpture on a dark marble pedestal
+    const f = new Forge(), s = new Forge();
+    s.box(.28, .08, .28, 0, 0, 0, '#16171a');
+    f.box(.286, .008, .286, 0, .08, 0, GOLD);
+    f.lathe([[0, .088], [.08, .088], [.05, .13], [.065, .16]], GOLD, 24);
+    f.ball(.12, 0, .28, 0, GOLD, 24, 16);
+    return group(f.mesh(metal(), 'goldball'), s.mesh(stoneM(), 'goldball-base'));
+  },
+  statue() { // golden Ronaldo celebration statue
+    const f = new Forge(), s = new Forge();
+    s.box(.64, .16, .64, 0, 0, 0, '#151619');
+    f.box(.65, .014, .65, 0, .16, 0, GOLD);
+    // legs in wide stance
+    f.tube([[-.14, .18, .02], [-.1, .56, 0], [-.06, .92, 0]], .065, GOLD, 8, 8);
+    f.tube([[.14, .18, -.02], [.1, .56, 0], [.06, .92, 0]], .065, GOLD, 8, 8);
+    // torso + shoulders
+    f.lathe([[0, .9], [.13, .92], [.17, 1.25], [.19, 1.42], [.08, 1.48], [0, 1.48]], GOLD, 16);
+    // head
+    f.ball(.105, 0, 1.62, .01, GOLD, 16, 12);
+    // arms swept back in signature pose
+    [-1, 1].forEach(q => f.tube([[q * .18, 1.38, 0], [q * .32, 1.22, -.12], [q * .44, 1.02, -.24]], .042, GOLD, 8, 6));
+    return group(f.mesh(metal(), 'statue'), s.mesh(stoneM(), 'statue-base'));
   }
 };
 G.makeTrophy = (kind, opts) => { const g = (TROPHY[kind] || TROPHY.cup)(opts); g.name = 'trophy-' + kind; g.userData.kind = kind; return g; };
@@ -163,29 +186,34 @@ const THEMES = {
   madrid: { accent: '#e8c66a', soft: '#fff1cf', wall: '#2c2e36', floor: '#25272e', layout: 'stagger' },
   goat: { accent: '#c9963c', soft: '#ffc46a', wall: '#262421', floor: '#201e1c', layout: 'wave' }
 };
-const SCALE = { bigears: 1.3, ballon: 1.75, euro: 1.45, nations: 1.3, league: 1.12, cup: 1.35, boot: 1.9, shirt: 1.12, medal: 1.55 };
+const SCALE = { bigears: 1.3, ballon: 1.75, euro: 1.45, nations: 1.3, league: 1.12, cup: 1.35, boot: 1.9, shirt: 1.12, medal: 1.55, goldball: 1.6, statue: 1.18 };
 
 G.worlds.gallery = (opts = {}) => {
   const T = THEMES[opts.theme] || THEMES.goat, theme = THEMES[opts.theme] ? opts.theme : 'goat', list = (opts.exhibits || []).slice(), low = G.quality === 'low';
-  const things = list.filter(e => e.kind !== 'photo'), photos = list.filter(e => e.kind === 'photo');
+  const things = list.filter(e => e.kind !== 'photo' && e.kind !== 'screen'), walls = list.filter(e => e.kind === 'photo' || e.kind === 'screen');
   const root = new THREE.Group(); root.name = 'gallery-' + theme;
-  const W = 7, H = 5.2, FIRST = 9.6; // half width, height, first exhibit from the entrance wall
+  const W = theme === 'goat' ? 9.0 : 7, H = theme === 'goat' ? 5.6 : 5.2, FIRST = 10.2; // half width, height, first exhibit from entrance
   const mirrors = [], colliders = [], exhibits = {}, anchors = {}, tex = [], own = [], add = m => { root.add(m); return m; };
 
   /* ---------- layout ---------- */
   const star = T.layout === 'wave' && things.length > 2 ? things[things.length - 1] : null, line = star ? things.slice(0, -1) : things, n = line.length;
-  const step = T.layout === 'stagger' ? 2.9 : 4.4, rows = T.layout === 'stagger' ? n : Math.ceil(n / 2), perSide = Math.ceil(photos.length / 2);
-  const L = Math.max(30, FIRST + Math.max(rows, 1) * step + (star ? 8.5 : 4.5), FIRST + perSide * 3.7 + 3), Z0 = L / 2; // entrance wall at +Z0, exit wall at -Z0
+  const step = T.layout === 'stagger' ? 2.9 : 4.2, rows = T.layout === 'stagger' ? n : Math.ceil(n / 2), perSide = Math.ceil(walls.length / 2);
+  const L = Math.max(32, FIRST + Math.max(rows, 1) * step + (star ? 8.5 : 4.5), FIRST + perSide * 3.8 + 4), Z0 = L / 2; // entrance wall at +Z0, exit wall at -Z0
   const spare = L - FIRST - (star ? 8.5 : 4.5), dz = rows > 1 ? Math.min(step * 1.35, spare / rows) : step;
   const spots = []; // {x, z, fx, fz} exhibits with their front direction
   line.forEach((e, i) => {
     let x, z;
     if (T.layout === 'stagger') { x = i % 2 ? 3.1 : -3.1; z = Z0 - FIRST - i * dz; }
-    else { const r = i >> 1, s = i % 2 ? 1 : -1; x = s * (T.layout === 'wave' ? (r % 2 ? 2.9 : 4) : 3.4); z = Z0 - FIRST - r * dz; if (i === n - 1 && n % 2) x = T.layout === 'wave' || n === 1 ? s * 3.4 : x; }
+    else { const r = i >> 1, s = i % 2 ? 1 : -1; x = s * (T.layout === 'wave' ? (r % 2 ? 3.2 : 4.2) : 3.4); z = Z0 - FIRST - r * dz; if (i === n - 1 && n % 2) x = T.layout === 'wave' || n === 1 ? s * 3.4 : x; }
     const l = Math.hypot(.78, .62); spots.push({ e, x, z, fx: -Math.sign(x) * .78 / l, fz: .62 / l });
   });
   if (star) spots.push({ e: star, x: 0, z: -Z0 + 5.4, fx: 0, fz: 1, star: true });
-  const pics = photos.map((e, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, cnt = perSide, gap = Math.min(5.4, (L - FIRST - 3) / Math.max(1, cnt)); return { e, s, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) }; });
+  // Entrance statues + golden footballs on the GOAT Hall of Fame
+  if (theme === 'goat') {
+    spots.push({ e: { id: 'statue-l', kind: 'statue', label: 'Cristiano Ronaldo' }, x: -4.8, z: Z0 - 5.2, fx: .6, fz: .8 });
+    spots.push({ e: { id: 'statue-r', kind: 'statue', label: 'The Legacy' }, x: 4.8, z: Z0 - 5.2, fx: -.6, fz: .8 });
+  }
+  const pics = walls.map((e, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, cnt = perSide, gap = Math.min(5.2, (L - FIRST - 3.5) / Math.max(1, cnt)); return { e, s, z: Z0 - FIRST + 1.4 - r * gap - (theme === 'madrid' ? gap * .15 : 0) }; });
 
   /* ---------- baked light ---------- */
   const amb = .3, soft = C(T.soft), warm = C('#ffe9c8');
@@ -231,6 +259,7 @@ G.worlds.gallery = (opts = {}) => {
   const cone = (ax, ay, az, bx, by, bz, r0, r1, power) => { const d = V(bx - ax, by - ay, bz - az).normalize(), u = V(0, 0, 1).cross(d).normalize(), v = d.clone().cross(u), N = 20; for (let i = 0; i < N; i++) { const pt = (q, e) => { const a = q / N * PI * 2, x = Math.cos(a), y = Math.sin(a), r = e ? r1 : r0, o = e ? [bx, by, bz] : [ax, ay, az]; return { p: [o[0] + (u.x * x + v.x * y) * r, o[1] + (u.y * x + v.y * y) * r, o[2] + (u.z * x + v.z * y) * r], n: [u.x * x + v.x * y, u.y * x + v.y * y, u.z * x + v.z * y], u: [power, e] }; }; const A = pt(i, 0), B = pt(i + 1, 0), D = pt(i + 1, 1), E = pt(i, 1); for (const q of [A, B, D, A, D, E]) { cones.p.push(...q.p); cones.n.push(...q.n); cones.u.push(...q.u); } } };
   const lamp = (x, y, z, tx, ty, tz) => { const d = V(tx - x, ty - y, tz - z).normalize(), a = Math.atan2(d.x, d.z), c = d.clone().multiplyScalar(.2); box(x, y, z, .13, .2, .13, '#3a3c41', a, () => .7); box(x + c.x * .3, y - .03, z + c.z * .3, .1, .03, .1, '#fff2d8', a, () => 2.4); };
   const labels = []; // {text, m: Matrix4, w}
+  const glassGeos = [];
   spots.forEach(s => {
     const shirt = s.e.kind === 'shirt', yaw = Math.atan2(s.fx, s.fz), ph = shirt ? .62 : s.star ? 1.2 : 1.05, pw = shirt ? 1.24 : s.star ? 1.0 : .82, pd = shirt ? .62 : pw;
     const lit = (f, t) => f === 't' ? 4 : f === 'f' ? .8 + 1.3 * t : f === 's' ? .5 + .7 * t : .35;
@@ -241,26 +270,56 @@ G.worlds.gallery = (opts = {}) => {
     if (s.star) for (let i = 0; i < 48; i++) { const a = i / 48 * PI * 2, b = (i + 1) / 48 * PI * 2, q = (t, r) => [s.x + Math.cos(t) * r, .006, s.z + Math.sin(t) * r]; quad(F, q(b, 1.5), q(a, 1.5), q(a, 1.54), q(b, 1.54), gold.clone().multiplyScalar(1.1)); }
     const o = G.makeTrophy(s.e.kind, s.e), k = SCALE[s.e.kind] || 1.2, holder = new THREE.Group(); // holder keeps the pose; the exhibit itself is free to turn
     o.children.forEach(m => { if (m.material.map) tex.push(m.material.map); }); holder.position.set(s.x, ph + .002, s.z); holder.rotation.y = yaw; o.scale.setScalar(k); holder.add(o); add(holder); exhibits[s.e.id] = o; o.userData.id = s.e.id;
+    // Glass display enclosure on major trophies in Hall of Fame (batched into 1 draw call)
+    if (theme === 'goat' && !shirt && s.e.kind !== 'statue' && !low) {
+      const gh = 1.05, gg = new THREE.BoxGeometry(pw * .86, gh, pd * .86);
+      gg.rotateY(yaw); gg.translate(s.x, ph + gh / 2, s.z);
+      glassGeos.push(gg);
+    }
     colliders.push({ type: 'box', x: s.x, z: s.z, hx: pw / 2, hz: pd / 2, rot: yaw, h: ph + .35, noCam: true });
     const rch = (shirt ? pd : pw) / 2 + 1.15, ax = s.x + s.fx * rch, az = s.z + s.fz * rch; anchors[s.e.id] = { x: ax, y: 0, z: az, yaw };
     const lx = s.x + s.fx * 1.5, lz = s.z + s.fz * 1.5; lamp(lx, H - .56, lz, s.x, ph + .3, s.z); cone(lx, H - .56, lz, s.x, ph + .02, s.z, .07, shirt ? .72 : .52, s.star ? 1.4 : 1); if (s.star) { lamp(-1.8, H - .56, s.z, 0, ph, s.z); lamp(1.8, H - .56, s.z, 0, ph, s.z); cone(-1.8, H - .56, s.z, 0, ph, s.z, .06, .5, .8); cone(1.8, H - .56, s.z, 0, ph, s.z, .06, .5, .8); }
     const m = new THREE.Matrix4().makeRotationY(yaw); m.setPosition(s.x + s.fx * (pd / 2 + .008), shirt ? .36 : ph - .3, s.z + s.fz * (pd / 2 + .008)); labels.push({ text: s.e.label || '', m, w: shirt ? .84 : pw * .82 });
     streak.push([ax - s.fx * .35, az - s.fz * .35]);
   });
+  if (glassGeos.length) {
+    const gm = new THREE.Mesh(G.mergeGeos(glassGeos), glass());
+    gm.name = 'case-glass'; gm.renderOrder = 3; add(gm);
+  }
 
-  /* ---------- framed photos ---------- */
-  const PW = 2.1, PH = 1.4, py = 2.05, blank = G.canvasTex(64, 44, (g, w, h) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, h); }); tex.push(blank);
+  /* ---------- framed photos & interactive match/rivalry screens ---------- */
+  const PW = 2.35, PH = 1.52, py = 2.1, blank = G.canvasTex(64, 44, (g, w, h) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, h); }); tex.push(blank);
   let alive = true;
   pics.forEach(p => {
+    const isScr = p.e.kind === 'screen', pw2 = isScr ? 2.8 : PW, ph2 = isScr ? 1.65 : PH;
     const yaw = p.s > 0 ? -PI / 2 : PI / 2, fr = (y, dz2, sy, sz, sx, c, b) => box(p.s * (W - sx / 2), y, p.z + dz2, sx, sy, sz, c, 0, () => b);
-    fr(py - PH / 2 - .13, 0, PH + .26, PW + .26, .035, '#e9e5da', .8); // mount
-    fr(py - PH / 2 - .17, 0, .045, PW + .34, .075, '#141416', 1.6); fr(py + PH / 2 + .125, 0, .045, PW + .34, .075, '#141416', 1.6); [-1, 1].forEach(q => fr(py - PH / 2 - .17, q * (PW / 2 + .15), PH + .34, .045, .075, '#141416', 1.6)); fr(py + PH / 2 + .17, 0, .006, PW + .34, .08, '#e6b95c', 1.3);
-    { const X = p.s * (W - .04), a = p.z + p.s * PW / 2, b = p.z - p.s * PW / 2, y0 = py - PH / 2, y1 = py + PH / 2; quad(P, [X, y0, b], [X, y0, a], [X, y1, a], [X, y1, b], C('#3a3b40')); } // a dark print for the floor reflection
-    const mat = new THREE.MeshBasicMaterial({ map: blank, color: C('#ffffff').multiplyScalar(.92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat); pic.name = 'photo'; pic.position.set(p.s * (W - .046), py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
-    if (p.e.url) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = PW / PH; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
-    anchors[p.e.id] = { x: p.s * (W - 1.75), y: 0, z: p.z, yaw: p.s > 0 ? -PI / 2 : PI / 2 };
+    if (!isScr) fr(py - ph2 / 2 - .13, 0, ph2 + .26, pw2 + .26, .035, '#e9e5da', .8); // mount
+    fr(py - ph2 / 2 - .17, 0, .045, pw2 + .34, .075, isScr ? '#c9a24e' : '#141416', 1.6);
+    fr(py + ph2 / 2 + .125, 0, .045, pw2 + .34, .075, isScr ? '#c9a24e' : '#141416', 1.6);
+    [-1, 1].forEach(q => fr(py - ph2 / 2 - .17, q * (pw2 / 2 + .15), ph2 + .34, .045, .075, isScr ? '#c9a24e' : '#141416', 1.6));
+    fr(py + ph2 / 2 + .17, 0, .006, pw2 + .34, .08, '#e6b95c', 1.3);
+    { const X = p.s * (W - .04), a = p.z + p.s * pw2 / 2, b = p.z - p.s * pw2 / 2, y0 = py - ph2 / 2, y1 = py + ph2 / 2; quad(P, [X, y0, b], [X, y0, a], [X, y1, a], [X, y1, b], C('#3a3b40')); }
+    let initMap = blank;
+    if (isScr) {
+      initMap = G.canvasTex(512, 300, (g, w, h) => {
+        g.fillStyle = '#0e1014'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#c9a24e'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = '#c9a24e'; g.font = '700 22px Barlow,Arial,sans-serif'; g.textAlign = 'center';
+        g.fillText(String(p.e.tag || 'MATCH SCREEN').toUpperCase(), w / 2, 54);
+        g.fillStyle = '#f4f1ea'; g.font = '700 44px "Barlow Condensed",Arial,sans-serif';
+        g.fillText(String(p.e.label || ''), w / 2, 140);
+        g.fillStyle = '#e6b95c'; g.font = '700 32px "Barlow Condensed",Arial,sans-serif';
+        g.fillText(String(p.e.score || ''), w / 2, 200);
+        g.fillStyle = '#aaa69c'; g.font = '600 20px Barlow,Arial,sans-serif';
+        g.fillText('Press E to inspect', w / 2, 256);
+      });
+      tex.push(initMap);
+    }
+    const mat = new THREE.MeshBasicMaterial({ map: initMap, color: C('#ffffff').multiplyScalar(isScr ? 1.0 : .92) }), pic = new THREE.Mesh(new THREE.PlaneGeometry(pw2, ph2), mat); pic.name = isScr ? 'screen' : 'photo'; pic.position.set(p.s * (W - .046), py, p.z); pic.rotation.y = yaw; pic.userData.id = p.e.id; add(pic); exhibits[p.e.id] = pic;
+    if (p.e.url && !isScr) G.loadTex(p.e.url).then(src => { if (!alive) return; const t = src.clone(), a = src.image.width / src.image.height, s = pw2 / ph2; t.needsUpdate = true; if (a > s) { t.repeat.set(s / a, 1); t.offset.set((1 - s / a) / 2, 0); } else { t.repeat.set(1, a / s); t.offset.set(0, (1 - a / s) * .78); } own.push(t); mat.map = t; mat.needsUpdate = true; }).catch(() => {});
+    anchors[p.e.id] = { x: p.s * (W - 1.85), y: 0, z: p.z, yaw: p.s > 0 ? -PI / 2 : PI / 2 };
     const lx = p.s * (W - 1.7); lamp(lx, H - .56, p.z, p.s * W, py, p.z); cone(lx, H - .56, p.z, p.s * (W - .1), py + .2, p.z, .05, .95, .45);
-    const m = new THREE.Matrix4().makeRotationY(yaw); m.setPosition(p.s * (W - .012), py - PH / 2 - .42, p.z); labels.push({ text: p.e.label || '', m, w: .95 });
+    const m = new THREE.Matrix4().makeRotationY(yaw); m.setPosition(p.s * (W - .012), py - ph2 / 2 - .42, p.z); labels.push({ text: p.e.label || '', m, w: .95 });
   });
   // keep plinths and photo anchors apart
   Object.keys(anchors).forEach(id => { const a = anchors[id]; for (const c of colliders) { const d = Math.hypot(a.x - c.x, a.z - c.z); if (d < c.hx + .95) { const k = Math.sign(a.z - c.z) || 1; a.z = c.z + k * (c.hx + .95); } } });
@@ -286,8 +345,8 @@ G.worlds.gallery = (opts = {}) => {
   const hallGeo = geoOf(P), hallMat = new THREE.MeshBasicMaterial({ map: plaster, vertexColors: true }), hall = add(new THREE.Mesh(hallGeo, hallMat)); hall.name = 'hall';
   const mirror = add(new THREE.Mesh(hallGeo, hallMat)); mirror.scale.y = -1; mirror.position.y = -.004; mirror.name = 'reflection'; // the same room upside down, seen through the floor
   const floor = add(new THREE.Mesh(geoOf(F), new THREE.MeshBasicMaterial({ map: tiles, vertexColors: true, transparent: true, opacity: .76 }))); floor.name = 'floor'; floor.renderOrder = 1;
-  // trophies mirrored too: same geometry, a second pose
-  if (!low) spots.forEach(s => { const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass') return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); mirrors.push([o, c]); });
+  // trophies mirrored too: same geometry, a second pose (skip stone bases to keep draw calls low)
+  if (!low) spots.forEach(s => { const o = exhibits[s.e.id], h = o.parent, c = new THREE.Group(); o.children.forEach(m => { if (m.name === 'glass' || /-base|-foot|-block|-stone$/.test(m.name)) return; const q = new THREE.Mesh(m.geometry, m.material); q.name = 'mirror'; c.add(q); }); c.scale.set(o.scale.x, -o.scale.y, o.scale.z); const w = new THREE.Group(); w.position.set(h.position.x, -h.position.y, h.position.z); w.rotation.y = h.rotation.y; w.add(c); add(w); mirrors.push([o, c]); });
 
   /* soft light cones */
   const cm = new THREE.ShaderMaterial({ uniforms: { uC: { value: C(theme === 'goat' ? '#ffdca6' : '#fff0dc') } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,

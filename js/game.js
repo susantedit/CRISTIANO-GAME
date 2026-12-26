@@ -159,7 +159,16 @@ if (G.lifeChapters) { const L = G.lifeChapters({ stad, KIT, RIVAL, spotOf }); CH
   }); }
 const KIND = { 'champions-league': 'bigears', 'premier-league': 'league', 'fa-cup': 'cup', 'la-liga': 'league', 'copa-del-rey': 'cup', 'serie-a': 'league', 'coppa-italia': 'cup', 'saudi-league': 'league', 'arab-cup': 'cup', 'club-world-cup': 'cup', 'uefa-super-cup': 'cup', 'supertaca': 'medal', 'euro-2016': 'euro', 'nations-league': 'nations', 'euro-medals': 'medal', 'ballon-dor': 'ballon', 'golden-shoe': 'boot', 'fifa-best': 'medal', 'puskas': 'medal', 'cl-goals': 'cup', 'international-goals': 'shirt', 'international-caps': 'shirt', 'six-world-cups': 'cup', 'madrid-goals': 'shirt', 'united-shirt': 'shirt', 'sporting-shirt': 'shirt' };
 const museumKit = id => id === 'madrid-goals' ? KIT.madrid : id === 'united-shirt' ? KIT.united : id === 'sporting-shirt' ? KIT.sporting : KIT.portugal;
-const museum = () => G.worlds.gallery({ theme: 'goat', exhibits: [...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: museumKit(a.id) })), ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))] });
+const museum = () => G.worlds.gallery({
+  theme: 'goat',
+  exhibits: [
+    ...story.museum.achievements.map(a => ({ id: a.id, kind: KIND[a.id] || 'cup', label: a.title, sub: a.years, kit: museumKit(a.id) })),
+    { id: 'rivalry-screen', kind: 'screen', tag: 'THE RIVALRY', label: 'RONALDO VS MESSI', score: '36 Matches · 11 CR7 Wins · 23 Goals' },
+    ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', tag: m.comp, label: m.title, score: `${m.score} · ${m.date}` })),
+    ...(story.museum.moments || []).map(m => ({ id: m.id, kind: 'photo', label: `${m.title} (${m.date})`, url: m.url })),
+    ...photosOf('museum').slice(0, 4).map((p, i) => ({ id: 'mp' + i, kind: 'photo', label: p.caption, url: p.file }))
+  ]
+});
 const unlocked = i => i === 0 || save.done.includes(CH[i - 1].id) || CH[i].id === 'museum' || CH.slice(i).some(c => c.id !== 'museum' && save.done.includes(c.id));
 
 /* ---------- standing display boards ---------- */
@@ -238,7 +247,18 @@ async function play(i, quick, opt = {}) {
 function enter(w, pos) {
   G.setWorld(w); w.surface = ch.surface; if (inRoom) w.surface = 'stone'; if (pos) G.placePlayer(pos.x, pos.z, pos.yaw); spots = []; near = null; conf = null; G.onTick = tick;
   if (inRoom) return fillRoom(w, ch.gallery.items.map(([id, kind, t, text]) => ({ id, title: t, text })));
-  if (ch.id === 'museum') fillRoom(w, story.museum.achievements.map(a => ({ id: a.id, title: a.title, text: a.text, date: a.years })));
+  if (ch.id === 'museum') {
+    const cr = p => p && credits.find(c => c.file === p);
+    const items = [
+      ...story.museum.achievements.map(a => ({ id: a.id, title: a.title, text: a.text, date: a.years, photo: cr(a.photo) || (a.photo ? { file: a.photo, caption: a.title, author: 'Archive', license: 'CC' } : null) })),
+      { id: 'rivalry-screen', kind: 'screen', title: 'RONALDO VS MESSI — THE RIVALRY', rivalry: story.museum.rivalry },
+      ...(story.museum.matches || []).map(m => ({ id: m.id, kind: 'screen', title: m.title, match: m })),
+      ...(story.museum.moments || []).map(m => ({ id: m.id, title: m.title, date: m.date, text: m.text, photo: cr(m.url) || { file: m.url, caption: m.title, author: 'Archive', license: 'CC' } })),
+      { id: 'statue-l', title: 'Cristiano Ronaldo Statue', date: '1985 to 2026', text: story.museum.quote },
+      { id: 'statue-r', title: 'The Legacy', date: 'Cutoff: ' + story.cutoff, text: 'Five Ballons d\'Or, five Champions Leagues, four European Golden Shoes, and over 990 official career goals.' }
+    ];
+    fillRoom(w, items);
+  }
   if (ch.id === 'final') { w.setLights && w.setLights(0); }
   // story boards
   const where = ch.where ? ch.where(w, ch) : null, loose = ch.memories.filter(m => !(where && where[m.id])).length; addPeople(w); const slots = where ? slotsNear(w, ch.spread || Object.keys(w.anchors), loose) : ch.spread ? slotsNear(w, ch.spread, loose + 3) : ch.memories.length ? sideSlots(w, loose + 6) : []; let n = 0;
@@ -295,8 +315,19 @@ function interact(s) {
   if (P.ch && !P.ch.busy && s.kind !== 'exit' && s.kind !== 'room') P.ch.act('interact');
   if (s.kind === 'mem') { const fresh = !memDone(s.m.id); Snd.on && Snd.found(); openCard({ title: s.m.title, date: s.m.date + (s.m.label ? '. ' + s.m.label : ''), text: s.m.text, photo: s.ph }, () => { mark('mem', s.m.id); s.b.ring.visible = false; const rd = ch.tasks.find(t => t.type === 'boards' && !won(t.id)); if (rd && !free && ch.memories.filter(m => memDone(m.id)).length >= Math.min(rd.need, ch.memories.length)) complete(rd); if (fresh && ch.memories.every(m => memDone(m.id))) { Snd.on && Snd.unlock(); hint('You have read every story board in this chapter.'); } }); }
   else if (s.kind === 'photo') { Snd.on && Snd.found(); openCard({ title: 'Photograph found', photo: s.ph, text: '' }, () => { mark('mem', s.id); s.b.ring.visible = false; }); }
-  else if (s.kind === 'exhibit') { Snd.on && Snd.found(); const o = s.o; inspect = { o, y0: o.rotation.y, p: V(s.ax, 0, s.az) }; o.getWorldPosition(inspect.p); const box = new THREE.Box3().setFromObject(o), c = box.getCenter(V()), r = Math.max(.35, box.getSize(V()).length() * 1.15), d = V(P.x - c.x, 0, P.z - c.z).normalize(), side = V(-d.z, 0, d.x); openCard({ title: s.d.title, date: s.d.date, text: s.d.text + (G.touch ? '' : ' Move the mouse to turn it.') });
-    const from = G.camera.position.clone(), to = c.clone().addScaledVector(d, r * 1.35).add(V(0, r * .12, 0)), look = c.clone().addScaledVector(side, innerWidth > 800 ? -r * .42 : 0).add(V(0, innerWidth > 800 ? 0 : -r * .35, 0)); let t = 0; P.ch.group.visible = false; G.cam.override = dt => { t += dt; G.camera.position.lerpVectors(from, to, ease(t / .7)); G.camera.lookAt(look); G.setFov(44); o.rotation.y += dt * .35; P.ch.group.visible = false; }; }
+  else if (s.kind === 'exhibit') {
+    Snd.on && Snd.found();
+    if (/ballon|champions|euro/.test(s.d.id || '')) Snd.on && Snd.unlock();
+    const o = s.o; inspect = { o, y0: o.rotation.y, p: V(s.ax, 0, s.az) }; o.getWorldPosition(inspect.p);
+    const box = new THREE.Box3().setFromObject(o), c = box.getCenter(V()), r = Math.max(.35, box.getSize(V()).length() * 1.15), d = V(P.x - c.x, 0, P.z - c.z).normalize(), side = V(-d.z, 0, d.x);
+    openCard({ title: s.d.title, date: s.d.date, photo: s.d.photo, text: s.d.text + (G.touch ? '' : ' Move the mouse to turn it.') });
+    const from = G.camera.position.clone(), to = c.clone().addScaledVector(d, r * 1.35).add(V(0, r * .12, 0)), look = c.clone().addScaledVector(side, innerWidth > 800 ? -r * .42 : 0).add(V(0, innerWidth > 800 ? 0 : -r * .35, 0)); let t = 0; P.ch.group.visible = false; G.cam.override = dt => { t += dt; G.camera.position.lerpVectors(from, to, ease(t / .7)); G.camera.lookAt(look); G.setFov(44); o.rotation.y += dt * .35; P.ch.group.visible = false; };
+  }
+  else if (s.kind === 'screen') {
+    Snd.on && Snd.found();
+    if (s.d.rivalry) showRivalry(s.d.rivalry);
+    else if (s.d.match) showMatch(s.d.match);
+  }
   else if (s.kind === 'person') { const c = s.f.c; if (!c.busy) c.act((G.ACTIONS || []).includes('wave') ? 'wave' : 'interact'); openCard({ title: s.d.name, date: s.d.role, text: s.d.text }); }
   else if (s.kind === 'find') { Snd.on && Snd.unlock(); G.world.group.remove(s.m); spots.splice(spots.indexOf(s), 1); near = null; (save.found[ch.id] = save.found[ch.id] || []).push(s.i); store(); refresh(); const f = save.found[ch.id].length; hint(f === 3 ? 'All three found. This place is complete.' : `Gold ball ${f} of 3.`); }
   else if (s.kind === 'visit') visit(s);
@@ -335,8 +366,22 @@ function complete(t) { if (won(t.id) || free) return refresh(); mark('won', t.id
 
 /* trophy rooms */
 function fillRoom(w, items) {
-  items.forEach(d => { const a = w.anchors[d.id], o = w.exhibits && w.exhibits[d.id]; if (!a || !o) return; spots.push({ kind: 'exhibit', d, o, x: a.x, z: a.z, ax: a.x, az: a.z, r: 1.9, label: 'Look at: ' + d.title }); });
+  items.forEach(d => { const a = w.anchors[d.id], o = w.exhibits && w.exhibits[d.id]; if (!a || !o) return; spots.push({ kind: d.kind === 'screen' ? 'screen' : 'exhibit', d, o, x: a.x, z: a.z, ax: a.x, az: a.z, r: d.kind === 'screen' ? 2.4 : 1.9, label: (d.kind === 'screen' ? 'Open: ' : 'Look at: ') + d.title }); });
   if (inRoom) { const e = w.anchors.entrance || w.spawn; spots.push({ kind: 'door', x: e.x, z: e.z, r: 1.8, label: 'Back to the tunnel' }); G.hideBall(); }
+}
+function showMatch(m) {
+  G.paused = true;
+  actions.ok = () => { closePage(); G.paused = false; setMode('play'); G.lock(); };
+  openPage(`<h2>${esc(m.title)}</h2><p style="color:var(--gold);font-weight:600">${esc(m.date)} · ${esc(m.comp)}</p>${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.title)}" style="width:100%;max-height:320px;object-fit:cover;margin:12px 0;border:1px solid var(--line)">` : ''}<ul class="stats"><li><span class="big">${esc(m.score)}</span>Final Score</li><li><span class="big" style="font-size:38px">${esc(m.goals)}</span>Ronaldo</li></ul><p><b>Stats:</b> ${esc(m.stats)}</p><p>${esc(m.moments)}</p><div class="row"><button class="btn" data-do="ok" data-first>Back to Hall</button>${m.url ? `<a class="btn alt" href="${esc(m.url)}" target="_blank" rel="noopener">Official Match Page ↗</a>` : ''}</div>`, actions.ok);
+}
+let rivFilter = 'all';
+function showRivalry(r) {
+  G.paused = true;
+  actions.ok = () => { closePage(); G.paused = false; setMode('play'); G.lock(); };
+  actions.rf = v => { rivFilter = v; showRivalry(r); };
+  const list = r.matches.filter(m => rivFilter === 'all' || (rivFilter === 'cr' && m.res === 'CR7 Win') || (rivFilter === 'lm' && m.res === 'Messi Win') || (rivFilter === 'draw' && m.res === 'Draw'));
+  const s = r.summary;
+  openPage(`<h2>${esc(r.title)}</h2><p>${esc(s.note)}</p><ul class="stats"><li><span class="big">${s.total}</span>Matches</li><li><span class="big" style="color:var(--gold)">${s.ronaldoWins}</span>Ronaldo Team Wins</li><li><span class="big">${s.draws}</span>Draws</li><li><span class="big">${s.messiWins}</span>Messi Team Wins</li><li><span class="big" style="color:var(--gold)">${s.ronaldoGoals}</span>Ronaldo Goals</li><li><span class="big">${s.messiGoals}</span>Messi Goals</li></ul><div class="row" style="margin:14px 0"><button class="btn ${rivFilter === 'all' ? '' : 'alt'}" data-do="rf" data-v="all">All (${s.total})</button><button class="btn ${rivFilter === 'cr' ? '' : 'alt'}" data-do="rf" data-v="cr">Ronaldo Wins (${s.ronaldoWins})</button><button class="btn ${rivFilter === 'draw' ? '' : 'alt'}" data-do="rf" data-v="draw">Draws (${s.draws})</button><button class="btn ${rivFilter === 'lm' ? '' : 'alt'}" data-do="rf" data-v="lm">Messi Wins (${s.messiWins})</button></div><div class="tw"><table><thead><tr><th>Date</th><th>Competition</th><th>Match</th><th>Score</th><th>Ronaldo</th><th>Messi</th><th>Result</th></tr></thead><tbody>${list.map(m => `<tr style="${m.famous ? 'background:rgba(201,165,92,.14)' : ''}"><td>${esc(m.date)}</td><td>${esc(m.comp)}</td><td>${esc(m.teams)}${m.famous ? `<br><small style="color:var(--gold)">${esc(m.famous)}</small>` : ''}</td><td>${esc(m.score)}</td><td>${m.cr}</td><td>${m.lm}</td><td><b>${esc(m.res)}</b></td></tr>`).join('')}</tbody></table></div><div class="row"><button class="btn" data-do="ok" data-first>Back to Hall</button></div>`, actions.ok);
 }
 async function goRoom() {
   setMode('load'); back = { x: P.x, z: P.z, yaw: P.yaw }; $('h2', load).textContent = ch.gallery.name; bar('Opening the door', .3); load.classList.remove('off'); G.paused = true; await wait(520);
