@@ -197,6 +197,7 @@ G.worlds.gallery = (opts = {}) => {
 
   /* ---------- layout ---------- */
   const star = T.layout === 'wave' && things.length > 2 ? things[things.length - 1] : null, line = star ? things.slice(0, -1) : things, n = line.length;
+  const step = T.layout === 'stagger' ? 2.9 : 4.2, rows = T.layout === 'stagger' ? n : Math.ceil(n / 2);
   const rightFixed = walls.filter(e => e.wall === 'right');
   const leftFixed = walls.filter(e => e.wall === 'left');
   const flexWalls = walls.filter(e => e.wall !== 'right' && e.wall !== 'left');
