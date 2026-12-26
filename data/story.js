@@ -382,14 +382,14 @@
         { id: 'mom-turin', title: '2019 Comeback Hat-Trick in Turin', date: '12 March 2019', url: 'assets/img/juventus/atletico-2019.jpg', text: 'Scored all three goals as Juventus overturned a 2-0 deficit against Atlético Madrid.' },
         { id: 'mom-arab', title: 'Arab Club Champions Cup Final Brace', date: '12 August 2023', url: 'assets/img/nassr/arab-cup-2023.jpg', text: 'Scored twice for 10-man Al Nassr to win the 2023 Arab Club Champions Cup in extra time.' },
         { id: 'mom-funchal', title: 'Funchal Statue & Island Roots', date: '21 December 2014', url: 'assets/img/madeira/funchal-statue.jpg', text: 'Bronze statue unveiled in his hometown of Funchal, Madeira.' },
-        { id: 'mom-media-bias', title: 'Media Double Standards: Cristiano vs Messi', date: 'The Rivalry', url: 'assets/messi/1000253364.jpg', text: 'How the media hates Cristiano and loves Messi: the same moments and numbers are framed as arrogance for Cristiano and humility for Messi.' },
-        { id: 'mom-rivalry-frame', title: 'Cristiano vs Messi: Two Eras Compared', date: '2008 to 2023', url: 'assets/messi/image.png', text: 'Head-to-head archive frame beside the Rivalry screen in the Hall of Fame.' },
-        { id: 'mom-messi-1', title: 'Rivalry Archive I', date: 'The Rivalry', url: 'assets/messi/1000181997.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
-        { id: 'mom-messi-2', title: 'Rivalry Archive II', date: 'The Rivalry', url: 'assets/messi/1000181998.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
-        { id: 'mom-messi-3', title: 'Rivalry Archive III', date: 'The Rivalry', url: 'assets/messi/1000183853.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
-        { id: 'mom-messi-4', title: 'Rivalry Archive IV', date: 'The Rivalry', url: 'assets/messi/1000187912.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
-        { id: 'mom-messi-5', title: 'Rivalry Archive V', date: 'The Rivalry', url: 'assets/messi/1000188021.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' },
-        { id: 'mom-messi-6', title: 'Rivalry Archive VI', date: 'The Rivalry', url: 'assets/messi/1000188871.jpg', text: 'Part of the Ronaldo vs Messi rivalry wall.' }
+        { id: 'mom-media-bias', title: 'How media hates Cristiano and loves Messi', date: '', url: 'assets/messi/1000253364.jpg', text: 'How the media hates Cristiano and loves Messi.' },
+        { id: 'mom-rivalry-frame', title: '', date: '', url: 'assets/messi/image.png', text: '' },
+        { id: 'mom-messi-1', title: '', date: '', url: 'assets/messi/1000181997.jpg', text: '' },
+        { id: 'mom-messi-2', title: '', date: '', url: 'assets/messi/1000181998.jpg', text: '' },
+        { id: 'mom-messi-3', title: '', date: '', url: 'assets/messi/1000183853.jpg', text: '' },
+        { id: 'mom-messi-4', title: '', date: '', url: 'assets/messi/1000187912.jpg', text: '' },
+        { id: 'mom-messi-5', title: '', date: '', url: 'assets/messi/1000188021.jpg', text: '' },
+        { id: 'mom-messi-6', title: '', date: '', url: 'assets/messi/1000188871.jpg', text: '' }
       ],
       goatVideos: [
         { id: 'goat-vid-1', title: 'This is the reason he is GOAT (I)', video: 'assets/cristiano/1000187796.mp4', text: 'This is the reason he is GOAT.' },
